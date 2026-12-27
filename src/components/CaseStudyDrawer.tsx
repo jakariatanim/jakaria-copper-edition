@@ -156,8 +156,20 @@ export function CaseStudyDrawer({ project, onClose }: CaseStudyDrawerProps) {
             ))}
           </ul>
 
-          <div className="mt-6 flex aspect-[16/10] w-full items-center justify-center rounded-xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4 text-center">
-            <span className="font-mono text-xs text-ink-soft">{project.previewImage}</span>
+          <div className="mt-6 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--glass-surface)]">
+            {isPlaceholder(project.previewImage) ? (
+              <div className="flex h-full w-full items-center justify-center p-4 text-center">
+                <span className="font-mono text-xs text-ink-soft">{project.previewImage}</span>
+              </div>
+            ) : (
+              <img
+                src={project.previewImage}
+                alt={project.previewAlt}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-top"
+              />
+            )}
           </div>
 
           <div className="mt-8 space-y-6">

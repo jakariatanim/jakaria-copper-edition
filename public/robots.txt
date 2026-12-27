@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Update the Sitemap URL once deployed to your .pages.dev or custom domain
+Sitemap: /sitemap.xml

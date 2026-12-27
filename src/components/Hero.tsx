@@ -93,17 +93,26 @@ export function Hero() {
         </div>
 
         <aside className="lg:col-span-4" aria-label="Portrait">
-          <div className="glass-surface overflow-hidden rounded-2xl p-4">
-            <div className="flex aspect-[4/5] w-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--control-border)] bg-[var(--glass-surface)] p-6 text-center">
-              <span className="font-mono text-xs text-ink-soft">
-                {profile.portraitUrl}
-              </span>
-              <p className="mt-2 text-sm text-ink-muted">
-                {profile.fullName}
-              </p>
-              <p className="mt-1 text-xs text-ink-soft">
-                Fixed 4:5 frame to prevent layout shift
-              </p>
+          <div className="glass-surface overflow-hidden rounded-2xl p-3">
+            <div className="aspect-[4/5] w-full overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--glass-surface)]">
+              {isPlaceholder(profile.portraitUrl) ? (
+                <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
+                  <span className="font-mono text-xs text-ink-soft">
+                    {profile.portraitUrl}
+                  </span>
+                  <p className="mt-2 text-sm text-ink-muted">{profile.fullName}</p>
+                </div>
+              ) : (
+                <img
+                  src={profile.portraitUrl}
+                  alt={profile.portraitAlt}
+                  width={960}
+                  height={1200}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-full w-full object-cover object-top"
+                />
+              )}
             </div>
           </div>
         </aside>

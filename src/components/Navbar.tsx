@@ -83,12 +83,13 @@ export function Navbar({ onNavigate }: NavbarProps) {
           <a
             href="/"
             onClick={(event) => handleLinkClick(event, '/')}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 font-heading text-sm font-semibold tracking-tight text-ink-primary sm:text-base"
+            aria-label={`${profile.fullName} — Home`}
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-lg px-1 font-heading text-sm font-semibold tracking-tight text-ink-primary sm:text-base"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--glass-border)] font-mono text-xs text-ink-primary">
-              {'<>'}
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--control-border)] bg-[var(--glass-surface-hover)] font-mono text-xs font-semibold text-ink-primary">
+              {profile.monogram}
             </span>
-            <span className="max-w-[140px] truncate sm:max-w-[200px]">{profile.monogram}</span>
+            <span className="hidden truncate sm:inline">{profile.fullName}</span>
           </a>
 
           <ul className="hidden items-center gap-1 md:flex">

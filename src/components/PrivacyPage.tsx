@@ -56,9 +56,12 @@ export function PrivacyPage({ onNavigate }: PrivacyPageProps) {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
               When you submit the form, the following fields are transmitted: your name, email
-              address, inquiry type, and message. As a form processor, Web3Forms may also log
-              technical metadata such as your IP address, browser user agent, submission timestamp,
-              and referrer URL. Copies of received messages are also kept in the owner&apos;s email
+              address, inquiry type, and message. Because notification emails include the sender&apos;s
+              IP address, your{' '}
+              <span className="font-medium text-ink-primary">visitor IP address</span> is included
+              in the notification email sent to the portfolio owner. As a form processor, Web3Forms
+              may also log technical metadata such as browser user agent, submission timestamp, and
+              referrer URL. Copies of received messages are also kept in the owner&apos;s email
               inbox.
             </p>
           </section>

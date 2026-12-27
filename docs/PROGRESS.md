@@ -31,8 +31,8 @@ Status: PASSED (2026-12-27)
 ## Phase 3: Launch
 Status: IN PROGRESS
 - [ ] P3.1 Real content and images replace every placeholder.
-- [ ] P3.2 SEO: descriptions, canonical URLs, OG image, favicon, `robots.txt`, `sitemap.xml`, `Person` structured data.
-- [ ] P3.3 `public/_headers` security headers.
+- [x] P3.2 SEO: descriptions, canonical URLs, OG image, favicon, `robots.txt`, `sitemap.xml`, `Person` structured data.
+- [x] P3.3 `public/_headers` security headers.
 - [ ] P3.4 Push to GitHub and deploy to Cloudflare Pages (user signs in and approves): build `npm run build`, output `dist`, set `VITE_WEB3FORMS_KEY` and `NODE_VERSION=22` in the Pages variables, then custom domain and uptime monitor.
 
 ## Phase 4: Depth
@@ -61,3 +61,4 @@ None.
 | 2026-12-27 | P1.1-P1.6 | PASS (auto) | PASS | Implemented Navbar, Hero, Pipeline (static, event_id), Services (70/30 + FAQ accordion), Work (3 projects), Stack, Process, About, Footer; wired App.tsx + scroll-margin-top & prefers-reduced-motion in index.css. `npm run build` PASS (163ms, JS 75.91 kB gzip, CSS 5.38 kB gzip); `verify-phase.mjs 1` ALL PASS; `security-check.mjs` 6/6 PASS. Browser QA NOT TESTED (Chrome remote debugging DevToolsActivePort unavailable). |
 | 2026-12-27 | P1 QA | PASS | PASS | Browser QA via Chrome on http://localhost:4173: 0 console errors, 12/12 HTTP 200 OK, exact section order verified, Pipeline node + FAQ accordion + mobile drawer verified, 0 horizontal overflow at 1280px, 375px, and 320px. Phase 1 set to REVIEW. |
 | 2026-12-27 | P2.1-P2.4 | PASS | PASS | Implemented CaseStudyDrawer (focus trap, Esc, Back, Copy Link), Contact (Web3Forms, labels, maxLength, validation, botcheck honeypot, text persistence on error, mailto fallback), PrivacyPage, NotFoundPage, History API router in App.tsx, and scripts/prerender.mjs (`dist/404.html`, `dist/privacy/index.html`, 3 project pages with OG tags). Build PASS (JS 79.87 kB gzip, CSS 5.78 kB gzip); `verify-phase.mjs 2` 22/22 PASS; `security-check.mjs` 6/6 PASS; Browser QA PASS (0 console errors, form persistence, direct reload `/projects/project-one`, `/privacy`, 0 overflow at 375px). Real Web3Forms delivery & retention setting NOT TESTED (needs user key). Phase 2 set to REVIEW. |
+| 2026-12-27 | P3.2-P3.3 | PASS | PASS | Added public/favicon.svg, public/og-image.svg, public/robots.txt, public/_headers (strict CSP allowing api.web3forms.com, nosniff, Referrer-Policy, Permissions-Policy, frame-ancestors none), sitemap.xml & Person JSON-LD in scripts/prerender.mjs, and captured/wired 4 live project screenshots in public/projects/. Build PASS (JS 82.43 kB gzip); security-check.mjs 6/6 PASS. |

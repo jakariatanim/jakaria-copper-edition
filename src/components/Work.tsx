@@ -47,11 +47,23 @@ export function Work({ onOpenProject }: WorkProps) {
                   event.preventDefault()
                   onOpenProject(project.slug)
                 }}
-                className="flex aspect-[16/10] w-full items-center justify-center border-b border-[var(--glass-border)] bg-[var(--glass-surface)] p-4 text-center transition-colors hover:bg-[var(--glass-surface-hover)]"
+                className="block aspect-[16/10] w-full overflow-hidden border-b border-[var(--glass-border)] bg-[var(--glass-surface)] transition-colors hover:bg-[var(--glass-surface-hover)]"
               >
-                <span className="font-mono text-xs text-ink-soft">
-                  {project.previewImage}
-                </span>
+                {isPlaceholder(project.previewImage) ? (
+                  <div className="flex h-full w-full items-center justify-center p-4 text-center">
+                    <span className="font-mono text-xs text-ink-soft">
+                      {project.previewImage}
+                    </span>
+                  </div>
+                ) : (
+                  <img
+                    src={project.previewImage}
+                    alt={project.previewAlt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top"
+                  />
+                )}
               </a>
 
               <div className="flex flex-1 flex-col p-5">
