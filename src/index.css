@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/* Self-hosted fonts (latin subsets, font-display: swap) */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
+}
+
+/* 01 · Graphite Copper design tokens (docs/BLUEPRINT.md section 2) */
+:root {
+  --bg-gradient: linear-gradient(135deg, #272a32 0%, #363b45 50%, #24272f 100%);
+  --ambient-copper: rgba(240, 168, 75, 0.12);
+  --glass-surface: rgba(255, 255, 255, 0.075);
+  --glass-surface-hover: rgba(255, 255, 255, 0.12);
+  --glass-surface-fallback: #2f343d;
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --control-border: rgba(255, 255, 255, 0.55);
+  --ink-primary: #f7f6f2;
+  --ink-muted: rgba(247, 246, 242, 0.88);
+  --ink-soft: rgba(247, 246, 242, 0.82);
+  --accent: #f0a84b;
+  --accent-ink: #1b1d22;
+  --status-live: #4ade80;
+
+  --font-heading: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@theme inline {
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-status-live: var(--status-live);
+  --font-heading: var(--font-heading);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  html {
+    background-color: #24272f;
+    color: var(--ink-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: clip;
+    background-color: #24272f;
+    color: var(--ink-primary);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.03em;
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Background layers: gradient + ambient copper, 32px dot matrix, tiled noise */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-gradient-layer {
+  background-image:
+    radial-gradient(60rem 40rem at 80% 10%, var(--ambient-copper), transparent 65%),
+    radial-gradient(50rem 36rem at 15% 85%, var(--ambient-copper), transparent 70%),
+    var(--bg-gradient);
+}
+
+.bg-dots-layer {
+  background-image: radial-gradient(rgba(247, 246, 242, 0.14) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 35%, transparent 90%);
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 35%, transparent 90%);
+}
+
+.bg-noise-layer {
+  background-image: url('/noise.png');
+  background-repeat: repeat;
+  background-size: 64px 64px;
+  opacity: 0.05;
+}
+
+/* Frosted glass surface with solid fallback when backdrop-filter is unsupported */
+.glass-surface {
+  background-color: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-surface:hover {
+  background-color: var(--glass-surface-hover);
+}
+
+@supports not (backdrop-filter: blur(16px)) {
+  .glass-surface {
+    background-color: var(--glass-surface-fallback);
+  }
+}
