@@ -72,6 +72,9 @@
   --glass-surface: rgba(255, 255, 255, 0.075);
   --glass-surface-hover: rgba(255, 255, 255, 0.12);
   --glass-surface-fallback: #2f343d;
+  --surface-drawer: #272a32;
+  --surface-select: #2c3039;
+  --overlay-backdrop: rgba(20, 22, 27, 0.75);
   --glass-border: rgba(255, 255, 255, 0.16);
   --control-border: rgba(255, 255, 255, 0.55);
   --ink-primary: #f7f6f2;
@@ -127,6 +130,25 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  section[id],
+  footer[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 

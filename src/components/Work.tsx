@@ -1,0 +1,158 @@
+import { projects } from '../content'
+
+const isPlaceholder = (value: string) => value.startsWith('[PLACEHOLDER')
+
+interface WorkProps {
+  onOpenProject: (slug: string) => void
+}
+
+export function Work({ onOpenProject }: WorkProps) {
+  return (
+    <section
+      id="work"
+      aria-labelledby="work-heading"
+      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20"
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
+            04 · Featured Projects
+          </p>
+          <h2
+            id="work-heading"
+            className="mt-2 font-heading text-2xl font-bold text-ink-primary sm:text-4xl"
+          >
+            Selected Work
+          </h2>
+        </div>
+        <p className="font-mono text-xs text-ink-soft">
+          {projects.length} projects · Open any card for its full case study
+        </p>
+      </div>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {projects.map((project) => {
+          const hasGithub = !project.isRepoPrivate && !isPlaceholder(project.githubUrl)
+          const hasLive = !isPlaceholder(project.liveUrl)
+          const caseStudyHref = `/projects/${project.slug}`
+
+          return (
+            <article
+              key={project.slug}
+              className="glass-surface flex flex-col overflow-hidden rounded-2xl"
+            >
+              <a
+                href={caseStudyHref}
+                onClick={(event) => {
+                  event.preventDefault()
+                  onOpenProject(project.slug)
+                }}
+                className="flex aspect-[16/10] w-full items-center justify-center border-b border-[var(--glass-border)] bg-[var(--glass-surface)] p-4 text-center transition-colors hover:bg-[var(--glass-surface-hover)]"
+              >
+                <span className="font-mono text-xs text-ink-soft">
+                  {project.previewImage}
+                </span>
+              </a>
+
+              <div className="flex flex-1 flex-col p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded border border-[var(--glass-border)] px-2 py-0.5 font-mono text-[11px] text-ink-soft">
+                    {project.status}
+                  </span>
+                  <span className="font-mono text-[11px] text-ink-soft">
+                    /projects/{project.slug}
+                  </span>
+                </div>
+
+                <h3 className="mt-3 font-heading text-lg font-semibold leading-snug text-ink-primary">
+                  <a
+                    href={caseStudyHref}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      onOpenProject(project.slug)
+                    }}
+                    className="hover:underline hover:decoration-[var(--accent)] hover:underline-offset-4"
+                  >
+                    {project.title}
+                  </a>
+                </h3>
+
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {project.summary}
+                </p>
+
+                <p className="mt-3 text-xs text-ink-soft">
+                  <span className="font-semibold text-ink-primary">Role:</span> {project.role}
+                </p>
+
+                <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Project technologies">
+                  {project.tags.map((tag) => (
+                    <li
+                      key={tag}
+                      className="rounded border border-[var(--glass-border)] px-2 py-0.5 font-mono text-[11px] text-ink-soft"
+                    >
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  <a
+                    href={caseStudyHref}
+                    onClick={(event) => {
+                      event.preventDefault()
+                      onOpenProject(project.slug)
+                    }}
+                    className="inline-flex min-h-11 items-center rounded-lg bg-accent px-3.5 text-xs font-semibold text-accent-ink hover:opacity-90"
+                  >
+                    Case Study
+                  </a>
+
+                  {project.isRepoPrivate ? (
+                    <span className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] px-3 text-xs font-medium text-ink-soft">
+                      Private Repo
+                    </span>
+                  ) : hasGithub ? (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 text-xs font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
+                    >
+                      GitHub
+                    </a>
+                  ) : (
+                    <span
+                      aria-disabled="true"
+                      className="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-[var(--glass-border)] px-3 text-xs font-medium text-ink-soft"
+                    >
+                      GitHub (TBD)
+                    </span>
+                  )}
+
+                  {hasLive ? (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 text-xs font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
+                    >
+                      Live Demo
+                    </a>
+                  ) : (
+                    <span
+                      aria-disabled="true"
+                      className="inline-flex min-h-11 cursor-not-allowed items-center rounded-lg border border-[var(--glass-border)] px-3 text-xs font-medium text-ink-soft"
+                    >
+                      Live Demo (TBD)
+                    </span>
+                  )}
+                </div>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
