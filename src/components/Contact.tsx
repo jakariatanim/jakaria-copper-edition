@@ -35,6 +35,9 @@ export function Contact({ onNavigate }: ContactProps) {
   const web3FormsKey = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined
   const emailReady = !isPlaceholder(profile.email)
   const mailtoHref = emailReady ? `mailto:${profile.email}` : undefined
+  const gmailComposeHref = emailReady
+    ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`
+    : undefined
 
   const validate = (): FormErrors => {
     const next: FormErrors = {}
@@ -181,12 +184,22 @@ export function Contact({ onNavigate }: ContactProps) {
                 >
                   {emailCopied ? 'Copied!' : 'Copy Email'}
                 </button>
+                {gmailComposeHref ? (
+                  <a
+                    href={gmailComposeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 text-xs font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
+                  >
+                    Open in Gmail
+                  </a>
+                ) : null}
                 {mailtoHref ? (
                   <a
                     href={mailtoHref}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 text-xs font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] px-3 text-xs font-medium text-ink-muted hover:bg-[var(--glass-surface-hover)] hover:text-ink-primary"
                   >
-                    Open Email App
+                    Email App
                   </a>
                 ) : (
                   <span className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] px-3 text-xs text-ink-soft">
@@ -383,12 +396,22 @@ export function Contact({ onNavigate }: ContactProps) {
               {status === 'sending' ? 'Sending...' : 'Send Message'}
             </button>
 
+            {gmailComposeHref && (
+              <a
+                href={gmailComposeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center text-xs text-ink-muted underline decoration-[var(--accent)] underline-offset-4 hover:text-ink-primary"
+              >
+                Or email via Gmail
+              </a>
+            )}
             {mailtoHref && (
               <a
                 href={mailtoHref}
-                className="inline-flex min-h-11 items-center text-xs text-ink-muted underline decoration-[var(--accent)] underline-offset-4 hover:text-ink-primary"
+                className="inline-flex min-h-11 items-center text-xs text-ink-soft underline decoration-[var(--glass-border)] underline-offset-4 hover:text-ink-primary"
               >
-                Or email directly
+                mailto:
               </a>
             )}
           </div>

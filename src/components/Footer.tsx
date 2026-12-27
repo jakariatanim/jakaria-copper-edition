@@ -33,9 +33,14 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             Privacy Policy
           </a>
-          <span className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] px-3 font-mono text-ink-soft">
-            Source Repo (TBD)
-          </span>
+          <a
+            href="https://github.com/jakariatanim/jakaria-copper-edition"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
+          >
+            Source Repo
+          </a>
         </div>
       </div>
     </footer>
