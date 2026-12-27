@@ -2,9 +2,11 @@ import { profile } from '../content'
 
 interface FooterProps {
   onNavigate: (path: string) => void
+  motionPaused?: boolean
+  onToggleMotion?: () => void
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps) {
   const year = new Date().getFullYear()
 
   return (
@@ -23,6 +25,16 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+          {onToggleMotion && (
+            <button
+              type="button"
+              onClick={onToggleMotion}
+              aria-pressed={motionPaused}
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
+            >
+              {motionPaused ? 'Resume motion' : 'Pause motion'}
+            </button>
+          )}
           <a
             href="/privacy"
             onClick={(event) => {

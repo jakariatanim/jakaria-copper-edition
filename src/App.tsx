@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { AnimatePresence } from 'motion/react'
 import { About } from './components/About'
 import { CaseStudyDrawer } from './components/CaseStudyDrawer'
 import { Contact } from './components/Contact'
@@ -9,10 +10,22 @@ import { NotFoundPage } from './components/NotFoundPage'
 import { Pipeline } from './components/Pipeline'
 import { PrivacyPage } from './components/PrivacyPage'
 import { Process } from './components/Process'
+import { ScrollReveal } from './components/ScrollReveal'
 import { Services } from './components/Services'
 import { Stack } from './components/Stack'
 import { Work } from './components/Work'
 import { profile, projects } from './content'
+
+const ConstellationCanvas = lazy(() =>
+  import('./components/ConstellationCanvas').then((m) => ({
+    default: m.ConstellationCanvas,
+  })),
+)
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({
+    default: m.CommandPalette,
+  })),
+)
 
 function normalizePath(rawPath: string) {
   const clean = rawPath.split('?')[0].split('#')[0]
@@ -26,6 +39,8 @@ export default function App() {
   const [pathname, setPathname] = useState<string>(() =>
     normalizePath(window.location.pathname),
   )
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [motionPaused, setMotionPaused] = useState(false)
 
   useEffect(() => {
     const handlePopState = () => {
@@ -33,6 +48,17 @@ export default function App() {
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
   }, [])
 
   const navigate = useCallback((target: string) => {
@@ -81,10 +107,16 @@ export default function App() {
     <div className="relative min-h-screen">
       <div className="bg-layer bg-gradient-layer" aria-hidden="true" />
       <div className="bg-layer bg-dots-layer" aria-hidden="true" />
+      <Suspense fallback={null}>
+        <ConstellationCanvas paused={motionPaused} />
+      </Suspense>
       <div className="bg-layer bg-noise-layer" aria-hidden="true" />
 
       <div className="relative z-10">
-        <Navbar onNavigate={navigate} />
+        <Navbar
+          onNavigate={navigate}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
 
         {isPrivacy ? (
           <PrivacyPage onNavigate={navigate} />
@@ -93,30 +125,63 @@ export default function App() {
         ) : (
           <main id="main-content">
             <Hero />
-            <Pipeline />
-            <Services />
-            <Work onOpenProject={(slug) => navigate(`/projects/${slug}`)} />
-            <Stack />
-            <Process />
-            <About />
-            <Contact onNavigate={navigate} />
+            <ScrollReveal>
+              <Pipeline />
+            </ScrollReveal>
+            <ScrollReveal>
+              <Services />
+            </ScrollReveal>
+            <ScrollReveal>
+              <Work onOpenProject={(slug) => navigate(`/projects/${slug}`)} />
+            </ScrollReveal>
+            <ScrollReveal>
+              <Stack />
+            </ScrollReveal>
+            <ScrollReveal>
+              <Process />
+            </ScrollReveal>
+            <ScrollReveal>
+              <About />
+            </ScrollReveal>
+            <ScrollReveal>
+              <Contact onNavigate={navigate} />
+            </ScrollReveal>
           </main>
         )}
 
-        <Footer onNavigate={navigate} />
+        <Footer
+          onNavigate={navigate}
+          motionPaused={motionPaused}
+          onToggleMotion={() => setMotionPaused((prev) => !prev)}
+        />
 
-        {activeProject && (
-          <CaseStudyDrawer
-            project={activeProject}
-            onClose={() => {
-              if (window.history.length > 1) {
-                window.history.back()
-              } else {
-                navigate('/#work')
-              }
-            }}
-          />
-        )}
+        <AnimatePresence>
+          {activeProject && (
+            <CaseStudyDrawer
+              key={activeProject.slug}
+              project={activeProject}
+              onClose={() => {
+                if (window.history.length > 1) {
+                  window.history.back()
+                } else {
+                  navigate('/#work')
+                }
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        <Suspense fallback={null}>
+          {paletteOpen && (
+            <CommandPalette
+              open={paletteOpen}
+              onClose={() => setPaletteOpen(false)}
+              onNavigate={navigate}
+              motionPaused={motionPaused}
+              onToggleMotion={() => setMotionPaused((prev) => !prev)}
+            />
+          )}
+        </Suspense>
       </div>
     </div>
   )

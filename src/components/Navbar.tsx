@@ -11,9 +11,10 @@ const navItems = [
 
 interface NavbarProps {
   onNavigate?: (path: string) => void
+  onOpenPalette?: () => void
 }
 
-export function Navbar({ onNavigate }: NavbarProps) {
+export function Navbar({ onNavigate, onOpenPalette }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState<string>('')
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -115,6 +116,19 @@ export function Navbar({ onNavigate }: NavbarProps) {
           </ul>
 
           <div className="flex items-center gap-2">
+            {onOpenPalette && (
+              <button
+                type="button"
+                onClick={onOpenPalette}
+                aria-label="Open command palette"
+                className="hidden min-h-11 items-center gap-2 rounded-lg border border-[var(--glass-border)] bg-[var(--glass-surface)] px-3 font-mono text-xs text-ink-soft transition-colors hover:bg-[var(--glass-surface-hover)] hover:text-ink-primary lg:inline-flex"
+              >
+                <span>Search</span>
+                <kbd className="rounded border border-[var(--glass-border)] px-1.5 py-0.5 text-[10px]">
+                  Ctrl+K
+                </kbd>
+              </button>
+            )}
             <a
               href="/#contact"
               onClick={(event) => handleLinkClick(event, '/#contact')}

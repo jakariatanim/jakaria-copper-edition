@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import type { Project } from '../content'
 
 const isPlaceholder = (value: string) => !value.trim()
@@ -13,6 +14,7 @@ export function CaseStudyDrawer({ project, onClose }: CaseStudyDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const lastFocusedRef = useRef<HTMLElement | null>(null)
   const [copied, setCopied] = useState(false)
+  const shouldReduceMotion = useReducedMotion()
 
   useEffect(() => {
     lastFocusedRef.current =
@@ -85,14 +87,22 @@ export function CaseStudyDrawer({ project, onClose }: CaseStudyDrawerProps) {
       aria-modal="true"
       aria-labelledby="case-study-title"
     >
-      <div
+      <motion.div
+        initial={shouldReduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+        transition={{ duration: 0.2 }}
         className="fixed inset-0 bg-[var(--overlay-backdrop)] backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div
+      <motion.div
         ref={drawerRef}
+        initial={shouldReduceMotion ? false : { x: '100%' }}
+        animate={{ x: 0 }}
+        exit={shouldReduceMotion ? undefined : { x: '100%' }}
+        transition={{ type: 'spring', stiffness: 320, damping: 34 }}
         className="glass-surface relative z-10 flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-[var(--glass-border)] bg-[var(--surface-drawer)] p-6 sm:p-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--glass-border)] pb-4">
@@ -231,7 +241,7 @@ export function CaseStudyDrawer({ project, onClose }: CaseStudyDrawerProps) {
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

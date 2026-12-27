@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { projects } from '../content'
 
 const isPlaceholder = (value: string) => !value.trim()
@@ -7,6 +8,26 @@ interface WorkProps {
 }
 
 export function Work({ onOpenProject }: WorkProps) {
+  const [selectedTag, setSelectedTag] = useState<string>('All')
+
+  // Compute filter options & counts dynamically from project data (only shown with 4+ projects)
+  const filterOptions = useMemo(() => {
+    const counts = new Map<string, number>()
+    projects.forEach((project) => {
+      project.tags.forEach((tag) => {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1)
+      })
+    })
+    const entries = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    return [{ label: 'All', count: projects.length }, ...entries.map(([label, count]) => ({ label, count }))]
+  }, [])
+
+  const showFilters = projects.length >= 4
+  const visibleProjects =
+    selectedTag === 'All'
+      ? projects
+      : projects.filter((project) => project.tags.includes(selectedTag))
+
   return (
     <section
       id="work"
@@ -26,12 +47,42 @@ export function Work({ onOpenProject }: WorkProps) {
           </h2>
         </div>
         <p className="font-mono text-xs text-ink-soft">
-          {projects.length} projects · Open any card for its full case study
+          Showing {visibleProjects.length} of {projects.length} projects
         </p>
       </div>
 
+      {showFilters && (
+        <div
+          className="mt-6 flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter projects by technology"
+        >
+          {filterOptions.map((option) => {
+            const active = selectedTag === option.label
+            return (
+              <button
+                key={option.label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setSelectedTag(option.label)}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3.5 font-mono text-xs transition-colors ${
+                  active
+                    ? 'border-[var(--accent)] bg-accent font-semibold text-accent-ink'
+                    : 'border-[var(--control-border)] bg-[var(--glass-surface)] text-ink-primary hover:bg-[var(--glass-surface-hover)]'
+                }`}
+              >
+                <span>{option.label}</span>
+                <span className={active ? 'text-accent-ink/80' : 'text-ink-soft'}>
+                  ({option.count})
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project) => {
+        {visibleProjects.map((project) => {
           const hasGithub = !project.isRepoPrivate && !isPlaceholder(project.githubUrl)
           const hasLive = !isPlaceholder(project.liveUrl)
           const caseStudyHref = `/projects/${project.slug}`

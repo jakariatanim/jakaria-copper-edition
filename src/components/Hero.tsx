@@ -1,4 +1,5 @@
 import { profile, skillCategories } from '../content'
+import { ScrambleText } from './ScrambleText'
 
 const isPlaceholder = (value: string) => !value.trim()
 
@@ -24,7 +25,7 @@ export function Hero() {
         <div className="lg:col-span-8">
           <div className="inline-flex min-h-9 items-center gap-2.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-surface)] px-4 py-1.5 text-xs font-medium text-ink-soft sm:text-sm">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-status-live" aria-hidden="true" />
-            <span>{profile.availabilityLabel}</span>
+            <ScrambleText text={profile.availabilityLabel} />
           </div>
 
           <h1

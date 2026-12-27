@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface PipelineNode {
   id: string
@@ -59,13 +59,39 @@ const nodes: Record<string, PipelineNode> = {
   },
 }
 
+const SIMULATION_SEQUENCE = ['browser', 'pixel', 'backend', 'n8n', 'capi', 'meta'] as const
+
+function buildDemoPayload(eventId: string, timestamp: string) {
+  return JSON.stringify(
+    {
+      simulation: true,
+      event_name: 'Lead',
+      event_id: eventId,
+      event_time: timestamp,
+      consent_granted: true,
+      source: {
+        browser_pixel: { sent: true, event_id: eventId },
+        backend_fanout: {
+          n8n_webhook: { status: 'queued (demo)', target: 'CRM / Sheets / WhatsApp' },
+          meta_capi: { sent: true, event_id: eventId, token_location: 'server_only' },
+        },
+      },
+      deduplication_result: 'Merged into 1 unique Lead event',
+    },
+    null,
+    2,
+  )
+}
+
 function NodeButton({
   node,
   selected,
+  pulsing,
   onSelect,
 }: {
   node: PipelineNode
   selected: boolean
+  pulsing: boolean
   onSelect: (id: string) => void
 }) {
   return (
@@ -73,17 +99,19 @@ function NodeButton({
       type="button"
       onClick={() => onSelect(node.id)}
       aria-pressed={selected}
-      className={`glass-surface min-h-[76px] w-full rounded-xl p-4 text-left transition-colors ${
-        selected
-          ? 'border-[var(--accent)] bg-[var(--glass-surface-hover)]'
-          : 'border-[var(--control-border)]'
+      className={`glass-surface min-h-[76px] w-full rounded-xl p-4 text-left transition-all ${
+        pulsing
+          ? 'border-[var(--accent)] bg-[var(--glass-surface-hover)] ring-2 ring-[var(--accent)]'
+          : selected
+            ? 'border-[var(--accent)] bg-[var(--glass-surface-hover)]'
+            : 'border-[var(--control-border)]'
       }`}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">
           {node.tag}
         </span>
-        {selected && (
+        {(selected || pulsing) && (
           <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
         )}
       </div>
@@ -97,7 +125,58 @@ function NodeButton({
 
 export function Pipeline() {
   const [selectedId, setSelectedId] = useState<string>('backend')
+  const [activeStep, setActiveStep] = useState<number>(-1)
+  const [isSimulating, setIsSimulating] = useState(false)
+  const [demoPayload, setDemoPayload] = useState<string>('')
+  const timersRef = useRef<number[]>([])
+
+  const clearTimers = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id))
+    timersRef.current = []
+  }
+
+  useEffect(() => {
+    return () => clearTimers()
+  }, [])
+
+  const runSimulation = () => {
+    clearTimers()
+    const randomSuffix = Math.random().toString(36).slice(2, 8)
+    const eventId = `demo_evt_${randomSuffix}`
+    const timestamp = new Date().toISOString()
+
+    setDemoPayload(buildDemoPayload(eventId, timestamp))
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (prefersReduced) {
+      setSelectedId('meta')
+      setActiveStep(SIMULATION_SEQUENCE.length - 1)
+      setIsSimulating(false)
+      return
+    }
+
+    setIsSimulating(true)
+    setActiveStep(0)
+    setSelectedId(SIMULATION_SEQUENCE[0])
+
+    SIMULATION_SEQUENCE.forEach((nodeId, index) => {
+      if (index === 0) return
+      const timerId = window.setTimeout(() => {
+        setActiveStep(index)
+        setSelectedId(nodeId)
+        if (index === SIMULATION_SEQUENCE.length - 1) {
+          setIsSimulating(false)
+        }
+      }, index * 420)
+      timersRef.current.push(timerId)
+    })
+  }
+
   const activeNode = nodes[selectedId]
+  const pulsingId = activeStep >= 0 ? SIMULATION_SEQUENCE[activeStep] : ''
 
   return (
     <section
@@ -108,7 +187,7 @@ export function Pipeline() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
-            02 · System Architecture (Static Preview)
+            02 · System Architecture (Frontend Demo Simulation)
           </p>
           <h2
             id="architecture-heading"
@@ -117,15 +196,26 @@ export function Pipeline() {
             Branched Event Pipeline
           </h2>
         </div>
-        <span className="inline-flex w-fit items-center rounded-md border border-[var(--glass-border)] bg-[var(--glass-surface)] px-3 py-1.5 font-mono text-xs text-ink-soft">
-          Shared key: event_id
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex min-h-11 items-center rounded-md border border-[var(--glass-border)] bg-[var(--glass-surface)] px-3 font-mono text-xs text-ink-soft">
+            Shared key: event_id
+          </span>
+          <button
+            type="button"
+            onClick={runSimulation}
+            disabled={isSimulating}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-75"
+          >
+            {isSimulating ? 'Simulating...' : 'Simulate Demo Event'}
+          </button>
+        </div>
       </div>
 
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
         The backend fans out independently so business automation and conversion tracking never
-        block or depend on each other. Select any node to inspect its role. Interactive simulation
-        will be added in Phase 4.
+        block or depend on each other. Click any node to inspect its role or run the frontend-only
+        demo simulation (fake data, zero network requests).
       </p>
 
       {/* Desktop branched layout / Mobile vertical layout */}
@@ -135,6 +225,7 @@ export function Pipeline() {
           <NodeButton
             node={nodes.browser}
             selected={selectedId === 'browser'}
+            pulsing={pulsingId === 'browser'}
             onSelect={setSelectedId}
           />
           <div className="mt-3 flex items-center gap-2 pl-3 font-mono text-xs text-ink-soft lg:pl-0">
@@ -145,6 +236,7 @@ export function Pipeline() {
             <NodeButton
               node={nodes.pixel}
               selected={selectedId === 'pixel'}
+              pulsing={pulsingId === 'pixel'}
               onSelect={setSelectedId}
             />
           </div>
@@ -161,6 +253,7 @@ export function Pipeline() {
           <NodeButton
             node={nodes.backend}
             selected={selectedId === 'backend'}
+            pulsing={pulsingId === 'backend'}
             onSelect={setSelectedId}
           />
         </div>
@@ -176,11 +269,13 @@ export function Pipeline() {
           <NodeButton
             node={nodes.n8n}
             selected={selectedId === 'n8n'}
+            pulsing={pulsingId === 'n8n'}
             onSelect={setSelectedId}
           />
           <NodeButton
             node={nodes.capi}
             selected={selectedId === 'capi'}
+            pulsing={pulsingId === 'capi'}
             onSelect={setSelectedId}
           />
           <div className="flex items-center gap-2 pl-3 font-mono text-xs text-ink-soft">
@@ -190,6 +285,7 @@ export function Pipeline() {
           <NodeButton
             node={nodes.meta}
             selected={selectedId === 'meta'}
+            pulsing={pulsingId === 'meta'}
             onSelect={setSelectedId}
           />
         </div>
@@ -213,9 +309,21 @@ export function Pipeline() {
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">
           {activeNode.detail}
         </p>
+
+        {demoPayload && (
+          <div className="mt-4">
+            <p className="font-mono text-xs text-ink-soft">
+              Simulated Event Payload (fake data · frontend only · no network calls)
+            </p>
+            <pre className="mt-2 overflow-x-auto rounded-xl border border-[var(--glass-border)] bg-[var(--surface-drawer)] p-4 font-mono text-xs leading-relaxed text-ink-primary">
+              {demoPayload}
+            </pre>
+          </div>
+        )}
+
         <p className="mt-3 font-mono text-xs text-ink-soft">
           Note: Tracking respects user consent. Access tokens remain strictly on the server.
-          Static diagram only — zero network requests.
+          Frontend demo simulation only — zero network requests.
         </p>
       </div>
     </section>
