@@ -10,7 +10,7 @@ export const profile: Profile = {
     'I build fast, accessible web applications and connect them to practical automation and conversion tracking.',
   bio: 'I am a Full-Stack Web Developer focused on building reliable, scalable, and user-centered web applications from concept to deployment. I care deeply about clean architecture, performance, security, and creating interfaces that feel effortless to use. Beyond core web engineering, I enjoy connecting digital products with practical automation and data-driven workflows to solve real business problems. I am continuously learning and adapting to modern tools to deliver better software with every project.',
   email: 'jakaria.learn@gmail.com',
-  domain: 'https://jakaria-copper-edition.pages.dev',
+  domain: 'https://jakariatanim.pages.dev',
   cvUrl: '/cv.pdf',
   portraitUrl: '/portrait.jpg',
   portraitAlt: 'Portrait of Jakaria Tanim',
