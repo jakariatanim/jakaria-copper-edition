@@ -10,7 +10,7 @@ export const profile: Profile = {
     'I build fast, accessible web applications and connect them to practical automation and conversion tracking.',
   bio: 'I am a Full-Stack Web Developer focused on building reliable, scalable, and user-centered web applications from concept to deployment. I care deeply about clean architecture, performance, security, and creating interfaces that feel effortless to use. Beyond core web engineering, I enjoy connecting digital products with practical automation and data-driven workflows to solve real business problems. I am continuously learning and adapting to modern tools to deliver better software with every project.',
   email: 'jakaria.learn@gmail.com',
-  domain: '[PLACEHOLDER: Production domain name, e.g. https://example.com]',
+  domain: '',
   cvUrl: '/cv.pdf',
   portraitUrl: '/portrait.jpg',
   portraitAlt: 'Portrait of Jakaria Tanim',
@@ -43,18 +43,6 @@ export const profile: Profile = {
       title: 'AI Powered Web Development and Business Automation',
       issuer: 'As-Sunnah Skill Development Institute',
       year: 'Ongoing (Expected: Jan 20, 2027)',
-    },
-    {
-      title: '[PLACEHOLDER: Optional Certificate 1 — e.g. Full-Stack / React]',
-      issuer: '[PLACEHOLDER: Issuing platform]',
-      year: '[PLACEHOLDER: Year]',
-      verificationUrl: '[PLACEHOLDER: Verification link]',
-    },
-    {
-      title: '[PLACEHOLDER: Optional Certificate 2 — e.g. Cloud / Automation]',
-      issuer: '[PLACEHOLDER: Issuing platform]',
-      year: '[PLACEHOLDER: Year]',
-      verificationUrl: '[PLACEHOLDER: Verification link]',
     },
   ],
 }

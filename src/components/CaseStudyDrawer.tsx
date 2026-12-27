@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Project } from '../content'
 
-const isPlaceholder = (value: string) => value.startsWith('[PLACEHOLDER')
+const isPlaceholder = (value: string) => !value.trim()
 
 interface CaseStudyDrawerProps {
   project: Project

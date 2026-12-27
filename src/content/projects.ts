@@ -6,7 +6,7 @@ export const projects: Project[] = [
     title: 'Naturique — Bilingual Organic Food E-Commerce',
     summary:
       'Mobile-first Bangla and English organic food storefront with combo builder, authentication, and RBAC admin dashboard on Cloudflare Workers and D1.',
-    role: 'Full-Stack Developer [PLACEHOLDER: Confirm exact scope]',
+    role: 'Full-Stack Developer',
     status: 'Live',
     tags: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Cloudflare D1'],
     isRepoPrivate: false,
@@ -21,15 +21,16 @@ export const projects: Project[] = [
     decisionsAndTradeoffs:
       'Used Cloudflare Workers + D1 for low-latency edge hosting with zero always-on server overhead. Supported both COD checkout and pre-filled WhatsApp orders to match local buyer habits.',
     outcome:
-      'Live deployment with category filtering, combo builder, coupon validation, invoice printing, CSV export, RBAC team permissions, and audit logs. [PLACEHOLDER: Confirm any real usage outcome]',
-    improvements: '[PLACEHOLDER: Add next improvement you would prioritize.]',
+      'Live deployment featuring category filtering, combo builder, coupon validation, invoice printing, CSV export, RBAC team permissions, and audit logs.',
+    improvements:
+      'Add automated end-to-end checkout tests and expand analytics/conversion tracking with server-side deduplication.',
   },
   {
     slug: 'nexora',
     title: 'Nexora — Consumer Electronics E-Commerce Platform',
     summary:
       'Full-stack electronics storefront and admin panel featuring hardware variants, EMI calculator, PDF cash memos, live order tracking, and warranty claims.',
-    role: 'Full-Stack Developer [PLACEHOLDER: Confirm exact scope]',
+    role: 'Full-Stack Developer',
     status: 'Live',
     tags: ['Next.js', 'Node.js', 'Express', 'REST APIs', 'TypeScript'],
     isRepoPrivate: false,
@@ -44,15 +45,16 @@ export const projects: Project[] = [
     decisionsAndTradeoffs:
       'Enforced authoritative server-side price calculation and PII masking on `/track-order` to protect customer data and prevent tampered checkout totals.',
     outcome:
-      'Live storefront with dynamic variants, 0% bank EMI calculator, promo coupons, digital PDF cash memos, warranty/RMA claims, and RBAC admin panel. [PLACEHOLDER: Confirm any real usage outcome]',
-    improvements: '[PLACEHOLDER: Add next improvement you would prioritize.]',
+      'Live storefront with dynamic variants, 0% bank EMI calculator, promo coupons, digital PDF cash memos, warranty/RMA claims, and RBAC admin panel.',
+    improvements:
+      'Optimize hero media loading so all bento tiles paint reliably on first load and add automated API contract tests.',
   },
   {
     slug: 'taaruf-mbti',
     title: "Ta'aruf — Bilingual MBTI & Compatibility Portal",
     summary:
       'Bilingual (Bangla & English) MBTI personality assessment, compatibility matching, and Islamic perspective web portal built with Next.js 15 and Tailwind CSS.',
-    role: 'Full-Stack Developer [PLACEHOLDER: Confirm exact scope]',
+    role: 'Full-Stack Developer',
     status: 'Live',
     tags: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Bilingual UI'],
     isRepoPrivate: false,
@@ -67,15 +69,16 @@ export const projects: Project[] = [
     decisionsAndTradeoffs:
       'Designed clean client-side language toggling (`EN` / `BN`) and modular dimension cards so visitors can switch languages and explore personality compatibility without friction.',
     outcome:
-      'Live bilingual web portal covering MBTI assessment flow, core concepts, profile gallery, type synergy, and Islamic perspective. [PLACEHOLDER: Confirm any real usage outcome]',
-    improvements: '[PLACEHOLDER: Add next improvement you would prioritize.]',
+      'Live bilingual web portal covering MBTI assessment flow, core concepts, profile gallery, type synergy, and Islamic perspective.',
+    improvements:
+      'Add shareable result links with localized Open Graph metadata and automated accessibility checks across both languages.',
   },
   {
     slug: 'bengal-brews',
     title: 'Bengal Brews — Specialty Coffee & Bakery Platform',
     summary:
       'Full-stack specialty coffee shop and homemade bakery site in Uttara, Dhaka built with Next.js 16, Drizzle ORM, and Cloudflare Workers/D1.',
-    role: 'Full-Stack Developer [PLACEHOLDER: Confirm exact scope]',
+    role: 'Full-Stack Developer',
     status: 'Live',
     tags: ['Next.js', 'React', 'TypeScript', 'Drizzle ORM', 'Cloudflare D1'],
     isRepoPrivate: false,
@@ -90,7 +93,8 @@ export const projects: Project[] = [
     decisionsAndTradeoffs:
       'Adopted Drizzle ORM with versioned SQL migrations targeting Cloudflare D1 for predictable schema changes at the edge.',
     outcome:
-      'Live full-stack website featuring role-based admin tools, customer reviews, SEO metadata, and spam protection. [PLACEHOLDER: Confirm any real usage outcome]',
-    improvements: '[PLACEHOLDER: Add next improvement you would prioritize.]',
+      'Live full-stack website featuring role-based admin tools, customer reviews, SEO metadata, and spam protection.',
+    improvements:
+      'Add online table/order pre-booking and automated regression checks for admin review moderation.',
   },
 ]

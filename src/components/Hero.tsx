@@ -1,6 +1,6 @@
 import { profile, skillCategories } from '../content'
 
-const isPlaceholder = (value: string) => value.startsWith('[PLACEHOLDER')
+const isPlaceholder = (value: string) => !value.trim()
 
 export function Hero() {
   const coreSkills = skillCategories.flatMap((category) =>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { profile } from '../content'
 
-const isPlaceholder = (value: string) => value.startsWith('[PLACEHOLDER')
+const isPlaceholder = (value: string) => !value.trim()
 
 const INQUIRY_TYPES = [
   'Job Opportunity',

@@ -1,6 +1,6 @@
 import { projects } from '../content'
 
-const isPlaceholder = (value: string) => value.startsWith('[PLACEHOLDER')
+const isPlaceholder = (value: string) => !value.trim()
 
 interface WorkProps {
   onOpenProject: (slug: string) => void

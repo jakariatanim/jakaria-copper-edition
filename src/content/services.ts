@@ -38,15 +38,18 @@ export const services: ServiceItem[] = [
 export const faqs: FaqItem[] = [
   {
     question: 'Timeline',
-    answer: '[PLACEHOLDER: Typical project timeline based on scope.]',
+    answer:
+      'Timelines depend on project scope and complexity. A focused marketing or portfolio site typically ships faster than a full-stack web app with authentication, dashboards, and database workflows. Milestones are agreed before coding begins.',
   },
   {
     question: 'Stack Selection',
-    answer: '[PLACEHOLDER: How you select the right stack for each project.]',
+    answer:
+      'I choose tools that fit the product and long-term maintenance—typically React, Next.js, TypeScript, Tailwind CSS, and Node.js/Express with SQLite, Cloudflare D1, or Turso/PostgreSQL depending on deployment needs.',
   },
   {
     question: 'Post-Launch Support',
-    answer: '[PLACEHOLDER: Handover, documentation, and post-launch support terms.]',
+    answer:
+      'Every handover includes clean documentation, repository access, environment variable templates, and basic deployment notes. Ongoing bug fixes or feature iterations can be arranged based on scope.',
   },
 ]
 

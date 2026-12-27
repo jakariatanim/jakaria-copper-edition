@@ -1,6 +1,6 @@
 import { profile } from '../content'
 
-const isPlaceholder = (value: string) => value.startsWith('[PLACEHOLDER')
+const isPlaceholder = (value: string) => !value.trim()
 
 export function About() {
   return (
