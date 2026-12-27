@@ -185,16 +185,64 @@
 .glass-surface {
   background-color: var(--glass-surface);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 34px rgba(10, 12, 16, 0.28);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .glass-surface:hover {
   background-color: var(--glass-surface-hover);
 }
 
+.glass-pill {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--control-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Hero editorial accents */
+.hero-copper-accent {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(240, 168, 75, 0.45);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+.btn-copper {
+  box-shadow: 0 8px 24px rgba(240, 168, 75, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.btn-copper:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(240, 168, 75, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.hero-portrait-glow {
+  position: absolute;
+  inset: -14%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(240, 168, 75, 0.32) 0%, rgba(240, 168, 75, 0.1) 42%, transparent 72%);
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-portrait-frame {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(240, 168, 75, 0.16) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 28px 60px rgba(10, 12, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
 @supports not (backdrop-filter: blur(16px)) {
-  .glass-surface {
+  .glass-surface,
+  .glass-pill,
+  .hero-portrait-frame {
     background-color: var(--glass-surface-fallback);
   }
 }
