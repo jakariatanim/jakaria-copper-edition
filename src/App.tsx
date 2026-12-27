@@ -61,6 +61,38 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleShortcut)
   }, [])
 
+  // Desktop-only Lenis smooth scroll, dynamically imported to protect initial JS budget
+  useEffect(() => {
+    if (
+      motionPaused ||
+      window.innerWidth < 1024 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+
+    let cancelled = false
+    let rafId = 0
+    let instance: { raf: (t: number) => void; destroy: () => void } | null = null
+
+    import('lenis').then(({ default: Lenis }) => {
+      if (cancelled) return
+      instance = new Lenis({ lerp: 0.1, smoothWheel: true })
+      const raf = (time: number) => {
+        if (cancelled || !instance) return
+        instance.raf(time)
+        rafId = window.requestAnimationFrame(raf)
+      }
+      rafId = window.requestAnimationFrame(raf)
+    })
+
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(rafId)
+      instance?.destroy()
+    }
+  }, [motionPaused])
+
   const navigate = useCallback((target: string) => {
     const hashIndex = target.indexOf('#')
     const rawPath = hashIndex >= 0 ? target.slice(0, hashIndex) || '/' : target

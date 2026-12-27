@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { projects } from '../content'
+import { TiltCard } from './TiltCard'
 
 const isPlaceholder = (value: string) => !value.trim()
 
@@ -88,9 +89,9 @@ export function Work({ onOpenProject }: WorkProps) {
           const caseStudyHref = `/projects/${project.slug}`
 
           return (
+            <TiltCard key={project.slug} className="h-full">
             <article
-              key={project.slug}
-              className="glass-surface flex flex-col overflow-hidden rounded-2xl"
+              className="glass-surface flex h-full flex-col overflow-hidden rounded-2xl"
             >
               <a
                 href={caseStudyHref}
@@ -213,6 +214,7 @@ export function Work({ onOpenProject }: WorkProps) {
                 </div>
               </div>
             </article>
+            </TiltCard>
           )
         })}
       </div>

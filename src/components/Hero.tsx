@@ -1,4 +1,5 @@
 import { profile, skillCategories } from '../content'
+import { MagneticButton } from './MagneticButton'
 import { ScrambleText } from './ScrambleText'
 
 const isPlaceholder = (value: string) => !value.trim()
@@ -40,12 +41,14 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href="#work"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
-            >
-              View Case Studies
-            </a>
+            <MagneticButton>
+              <a
+                href="#work"
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90"
+              >
+                View Case Studies
+              </a>
+            </MagneticButton>
 
             {secondaryLinks.map((item) => {
               const placeholder = isPlaceholder(item.value)
