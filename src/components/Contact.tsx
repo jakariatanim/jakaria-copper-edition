@@ -411,7 +411,7 @@ export function Contact({ onNavigate }: ContactProps) {
                 href={mailtoHref}
                 className="inline-flex min-h-11 items-center text-xs text-ink-soft underline decoration-[var(--glass-border)] underline-offset-4 hover:text-ink-primary"
               >
-                mailto:
+                Email App
               </a>
             )}
           </div>
