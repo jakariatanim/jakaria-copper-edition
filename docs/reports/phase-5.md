@@ -1,5 +1,5 @@
 # Phase 5 report
-Run: 2026-12-27T14:20:10.391Z
+Run: 2026-12-27T14:22:00.120Z
 
 ## Automatic checks
 - PASS: package.json exists
@@ -38,13 +38,4 @@ Run: 2026-12-27T14:20:10.391Z
 Result: all automatic checks passed
 
 ## Manual checks
-- NOT TESTED: Lighthouse mobile 90+ after Phase 5 effects (`ScrollReveal`, `ConstellationCanvas`, `CommandPalette`, `ScrambleText`).
-- NOT TESTED: visual check of Pause/Resume motion toggle, `Ctrl+K` Command Palette, and `prefers-reduced-motion: reduce`.
-
-## Security phase-check (docs/SECURITY.md)
-- Inputs: PASS (CommandPalette search input filters local array only; no eval or raw HTML).
-- Headers in `public/_headers`: PASS (live verified in Phase 3).
-- CSP: PASS (no new third-party origins added; lazy chunks served from `'self'`).
-- Privacy page: PASS (matches Web3Forms config).
-- Built files in `dist/`: PASS (`security-check.mjs` 6/6 PASS).
-- GitHub secret scanning & Dependabot: NOT TESTED (user confirms in GitHub settings).
+Not yet recorded.
