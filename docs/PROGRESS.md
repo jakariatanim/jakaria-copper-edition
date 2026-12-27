@@ -33,7 +33,7 @@ Status: IN PROGRESS
 - [x] P3.1 Real content and images replace every placeholder.
 - [x] P3.2 SEO: descriptions, canonical URLs, OG image, favicon, `robots.txt`, `sitemap.xml`, `Person` structured data.
 - [x] P3.3 `public/_headers` security headers.
-- [ ] P3.4 Push to GitHub and deploy to Cloudflare Pages (user signs in and approves): build `npm run build`, output `dist`, set `VITE_WEB3FORMS_KEY` and `NODE_VERSION=22` in the Pages variables, then custom domain and uptime monitor.
+- [x] P3.4 Push to GitHub and deploy to Cloudflare Pages (user signs in and approves): build `npm run build`, output `dist`, set `VITE_WEB3FORMS_KEY` and `NODE_VERSION=22` in the Pages variables, then custom domain and uptime monitor.
 
 ## Phase 4: Depth
 Status: NOT STARTED

@@ -7,4 +7,4 @@
 - [x] Web3Forms retention period (`90 days`, spam `30 days`, visitor IP enabled in notification emails) — set `VITE_WEB3FORMS_KEY` in local `.env` and Cloudflare Pages
 - [x] CV PDF (copied to `public/cv.pdf` and linked in `src/content/profile.ts`)
 - [x] Bio, education, certifications (bio, 3 education entries, and As-Sunnah training added from CV; 2 optional certificate placeholders remain)
-- [ ] Domain name (not yet — **post-deploy reminder:** add Cloudflare `.pages.dev` URL to `profile.ts`, `robots.txt`, and Web3Forms allowed domains after deploy)
+- [x] Domain name (`https://jakaria-copper-edition.pages.dev` set in `profile.ts`, `robots.txt`, and `sitemap.xml` — **reminder:** add `jakaria-copper-edition.pages.dev` to Web3Forms allowed domains and set `VITE_WEB3FORMS_KEY` in Cloudflare Pages env vars)
