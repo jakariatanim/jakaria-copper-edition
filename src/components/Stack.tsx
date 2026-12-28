@@ -17,7 +17,7 @@ export function Stack() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
-            05 · Tech Stack
+            Tech Stack
           </p>
           <h2
             id="stack-heading"

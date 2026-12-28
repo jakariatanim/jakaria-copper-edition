@@ -11,7 +11,7 @@ export function Process() {
       className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
     >
       <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
-        06 · How I Work
+        How I Work
       </p>
       <h2
         id="process-heading"

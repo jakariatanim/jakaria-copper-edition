@@ -56,7 +56,7 @@ export function Work({ onOpenProject }: WorkProps) {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-            04 · Selected Work
+            Selected Work
           </p>
           <h2
             id="work-heading"

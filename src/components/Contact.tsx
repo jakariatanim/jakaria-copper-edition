@@ -152,7 +152,7 @@ export function Contact({ onNavigate }: ContactProps) {
         <div className="flex flex-col gap-8 border-b border-[var(--glass-border)] pb-12 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-              08 · Open for Collaboration
+              Open for Collaboration
             </p>
             <h2
               id="contact-heading"

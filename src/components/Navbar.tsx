@@ -122,16 +122,9 @@ export function Navbar({ onNavigate }: NavbarProps) {
               aria-hidden="true"
             >
               <path
-                d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"
-                stroke="currentColor"
-                strokeOpacity="0.45"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M12 6.5A5.5 5.5 0 0 1 17.5 12"
+                d="M12 5a7 7 0 0 1 7 7"
                 stroke="var(--accent)"
-                strokeWidth="2"
+                strokeWidth="2.2"
                 strokeLinecap="round"
                 className={
                   shouldReduceMotion
@@ -139,7 +132,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                     : 'origin-center transition-transform duration-300 ease-out group-hover:rotate-90'
                 }
               />
-              <circle cx="12" cy="12" r="2.2" fill="var(--accent)" />
+              <circle cx="12" cy="12" r="2.8" fill="var(--accent)" />
             </svg>
             <span>{profile.fullName}</span>
           </a>

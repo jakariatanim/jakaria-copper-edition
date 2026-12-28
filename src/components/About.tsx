@@ -10,7 +10,7 @@ export function About() {
       className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-24"
     >
       <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-        07 · About &amp; Credentials
+        About &amp; Credentials
       </p>
       <h2
         id="about-heading"

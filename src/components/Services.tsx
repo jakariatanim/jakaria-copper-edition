@@ -16,7 +16,7 @@ export function Services() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-            03 · What I Do
+            What I Do
           </p>
           <h2
             id="services-heading"
