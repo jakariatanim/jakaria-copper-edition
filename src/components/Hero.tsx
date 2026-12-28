@@ -5,23 +5,52 @@ import { MagneticButton } from './MagneticButton'
 
 const isPlaceholder = (value: string) => !value.trim()
 
-function formatDhakaTime() {
-  return new Intl.DateTimeFormat('en-US', {
+function getDhakaTimeParts() {
+  const now = new Date()
+  const formatted = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Dhaka',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hour12: true,
-  }).format(new Date())
+  }).format(now)
+
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Dhaka',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+    hour12: false,
+  }).formatToParts(now)
+
+  const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 12
+  const m = Number(parts.find((p) => p.type === 'minute')?.value ?? 0)
+  const s = Number(parts.find((p) => p.type === 'second')?.value ?? 0)
+
+  return {
+    formatted,
+    hourAngle: h * 30 + m * 0.5,
+    minuteAngle: m * 6 + s * 0.1,
+    secondAngle: s * 6,
+  }
 }
 
-function AvailabilityStamp() {
+function AvailabilityClockStamp({
+  hourAngle,
+  minuteAngle,
+  secondAngle,
+}: {
+  hourAngle: number
+  minuteAngle: number
+  secondAngle: number
+}) {
   const shouldReduceMotion = useReducedMotion()
   return (
     <div
-      className="relative hidden h-24 w-24 items-center justify-center sm:flex"
+      className="relative hidden h-28 w-28 items-center justify-center sm:flex"
       aria-hidden="true"
     >
+      {/* Rotating outer text ring */}
       <svg
         viewBox="0 0 100 100"
         className={`h-full w-full ${shouldReduceMotion ? '' : 'stamp-spin'}`}
@@ -29,34 +58,86 @@ function AvailabilityStamp() {
         <defs>
           <path
             id="stampCircle"
-            d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
+            d="M 50, 50 m -39, 0 a 39,39 0 1,1 78,0 a 39,39 0 1,1 -78,0"
           />
         </defs>
         <text
           fill="rgba(245, 244, 239, 0.72)"
-          fontSize="9.2"
+          fontSize="8.3"
           fontFamily="JetBrains Mono, monospace"
-          letterSpacing="1.8"
+          letterSpacing="1.65"
         >
           <textPath href="#stampCircle">
-            DHAKA · FULL-STACK · AVAILABLE ·
+            DESIGN · CODE · AUTOMATE · DELIVER ·
           </textPath>
         </text>
       </svg>
-      <span className="absolute flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent)]/60 bg-[var(--surface-drawer)] text-sm text-[var(--accent)]">
-        ↘
-      </span>
+
+      {/* Live Asia/Dhaka Analog Wall Clock in the center */}
+      <svg
+        viewBox="0 0 48 48"
+        className="absolute h-12 w-12 rounded-full border border-[var(--accent)]/60 bg-[var(--surface-drawer)]/95 shadow-[0_0_20px_rgba(240,168,75,0.2)]"
+      >
+        {/* 12 subtle hour ticks */}
+        {Array.from({ length: 12 }).map((_, i) => (
+          <line
+            key={i}
+            x1="24"
+            y1="4"
+            x2="24"
+            y2={i % 3 === 0 ? '7.5' : '6'}
+            stroke={i % 3 === 0 ? '#f0a84b' : 'rgba(245,244,239,0.4)'}
+            strokeWidth={i % 3 === 0 ? '1.3' : '0.9'}
+            strokeLinecap="round"
+            transform={`rotate(${i * 30} 24 24)`}
+          />
+        ))}
+        {/* Hour hand */}
+        <line
+          x1="24"
+          y1="24"
+          x2="24"
+          y2="13.5"
+          stroke="#f5f4ef"
+          strokeWidth="2"
+          strokeLinecap="round"
+          transform={`rotate(${hourAngle} 24 24)`}
+        />
+        {/* Minute hand */}
+        <line
+          x1="24"
+          y1="24"
+          x2="24"
+          y2="9.5"
+          stroke="#f5f4ef"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          transform={`rotate(${minuteAngle} 24 24)`}
+        />
+        {/* Second hand (copper) */}
+        <line
+          x1="24"
+          y1="27"
+          x2="24"
+          y2="8"
+          stroke="#f0a84b"
+          strokeWidth="1"
+          strokeLinecap="round"
+          transform={`rotate(${secondAngle} 24 24)`}
+        />
+        <circle cx="24" cy="24" r="1.8" fill="#f0a84b" />
+      </svg>
     </div>
   )
 }
 
 export function Hero() {
-  const [dhakaTime, setDhakaTime] = useState<string>(() => formatDhakaTime())
+  const [time, setTime] = useState(() => getDhakaTimeParts())
   const shouldReduceMotion = useReducedMotion()
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setDhakaTime(formatDhakaTime())
+      setTime(getDhakaTimeParts())
     }, 1000)
     return () => window.clearInterval(id)
   }, [])
@@ -80,7 +161,7 @@ export function Hero() {
         {/* Left editorial typography column */}
         <div className="relative z-10 lg:col-span-7">
           <motion.h1
-            {...fadeUp(0.06)}
+            {...fadeUp(0.04)}
             id="hero-heading"
             className="font-heading text-4xl font-extrabold leading-[1.02] tracking-tight text-ink-primary sm:text-6xl lg:text-[4.25rem]"
           >
@@ -89,7 +170,7 @@ export function Hero() {
             &amp; Business Solutions.
           </motion.h1>
 
-          <motion.div {...fadeUp(0.18)} className="mt-10 flex items-center gap-6">
+          <motion.div {...fadeUp(0.14)} className="mt-10 flex items-center gap-6">
             <MagneticButton>
               <a
                 href="#work"
@@ -111,7 +192,7 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Right frameless portrait with rotating stamp */}
+        {/* Right frameless obsidian-matched portrait with live analog clock stamp */}
         <motion.aside
           {...(shouldReduceMotion
             ? {}
@@ -146,24 +227,27 @@ export function Hero() {
               )}
             </div>
 
-            {/* Rotating availability stamp tucked at lower-left edge outside face */}
             <div className="absolute -bottom-2 -left-2 z-20 sm:-bottom-3 sm:-left-6">
-              <AvailabilityStamp />
+              <AvailabilityClockStamp
+                hourAngle={time.hourAngle}
+                minuteAngle={time.minuteAngle}
+                secondAngle={time.secondAngle}
+              />
             </div>
           </div>
         </motion.aside>
       </div>
 
-      {/* Editorial 1px-ruled bottom metadata bar with live Dhaka time */}
+      {/* Editorial 1px-ruled bottom metadata bar (Dhaka appears once) */}
       <motion.div
-        {...fadeUp(0.28)}
+        {...fadeUp(0.2)}
         className="mt-14 grid gap-3 border-y border-[var(--glass-border)] py-4 font-mono text-xs text-ink-soft sm:grid-cols-3 sm:items-center"
       >
-        <p className="text-ink-muted">Based in Dhaka, Bangladesh</p>
+        <p className="text-ink-muted">Web Apps · APIs · Business Automation</p>
         <p className="sm:text-center">
           DHAKA{' '}
-          <time dateTime={dhakaTime} className="tabular-nums text-[var(--accent)]">
-            {dhakaTime}
+          <time dateTime={time.formatted} className="tabular-nums text-[var(--accent)]">
+            {time.formatted}
           </time>
         </p>
         <p className="text-ink-muted sm:text-right">
