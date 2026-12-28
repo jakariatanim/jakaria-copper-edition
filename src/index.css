@@ -314,17 +314,22 @@
   background: radial-gradient(ellipse at 50% 0%, rgba(240, 168, 75, 0.14) 0%, transparent 55%);
 }
 
-/* Full-width Copper Tech Marquee Ribbon */
+/* Dark Glass Tech Marquee Ribbon with smooth edge fade */
 .marquee-wrapper {
   overflow: hidden;
   white-space: nowrap;
 }
 
+.marquee-fade-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
 .marquee-track {
   display: inline-flex;
   align-items: center;
-  gap: 2.25rem;
-  animation: marquee-scroll 30s linear infinite;
+  gap: 1rem;
+  animation: marquee-scroll 36s linear infinite;
 }
 
 .marquee-wrapper:hover .marquee-track {

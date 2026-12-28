@@ -155,9 +155,9 @@ export function Hero() {
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="relative mx-auto max-w-6xl overflow-x-clip px-4 pb-8 pt-10 sm:px-6 sm:pt-14 lg:pt-16"
+      className="relative mx-auto flex min-h-[calc(100svh-4.75rem)] max-w-6xl flex-col justify-between overflow-x-clip px-4 pb-6 pt-8 sm:px-6 sm:pt-12 lg:pt-14"
     >
-      <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+      <div className="my-auto grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
         {/* Left editorial typography column */}
         <div className="relative z-10 lg:col-span-7">
           <motion.h1
@@ -241,7 +241,7 @@ export function Hero() {
       {/* Editorial 1px-ruled bottom metadata bar (Dhaka appears once) */}
       <motion.div
         {...fadeUp(0.2)}
-        className="mt-14 grid gap-3 border-y border-[var(--glass-border)] py-4 font-mono text-xs text-ink-soft sm:grid-cols-3 sm:items-center"
+        className="mt-8 grid gap-3 border-y border-[var(--glass-border)] py-4 font-mono text-xs text-ink-soft sm:grid-cols-3 sm:items-center"
       >
         <p className="text-ink-muted">Web Apps · APIs · Business Automation</p>
         <p className="sm:text-center">

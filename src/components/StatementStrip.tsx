@@ -7,19 +7,24 @@ const STATEMENT_WORDS =
   )
 
 const MARQUEE_ITEMS = [
+  'TypeScript',
   'React',
   'Next.js',
-  'TypeScript',
-  'Tailwind CSS',
   'Node.js',
   'Express',
+  'PostgreSQL',
+  'MongoDB',
+  'Prisma',
+  'Redis',
+  'Docker',
+  'Tailwind CSS',
+  'Motion',
   'REST APIs',
-  'Cloudflare Workers',
-  'Cloudflare D1',
-  'Drizzle ORM',
-  'Webhooks',
+  'Cloudflare',
+  'Vercel',
+  'GitHub',
   'n8n',
-  'Meta Pixel & CAPI',
+  'Meta CAPI',
 ]
 
 function ScrubWord({
@@ -31,7 +36,7 @@ function ScrubWord({
   range: [number, number]
   progress: MotionValue<number>
 }) {
-  const opacity = useTransform(progress, range, [0.22, 1])
+  const opacity = useTransform(progress, range, [0.24, 1])
   return (
     <motion.span style={{ opacity }} className="mr-[0.28em] inline-block">
       {word}
@@ -50,13 +55,13 @@ export function StatementStrip() {
   const doubled = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS]
 
   return (
-    <section aria-label="Positioning statement and technologies" className="relative pt-4">
+    <section aria-label="Approach and technologies" className="relative pt-4">
       {/* Glowing curved copper horizon arc */}
       <div className="horizon-arc" aria-hidden="true" />
 
       <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-16 pt-2 text-center sm:px-6 lg:pb-20">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent)]">
-          01 · Manifesto
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
+          Approach
         </p>
 
         <p className="mt-6 font-heading text-2xl font-semibold leading-[1.3] tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]">
@@ -77,17 +82,20 @@ export function StatementStrip() {
         </p>
       </div>
 
-      {/* Full-width bold Copper Tech Marquee Ribbon */}
-      <div className="marquee-wrapper border-y border-[var(--accent)] bg-accent py-3.5 text-accent-ink">
-        <div className="marquee-track font-heading text-sm font-bold uppercase tracking-[0.08em] sm:text-base">
-          {doubled.map((item, idx) => (
-            <span key={`${item}-${idx}`} className="inline-flex items-center gap-6">
-              <span>{item}</span>
-              <span className="text-accent-ink/50" aria-hidden="true">
-                ✦
+      {/* Dark Obsidian Glass Pill Strip with Smooth Edge Fade */}
+      <div className="border-y border-[var(--glass-border)] bg-white/[0.02] py-5">
+        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
+          <div className="marquee-track">
+            {doubled.map((item, idx) => (
+              <span
+                key={`${item}-${idx}`}
+                className="glass-surface inline-flex items-center gap-2.5 rounded-full border-[var(--glass-border)] px-4 py-2 font-mono text-xs font-medium text-ink-primary sm:text-sm"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                <span>{item}</span>
               </span>
-            </span>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
