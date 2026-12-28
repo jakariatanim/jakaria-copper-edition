@@ -67,7 +67,14 @@ export function Navbar({ onNavigate }: NavbarProps) {
 
   const closeMenu = () => setMenuOpen(false)
 
-  const handleLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const handleLinkClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    id?: string,
+  ) => {
+    if (id !== undefined) {
+      setActiveId(id)
+    }
     if (onNavigate && href.startsWith('/')) {
       event.preventDefault()
       onNavigate(href)
@@ -97,18 +104,24 @@ export function Navbar({ onNavigate }: NavbarProps) {
       <header className="sticky top-0 z-40 px-4 pt-3 transition-all duration-300 sm:px-6 lg:px-10">
         <nav
           aria-label="Primary"
-          className={`mx-auto flex items-center justify-between gap-4 transition-all duration-300 ${
+          className={`glass-pill mx-auto flex items-center justify-between gap-4 rounded-full transition-all duration-300 ${
             scrolled
-              ? 'glass-pill max-w-5xl rounded-full px-4 py-1.5 sm:px-5'
-              : 'max-w-[1440px] rounded-none border-b border-[var(--glass-border)] px-1 py-2.5'
+              ? 'max-w-5xl px-4 py-1.5 sm:px-5'
+              : 'max-w-[1440px] px-4 py-2 sm:px-6'
           }`}
         >
           <a
             href="/"
-            onClick={(event) => handleLinkClick(event, '/')}
-            className="inline-flex min-h-11 items-center rounded-lg px-1 font-heading text-base font-bold tracking-tight text-ink-primary sm:text-lg"
+            onClick={(event) => handleLinkClick(event, '/', '')}
+            className="group inline-flex min-h-11 items-center gap-2.5 rounded-full px-2 font-heading text-base font-bold tracking-tight text-ink-primary transition-colors hover:text-[var(--accent)] sm:text-lg"
           >
-            {profile.fullName}
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              {!shouldReduceMotion && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              )}
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            <span>{profile.fullName}</span>
           </a>
 
           <ul className="hidden items-center gap-1 md:flex">
@@ -118,20 +131,25 @@ export function Navbar({ onNavigate }: NavbarProps) {
                 <li key={item.id} className="relative">
                   <a
                     href={item.href}
-                    onClick={(event) => handleLinkClick(event, item.href)}
+                    onClick={(event) => handleLinkClick(event, item.href, item.id)}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`relative inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors ${
+                    className={`group relative inline-flex min-h-10 items-center rounded-full px-3.5 text-sm transition-all duration-200 ${
                       isActive
-                        ? 'font-semibold text-ink-primary'
-                        : 'text-ink-muted hover:text-ink-primary'
+                        ? 'bg-white/[0.06] font-semibold text-ink-primary'
+                        : 'text-ink-muted hover:bg-white/[0.06] hover:text-ink-primary'
                     }`}
                   >
                     {item.label}
-                    {isActive && (
+                    {isActive ? (
                       <motion.span
                         layoutId="nav-active-underline"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        className="absolute inset-x-3.5 bottom-2 h-[2px] rounded-full bg-[var(--accent)]"
+                        className="absolute inset-x-3.5 bottom-1.5 h-[2px] rounded-full bg-[var(--accent)]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <span
+                        className="absolute inset-x-3.5 bottom-1.5 h-[2px] origin-left scale-x-0 rounded-full bg-[var(--accent)]/70 transition-transform duration-200 group-hover:scale-x-100"
                         aria-hidden="true"
                       />
                     )}
@@ -145,9 +163,19 @@ export function Navbar({ onNavigate }: NavbarProps) {
             <a
               href="/#contact"
               onClick={(event) => handleLinkClick(event, '/#contact')}
-              className="btn-copper hidden min-h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink md:inline-flex"
+              className="btn-copper btn-sheen group hidden min-h-10 items-center gap-1.5 rounded-full bg-accent px-4.5 text-sm font-semibold text-accent-ink md:inline-flex"
             >
-              Get in Touch
+              <span>Get in Touch</span>
+              <svg
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7M7 7h10v10" />
+              </svg>
             </a>
 
             <button

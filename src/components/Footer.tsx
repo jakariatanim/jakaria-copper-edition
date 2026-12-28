@@ -93,10 +93,10 @@ export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps
               </button>
             )}
             <a
-              href="#top"
+              href="/"
               onClick={(event) => {
                 event.preventDefault()
-                window.scrollTo({ top: 0, behavior: 'smooth' })
+                onNavigate('/')
               }}
               className="inline-flex min-h-10 items-center rounded-full border border-[var(--glass-border)] px-4 text-xs font-medium text-ink-muted hover:border-[var(--accent)] hover:text-ink-primary"
             >

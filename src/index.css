@@ -317,12 +317,16 @@
 
 .btn-copper {
   box-shadow: 0 10px 28px rgba(240, 168, 75, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, opacity 180ms ease;
 }
 
 .btn-copper:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(240, 168, 75, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transform: translateY(-2px) scale(1.025);
+  box-shadow: 0 16px 40px rgba(240, 168, 75, 0.52), 0 0 0 1px rgba(255, 230, 186, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn-copper:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .hero-portrait-glow {
@@ -432,6 +436,26 @@
 @keyframes pipeline-dash {
   to {
     stroke-dashoffset: -24;
+  }
+}
+
+/* Destination section arrival copper sweep */
+[data-arrived='true'] h2 {
+  animation: section-arrive 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes section-arrive {
+  0% {
+    text-shadow: 0 0 0 rgba(240, 168, 75, 0);
+    color: var(--ink-primary);
+  }
+  30% {
+    text-shadow: 0 0 28px rgba(240, 168, 75, 0.65);
+    color: #ffdca4;
+  }
+  100% {
+    text-shadow: 0 0 0 rgba(240, 168, 75, 0);
+    color: var(--ink-primary);
   }
 }
 

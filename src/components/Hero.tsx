@@ -9,7 +9,7 @@ const HEADLINE_SEGMENTS = [
   'Full-Stack Developer',
   'Building Modern',
   'Web Applications',
-  '& Business Solutions.',
+  '& Business Solutions',
 ] as const
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
@@ -86,7 +86,11 @@ function MouseCompassStamp() {
   )
 }
 
-export function Hero() {
+interface HeroProps {
+  onNavigate?: (path: string) => void
+}
+
+export function Hero({ onNavigate }: HeroProps) {
   const [dhakaTime, setDhakaTime] = useState<string>(() => formatDhakaTime())
   const shouldReduceMotion = useReducedMotion()
   const [scrambled, setScrambled] = useState<string[]>([...HEADLINE_SEGMENTS])
@@ -188,24 +192,28 @@ export function Hero() {
 
           <div className="mt-9 flex items-center gap-6">
             <MagneticButton>
-              <div className={shouldReduceMotion ? '' : 'cta-beam-wrap'}>
-                <a
-                  href="#work"
-                  className="btn-copper btn-sheen group inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-accent px-8 text-base font-semibold text-accent-ink"
+              <a
+                href="#work"
+                onClick={(event) => {
+                  if (onNavigate) {
+                    event.preventDefault()
+                    onNavigate('/#work')
+                  }
+                }}
+                className="btn-copper btn-sheen group inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-accent px-8 text-base font-semibold text-accent-ink"
+              >
+                <span>View Case Studies</span>
+                <svg
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  aria-hidden="true"
                 >
-                  <span>View Case Studies</span>
-                  <svg
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.3"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14M13 5l7 7-7 7" />
-                  </svg>
-                </a>
-              </div>
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </a>
             </MagneticButton>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { About } from './components/About'
 import { CaseStudyDrawer } from './components/CaseStudyDrawer'
@@ -36,12 +36,41 @@ function normalizePath(rawPath: string) {
   return clean || '/'
 }
 
+interface LenisInstance {
+  raf: (time: number) => void
+  destroy: () => void
+  scrollTo: (
+    target: HTMLElement | number,
+    options?: {
+      offset?: number
+      duration?: number
+      easing?: (t: number) => number
+      onComplete?: () => void
+    },
+  ) => void
+}
+
+const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4)
+
 export default function App() {
   const [pathname, setPathname] = useState<string>(() =>
     normalizePath(window.location.pathname),
   )
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [motionPaused, setMotionPaused] = useState(false)
+  const lenisRef = useRef<LenisInstance | null>(null)
+  const arrivalTimerRef = useRef<number | null>(null)
+
+  const triggerArrival = useCallback((el: HTMLElement) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (arrivalTimerRef.current) window.clearTimeout(arrivalTimerRef.current)
+    el.removeAttribute('data-arrived')
+    void el.offsetWidth
+    el.setAttribute('data-arrived', 'true')
+    arrivalTimerRef.current = window.setTimeout(() => {
+      el.removeAttribute('data-arrived')
+    }, 1000)
+  }, [])
 
   useEffect(() => {
     const handlePopState = () => {
@@ -74,11 +103,12 @@ export default function App() {
 
     let cancelled = false
     let rafId = 0
-    let instance: { raf: (t: number) => void; destroy: () => void } | null = null
+    let instance: LenisInstance | null = null
 
     import('lenis').then(({ default: Lenis }) => {
       if (cancelled) return
-      instance = new Lenis({ lerp: 0.1, smoothWheel: true })
+      instance = new Lenis({ lerp: 0.1, smoothWheel: true }) as unknown as LenisInstance
+      lenisRef.current = instance
       const raf = (time: number) => {
         if (cancelled || !instance) return
         instance.raf(time)
@@ -91,29 +121,48 @@ export default function App() {
       cancelled = true
       window.cancelAnimationFrame(rafId)
       instance?.destroy()
+      lenisRef.current = null
     }
   }, [motionPaused])
 
-  const navigate = useCallback((target: string) => {
-    const hashIndex = target.indexOf('#')
-    const rawPath = hashIndex >= 0 ? target.slice(0, hashIndex) || '/' : target
-    const hash = hashIndex >= 0 ? target.slice(hashIndex) : ''
-    const nextPath = normalizePath(rawPath)
+  const navigate = useCallback(
+    (target: string) => {
+      const hashIndex = target.indexOf('#')
+      const rawPath = hashIndex >= 0 ? target.slice(0, hashIndex) || '/' : target
+      const hash = hashIndex >= 0 ? target.slice(hashIndex) : ''
+      const nextPath = normalizePath(rawPath)
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (window.location.pathname !== nextPath || window.location.hash !== hash) {
-      window.history.pushState({}, '', `${nextPath}${hash}`)
-    }
-    setPathname(nextPath)
+      if (window.location.pathname !== nextPath || window.location.hash !== hash) {
+        window.history.pushState({}, '', `${nextPath}${hash}`)
+      }
+      setPathname(nextPath)
 
-    if (hash) {
-      window.requestAnimationFrame(() => {
-        const el = document.getElementById(hash.slice(1))
-        el?.scrollIntoView()
-      })
-    } else {
-      window.scrollTo({ top: 0 })
-    }
-  }, [])
+      if (hash) {
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(hash.slice(1))
+          if (!el) return
+          if (lenisRef.current && !prefersReduced) {
+            lenisRef.current.scrollTo(el, {
+              offset: -72,
+              duration: 1.15,
+              easing: easeOutQuart,
+              onComplete: () => triggerArrival(el),
+            })
+          } else {
+            const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72)
+            window.scrollTo({ top, behavior: prefersReduced ? 'auto' : 'smooth' })
+            window.setTimeout(() => triggerArrival(el), prefersReduced ? 0 : 450)
+          }
+        })
+      } else if (lenisRef.current && !prefersReduced) {
+        lenisRef.current.scrollTo(0, { duration: 1.0, easing: easeOutQuart })
+      } else {
+        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })
+      }
+    },
+    [triggerArrival],
+  )
 
   const projectMatch = pathname.match(/^\/projects\/([\w-]+)$/)
   const activeProject = projectMatch
@@ -157,7 +206,7 @@ export default function App() {
           <NotFoundPage onNavigate={navigate} />
         ) : (
           <main id="main-content">
-            <Hero />
+            <Hero onNavigate={navigate} />
             <StatementStrip />
             <ScrollReveal>
               <Pipeline />
