@@ -218,8 +218,8 @@ export function Hero() {
                 <img
                   src={profile.portraitUrl}
                   alt={profile.portraitAlt}
-                  width={960}
-                  height={1200}
+                  width={800}
+                  height={1000}
                   fetchPriority="high"
                   decoding="async"
                   className="hero-portrait-blend h-full w-full object-cover object-top"

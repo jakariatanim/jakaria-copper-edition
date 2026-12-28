@@ -275,9 +275,8 @@
 }
 
 .hero-portrait-blend {
-  filter: brightness(0.94) contrast(1.06);
-  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 42%, #000 42%, rgba(0, 0, 0, 0.65) 62%, rgba(0, 0, 0, 0.12) 82%, transparent 96%);
-  mask-image: radial-gradient(ellipse 68% 76% at 50% 42%, #000 42%, rgba(0, 0, 0, 0.65) 62%, rgba(0, 0, 0, 0.12) 82%, transparent 96%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.7) 14%, #000 30%);
+  mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.7) 14%, #000 30%);
 }
 
 /* Rotating circular stamp */

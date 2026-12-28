@@ -12,7 +12,7 @@ export const profile: Profile = {
   email: 'jakaria.learn@gmail.com',
   domain: 'https://jakariatanim.pages.dev',
   cvUrl: '/cv.pdf',
-  portraitUrl: '/portrait.jpg',
+  portraitUrl: '/portrait.png',
   portraitAlt: 'Portrait of Jakaria Tanim',
   privacyRetentionPeriod:
     '90 days (3 months) for regular submissions and 30 days for spam; complete deletion may take a few extra days after expiration',
