@@ -1,10 +1,31 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 
-const STATEMENT_WORDS =
-  'I build reliable, scalable web applications end-to-end — and connect them with practical automation and clean conversion tracking.'.split(
-    ' ',
-  )
+interface StatementToken {
+  word: string
+  highlight?: 'shimmer' | 'underline'
+}
+
+const STATEMENT_TOKENS: StatementToken[] = [
+  { word: 'I' },
+  { word: 'build' },
+  { word: 'reliable,', highlight: 'shimmer' },
+  { word: 'scalable', highlight: 'shimmer' },
+  { word: 'web', highlight: 'shimmer' },
+  { word: 'applications', highlight: 'shimmer' },
+  { word: 'end-to-end' },
+  { word: '—' },
+  { word: 'and' },
+  { word: 'connect' },
+  { word: 'them' },
+  { word: 'with' },
+  { word: 'practical', highlight: 'shimmer' },
+  { word: 'automation', highlight: 'shimmer' },
+  { word: 'and' },
+  { word: 'clean' },
+  { word: 'conversion', highlight: 'underline' },
+  { word: 'tracking.', highlight: 'underline' },
+]
 
 const TECH_ITEMS = [
   'TypeScript',
@@ -37,18 +58,44 @@ const SYSTEM_ITEMS = [
 ]
 
 function ScrubWord({
-  word,
+  token,
   range,
   progress,
 }: {
-  word: string
+  token: StatementToken
   range: [number, number]
   progress: MotionValue<number>
 }) {
   const opacity = useTransform(progress, range, [0.24, 1])
+
+  if (token.highlight === 'shimmer') {
+    return (
+      <motion.span style={{ opacity }} className="hero-copper-shimmer mr-[0.28em] inline-block font-bold">
+        {token.word}
+      </motion.span>
+    )
+  }
+
+  if (token.highlight === 'underline') {
+    return (
+      <motion.span style={{ opacity }} className="relative mr-[0.28em] inline-block font-bold text-ink-primary">
+        <span>{token.word}</span>
+        <motion.span
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true, amount: 0.6 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          style={{ transformOrigin: '0% 50%' }}
+          className="absolute inset-x-0 -bottom-1 h-[2px] rounded-full bg-[var(--accent)]"
+          aria-hidden="true"
+        />
+      </motion.span>
+    )
+  }
+
   return (
-    <motion.span style={{ opacity }} className="mr-[0.28em] inline-block">
-      {word}
+    <motion.span style={{ opacity }} className="mr-[0.28em] inline-block text-ink-muted">
+      {token.word}
     </motion.span>
   )
 }
@@ -65,25 +112,31 @@ export function StatementStrip() {
   const systemsDoubled = [...SYSTEM_ITEMS, ...SYSTEM_ITEMS, ...SYSTEM_ITEMS]
 
   return (
-    <section aria-label="Approach and technologies" className="relative pt-4">
-      {/* Glowing curved copper horizon arc */}
-      <div className="horizon-arc" aria-hidden="true" />
-
-      <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-12 pt-2 text-center sm:px-6 lg:pb-14">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
-          Approach
-        </p>
-
-        <p className="mt-6 font-heading text-2xl font-semibold leading-[1.3] tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]">
+    <section aria-label="Approach and technologies" className="relative pt-16 sm:pt-20">
+      <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-12 text-center sm:px-6 lg:pb-14">
+        <p className="font-heading text-2xl font-semibold leading-[1.32] tracking-tight text-ink-primary sm:text-4xl lg:text-[2.65rem]">
           {shouldReduceMotion
-            ? STATEMENT_WORDS.join(' ')
-            : STATEMENT_WORDS.map((word, index) => {
-                const start = index / STATEMENT_WORDS.length
-                const end = Math.min(1, start + 1.6 / STATEMENT_WORDS.length)
+            ? STATEMENT_TOKENS.map((t, index) => (
+                <span
+                  key={`${t.word}-${index}`}
+                  className={`mr-[0.28em] inline-block ${
+                    t.highlight === 'shimmer'
+                      ? 'font-bold text-[var(--accent)]'
+                      : t.highlight === 'underline'
+                        ? 'font-bold text-ink-primary underline decoration-[var(--accent)] decoration-2 underline-offset-4'
+                        : 'text-ink-muted'
+                  }`}
+                >
+                  {t.word}
+                </span>
+              ))
+            : STATEMENT_TOKENS.map((token, index) => {
+                const start = index / STATEMENT_TOKENS.length
+                const end = Math.min(1, start + 1.6 / STATEMENT_TOKENS.length)
                 return (
                   <ScrubWord
-                    key={`${word}-${index}`}
-                    word={word}
+                    key={`${token.word}-${index}`}
+                    token={token}
                     range={[start, end]}
                     progress={scrollYProgress}
                   />
@@ -94,7 +147,7 @@ export function StatementStrip() {
 
       {/* Option B: Alternating White & Soft Copper with 48px whitespace (no bar, no boxes, no symbols) */}
       <div className="space-y-4 py-4">
-        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-[1440px]">
+        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
           <div className="marquee-track marquee-track-clean">
             {techDoubled.map((item, idx) => (
               <span
@@ -111,7 +164,7 @@ export function StatementStrip() {
           </div>
         </div>
 
-        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-[1440px]">
+        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
           <div className="marquee-track marquee-track-reverse marquee-track-clean">
             {systemsDoubled.map((item, idx) => (
               <span

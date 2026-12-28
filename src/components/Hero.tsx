@@ -156,7 +156,7 @@ export function Hero() {
             {/* Invisible layout lock prevents any vertical/horizontal shift during scramble */}
             <div
               aria-hidden="true"
-              className="pointer-events-none invisible select-none font-heading text-[clamp(2.25rem,4.05vw,3.75rem)] font-extrabold leading-[1.05] tracking-tight"
+              className="pointer-events-none invisible select-none font-heading text-[clamp(2.25rem,4.2vw,4.75rem)] font-extrabold leading-[1.05] tracking-tight"
             >
               <span>{HEADLINE_SEGMENTS[0]}</span>
               <br />
@@ -170,7 +170,7 @@ export function Hero() {
             <h1
               id="hero-heading"
               aria-label={HEADLINE_SEGMENTS.join(' ')}
-              className="absolute inset-0 font-heading text-[clamp(2.25rem,4.05vw,3.75rem)] font-extrabold leading-[1.05] tracking-tight text-ink-primary sm:whitespace-nowrap"
+              className="absolute inset-0 font-heading text-[clamp(2.25rem,4.2vw,4.75rem)] font-extrabold leading-[1.05] tracking-tight text-ink-primary sm:whitespace-nowrap"
             >
               <span aria-hidden="true">{scrambled[0]}</span>
               <br />
@@ -191,7 +191,7 @@ export function Hero() {
               <div className={shouldReduceMotion ? '' : 'cta-beam-wrap'}>
                 <a
                   href="#work"
-                  className="btn-copper btn-sheen group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-accent px-7 text-sm font-semibold text-accent-ink"
+                  className="btn-copper btn-sheen group inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-accent px-8 text-base font-semibold text-accent-ink"
                 >
                   <span>View Case Studies</span>
                   <svg
@@ -212,7 +212,7 @@ export function Hero() {
 
         {/* Right larger frameless transparent portrait + mouse-tracking compass */}
         <aside className="relative lg:col-span-5" aria-label="Portrait">
-          <div className="relative mx-auto max-w-[340px] sm:max-w-[420px] lg:-mt-4 lg:ml-auto lg:mr-0">
+          <div className="relative mx-auto max-w-[340px] sm:max-w-[420px] lg:-mt-4 lg:ml-auto lg:mr-0 xl:max-w-[500px]">
             <div className="hero-portrait-glow" aria-hidden="true" />
 
             <div className="relative z-10 aspect-[4/5] w-full overflow-hidden">
@@ -235,7 +235,7 @@ export function Hero() {
               )}
             </div>
 
-            <div className="absolute -bottom-2 -left-2 z-20 sm:-bottom-2 sm:-left-6">
+            <div className="absolute -bottom-2 -left-2 z-20 sm:-bottom-2 sm:-left-4">
               <MouseCompassStamp />
             </div>
           </div>
