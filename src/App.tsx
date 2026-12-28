@@ -13,6 +13,7 @@ import { Process } from './components/Process'
 import { ScrollReveal } from './components/ScrollReveal'
 import { Services } from './components/Services'
 import { Stack } from './components/Stack'
+import { StatementStrip } from './components/StatementStrip'
 import { Work } from './components/Work'
 import { profile, projects } from './content'
 
@@ -157,6 +158,7 @@ export default function App() {
         ) : (
           <main id="main-content">
             <Hero />
+            <StatementStrip />
             <ScrollReveal>
               <Pipeline />
             </ScrollReveal>

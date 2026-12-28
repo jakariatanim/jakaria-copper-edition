@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 
 interface PipelineNode {
   id: string
@@ -6,6 +7,14 @@ interface PipelineNode {
   subtitle: string
   detail: string
   tag: string
+}
+
+type ScenarioKey = 'Purchase' | 'Lead' | 'Webhook Sync'
+
+const SCENARIOS: Record<ScenarioKey, { eventName: string; target: string; amount?: number }> = {
+  Purchase: { eventName: 'Purchase', target: 'Order DB · WhatsApp Receipt · CAPI', amount: 1450 },
+  Lead: { eventName: 'Lead', target: 'CRM · Google Sheets · WhatsApp Alert' },
+  'Webhook Sync': { eventName: 'InventorySync', target: 'n8n Worker · Stock Cache · Audit Log' },
 }
 
 const nodes: Record<string, PipelineNode> = {
@@ -61,22 +70,25 @@ const nodes: Record<string, PipelineNode> = {
 
 const SIMULATION_SEQUENCE = ['browser', 'pixel', 'backend', 'n8n', 'capi', 'meta'] as const
 
-function buildDemoPayload(eventId: string, timestamp: string) {
+function buildDemoPayload(scenario: ScenarioKey, eventId: string, timestamp: string) {
+  const cfg = SCENARIOS[scenario]
   return JSON.stringify(
     {
       simulation: true,
-      event_name: 'Lead',
+      scenario,
+      event_name: cfg.eventName,
       event_id: eventId,
       event_time: timestamp,
+      ...(cfg.amount ? { currency: 'BDT', value: cfg.amount } : {}),
       consent_granted: true,
       source: {
         browser_pixel: { sent: true, event_id: eventId },
         backend_fanout: {
-          n8n_webhook: { status: 'queued (demo)', target: 'CRM / Sheets / WhatsApp' },
+          n8n_webhook: { status: 'queued (demo)', target: cfg.target },
           meta_capi: { sent: true, event_id: eventId, token_location: 'server_only' },
         },
       },
-      deduplication_result: 'Merged into 1 unique Lead event',
+      deduplication_result: `Merged into 1 unique ${cfg.eventName} event`,
     },
     null,
     2,
@@ -95,13 +107,15 @@ function NodeButton({
   onSelect: (id: string) => void
 }) {
   return (
-    <button
+    <motion.button
       type="button"
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.99 }}
       onClick={() => onSelect(node.id)}
       aria-pressed={selected}
-      className={`glass-surface min-h-[76px] w-full rounded-xl p-4 text-left transition-all ${
+      className={`glass-surface min-h-[82px] w-full rounded-xl p-4 text-left transition-all ${
         pulsing
-          ? 'border-[var(--accent)] bg-[var(--glass-surface-hover)] ring-2 ring-[var(--accent)]'
+          ? 'border-[var(--accent)] bg-[var(--glass-surface-hover)] shadow-[0_0_26px_rgba(240,168,75,0.28)] ring-2 ring-[var(--accent)]'
           : selected
             ? 'border-[var(--accent)] bg-[var(--glass-surface-hover)]'
             : 'border-[var(--control-border)]'
@@ -112,23 +126,64 @@ function NodeButton({
           {node.tag}
         </span>
         {(selected || pulsing) && (
-          <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+          <span
+            className={`h-2.5 w-2.5 rounded-full bg-accent ${pulsing ? 'animate-ping' : ''}`}
+            aria-hidden="true"
+          />
         )}
       </div>
       <p className="mt-1 font-heading text-sm font-semibold text-ink-primary sm:text-base">
         {node.title}
       </p>
       <p className="mt-0.5 text-xs text-ink-muted">{node.subtitle}</p>
-    </button>
+    </motion.button>
+  )
+}
+
+function AnimatedConnector({ active, variant }: { active: boolean; variant: 'single' | 'fanout' }) {
+  const strokeColor = active ? '#f0a84b' : 'rgba(247, 246, 242, 0.32)'
+  if (variant === 'single') {
+    return (
+      <svg className="hidden h-12 w-full lg:block" viewBox="0 0 80 48" fill="none" aria-hidden="true">
+        <path
+          d="M4 24 H70"
+          stroke={strokeColor}
+          strokeWidth={active ? 2.4 : 1.5}
+          className={active ? 'pipeline-flow-line' : undefined}
+        />
+        <path d="M64 17 L74 24 L64 31" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    )
+  }
+
+  return (
+    <svg className="hidden h-44 w-full lg:block" viewBox="0 0 80 176" fill="none" aria-hidden="true">
+      <path
+        d="M4 88 C34 88, 36 32, 72 32"
+        stroke={strokeColor}
+        strokeWidth={active ? 2.4 : 1.5}
+        className={active ? 'pipeline-flow-line' : undefined}
+      />
+      <path
+        d="M4 88 C34 88, 36 144, 72 144"
+        stroke={strokeColor}
+        strokeWidth={active ? 2.4 : 1.5}
+        className={active ? 'pipeline-flow-line' : undefined}
+      />
+      <path d="M65 26 L74 32 L65 38" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M65 138 L74 144 L65 150" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   )
 }
 
 export function Pipeline() {
   const [selectedId, setSelectedId] = useState<string>('backend')
+  const [scenario, setScenario] = useState<ScenarioKey>('Purchase')
   const [activeStep, setActiveStep] = useState<number>(-1)
   const [isSimulating, setIsSimulating] = useState(false)
   const [demoPayload, setDemoPayload] = useState<string>('')
   const timersRef = useRef<number[]>([])
+  const shouldReduceMotion = useReducedMotion()
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id))
@@ -139,19 +194,15 @@ export function Pipeline() {
     return () => clearTimers()
   }, [])
 
-  const runSimulation = () => {
+  const runSimulation = (nextScenario: ScenarioKey = scenario) => {
     clearTimers()
     const randomSuffix = Math.random().toString(36).slice(2, 8)
     const eventId = `demo_evt_${randomSuffix}`
     const timestamp = new Date().toISOString()
 
-    setDemoPayload(buildDemoPayload(eventId, timestamp))
+    setDemoPayload(buildDemoPayload(nextScenario, eventId, timestamp))
 
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    if (prefersReduced) {
+    if (shouldReduceMotion) {
       setSelectedId('meta')
       setActiveStep(SIMULATION_SEQUENCE.length - 1)
       setIsSimulating(false)
@@ -170,7 +221,7 @@ export function Pipeline() {
         if (index === SIMULATION_SEQUENCE.length - 1) {
           setIsSimulating(false)
         }
-      }, index * 420)
+      }, index * 380)
       timersRef.current.push(timerId)
     })
   }
@@ -184,10 +235,10 @@ export function Pipeline() {
       aria-labelledby="architecture-heading"
       className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20"
     >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
-            02 · System Architecture (Frontend Demo Simulation)
+            02 · System Architecture (Interactive Demo)
           </p>
           <h2
             id="architecture-heading"
@@ -198,24 +249,50 @@ export function Pipeline() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex min-h-11 items-center rounded-md border border-[var(--glass-border)] bg-[var(--glass-surface)] px-3 font-mono text-xs text-ink-soft">
-            Shared key: event_id
-          </span>
+          <div
+            role="group"
+            aria-label="Simulation scenario"
+            className="glass-surface inline-flex rounded-xl p-1"
+          >
+            {(Object.keys(SCENARIOS) as ScenarioKey[]).map((key) => {
+              const active = scenario === key
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setScenario(key)
+                    if (demoPayload) runSimulation(key)
+                  }}
+                  className={`min-h-9 rounded-lg px-3 font-mono text-xs transition-colors ${
+                    active
+                      ? 'bg-[var(--glass-surface-hover)] font-semibold text-[var(--accent)]'
+                      : 'text-ink-soft hover:text-ink-primary'
+                  }`}
+                >
+                  {key}
+                </button>
+              )
+            })}
+          </div>
+
           <button
             type="button"
-            onClick={runSimulation}
+            onClick={() => runSimulation(scenario)}
             disabled={isSimulating}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-75"
+            className="btn-copper inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-accent-ink disabled:cursor-not-allowed disabled:opacity-75"
           >
-            {isSimulating ? 'Simulating...' : 'Simulate Demo Event'}
+            <span>{isSimulating ? 'Simulating Flow...' : 'Simulate Demo Event'}</span>
           </button>
         </div>
       </div>
 
       <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-muted sm:text-base">
         The backend fans out independently so business automation and conversion tracking never
-        block or depend on each other. Click any node to inspect its role or run the frontend-only
-        demo simulation (fake data, zero network requests).
+        block or depend on each other. Pick a scenario and click{' '}
+        <span className="font-medium text-ink-primary">Simulate Demo Event</span> to watch the
+        deduplicated <code className="text-[var(--accent)]">event_id</code> flow (zero network
+        requests).
       </p>
 
       {/* Desktop branched layout / Mobile vertical layout */}
@@ -242,10 +319,10 @@ export function Pipeline() {
           </div>
         </div>
 
-        {/* Arrow indicator */}
-        <div className="flex justify-center font-mono text-sm text-ink-soft lg:col-span-1" aria-hidden="true">
-          <span className="hidden lg:inline">──►</span>
-          <span className="lg:hidden">↓</span>
+        {/* Arrow indicator 1 */}
+        <div className="flex justify-center font-mono text-sm text-ink-soft lg:col-span-1">
+          <AnimatedConnector active={isSimulating || activeStep >= 2} variant="single" />
+          <span className="lg:hidden" aria-hidden="true">↓</span>
         </div>
 
         {/* Column 2: Backend API */}
@@ -259,9 +336,9 @@ export function Pipeline() {
         </div>
 
         {/* Fan-out arrows */}
-        <div className="flex justify-center font-mono text-sm text-ink-soft lg:col-span-1" aria-hidden="true">
-          <span className="hidden lg:inline">├─►</span>
-          <span className="lg:hidden">↓</span>
+        <div className="flex justify-center font-mono text-sm text-ink-soft lg:col-span-1">
+          <AnimatedConnector active={isSimulating || activeStep >= 3} variant="fanout" />
+          <span className="lg:hidden" aria-hidden="true">↓</span>
         </div>
 
         {/* Column 3: Independent fan-out branches */}
@@ -302,7 +379,7 @@ export function Pipeline() {
           <h3 className="font-heading text-lg font-semibold text-ink-primary">
             {activeNode.title}
           </h3>
-          <span className="rounded border border-[var(--glass-border)] px-2.5 py-1 font-mono text-xs text-ink-soft">
+          <span className="rounded border border-[var(--glass-border)] px-2.5 py-1 font-mono text-xs text-[var(--accent)]">
             {activeNode.tag}
           </span>
         </div>
@@ -311,14 +388,18 @@ export function Pipeline() {
         </p>
 
         {demoPayload && (
-          <div className="mt-4">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4"
+          >
             <p className="font-mono text-xs text-ink-soft">
               Simulated Event Payload (fake data · frontend only · no network calls)
             </p>
             <pre className="mt-2 overflow-x-auto rounded-xl border border-[var(--glass-border)] bg-[var(--surface-drawer)] p-4 font-mono text-xs leading-relaxed text-ink-primary">
               {demoPayload}
             </pre>
-          </div>
+          </motion.div>
         )}
 
         <p className="mt-3 font-mono text-xs text-ink-soft">

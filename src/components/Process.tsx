@@ -1,6 +1,9 @@
+import { motion, useReducedMotion } from 'motion/react'
 import { processSteps } from '../content'
 
 export function Process() {
+  const shouldReduceMotion = useReducedMotion()
+
   return (
     <section
       id="process"
@@ -17,21 +20,34 @@ export function Process() {
         Process
       </h2>
 
-      <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {processSteps.map((item) => (
-          <li key={item.step} className="glass-surface rounded-2xl p-6">
-            <span className="font-mono text-xs font-medium text-ink-soft">
-              {item.step}
-            </span>
-            <h3 className="mt-2 font-heading text-lg font-semibold text-ink-primary">
-              {item.title}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              {item.description}
-            </p>
-          </li>
-        ))}
-      </ol>
+      <div className="relative mt-8">
+        {/* Desktop connecting timeline hairline */}
+        <div
+          className="pointer-events-none absolute left-10 right-10 top-9 hidden h-px bg-gradient-to-r from-[var(--accent)]/60 via-[var(--glass-border)] to-[var(--accent)]/60 lg:block"
+          aria-hidden="true"
+        />
+
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {processSteps.map((item) => (
+            <motion.li
+              key={item.step}
+              whileHover={shouldReduceMotion ? undefined : { y: -4 }}
+              transition={{ duration: 0.2 }}
+              className="glass-surface relative rounded-2xl p-6 transition-colors hover:border-[var(--accent)]/60"
+            >
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--accent)]/50 bg-[var(--surface-drawer)] font-mono text-xs font-semibold text-[var(--accent)]">
+                {item.step}
+              </span>
+              <h3 className="mt-4 font-heading text-lg font-semibold text-ink-primary">
+                {item.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                {item.description}
+              </p>
+            </motion.li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }

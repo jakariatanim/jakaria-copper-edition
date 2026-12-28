@@ -57,15 +57,15 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      const count = isSmallScreen ? 24 : 58
+      const count = isSmallScreen ? 20 : 48
       particles = Array.from({ length: count }, (_, idx) => {
-        const isHub = idx % 5 === 0
+        const isHub = idx % 6 === 0
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * (isHub ? 0.34 : 0.48),
-          vy: (Math.random() - 0.5) * (isHub ? 0.34 : 0.48),
-          radius: isHub ? 3.2 : 1.7 + Math.random() * 0.8,
+          vx: (Math.random() - 0.5) * (isHub ? 0.28 : 0.4),
+          vy: (Math.random() - 0.5) * (isHub ? 0.28 : 0.4),
+          radius: isHub ? 2.8 : 1.5,
           isHub,
           pulsePhase: Math.random() * Math.PI * 2,
         }
@@ -74,12 +74,12 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
     }
 
     const spawnPulse = (from: number, to: number) => {
-      if (pulses.length > 14) return
+      if (pulses.length > 10) return
       pulses.push({
         from,
         to,
         progress: 0,
-        speed: 0.012 + Math.random() * 0.016,
+        speed: 0.014 + Math.random() * 0.014,
       })
     }
 
@@ -87,7 +87,7 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
       frame += 1
       ctx.clearRect(0, 0, width, height)
 
-      // Smooth cursor spotlight glow
+      // Smooth cursor spotlight aura on obsidian canvas
       if (pointer.active && !isSmallScreen) {
         pointer.smoothX += (pointer.x - pointer.smoothX) * 0.12
         pointer.smoothY += (pointer.y - pointer.smoothY) * 0.12
@@ -98,17 +98,17 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           0,
           pointer.smoothX,
           pointer.smoothY,
-          360,
+          340,
         )
-        aura.addColorStop(0, 'rgba(240, 168, 75, 0.22)')
-        aura.addColorStop(0.42, 'rgba(240, 168, 75, 0.08)')
+        aura.addColorStop(0, 'rgba(240, 168, 75, 0.16)')
+        aura.addColorStop(0.45, 'rgba(240, 168, 75, 0.05)')
         aura.addColorStop(1, 'rgba(240, 168, 75, 0)')
         ctx.fillStyle = aura
         ctx.fillRect(0, 0, width, height)
       }
 
-      const maxDist = isSmallScreen ? 120 : 175
-      const pointerDist = 230
+      const maxDist = isSmallScreen ? 115 : 165
+      const pointerDist = 220
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
@@ -119,40 +119,34 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           if (p.y < 0 || p.y > height) p.vy *= -1
         }
 
-        // Connect nearby nodes
         for (let j = i + 1; j < particles.length; j++) {
           const q = particles[j]
-          const dx = p.x - q.x
-          const dy = p.y - q.y
-          const dist = Math.hypot(dx, dy)
+          const dist = Math.hypot(p.x - q.x, p.y - q.y)
           if (dist < maxDist) {
             const strength = 1 - dist / maxDist
             const hubEdge = p.isHub || q.isHub
-            const alpha = hubEdge ? strength * 0.42 : strength * 0.22
+            const alpha = hubEdge ? strength * 0.34 : strength * 0.16
             ctx.strokeStyle = hubEdge
               ? `rgba(240, 168, 75, ${alpha.toFixed(3)})`
-              : `rgba(247, 246, 242, ${alpha.toFixed(3)})`
-            ctx.lineWidth = hubEdge ? 1.15 : 0.75
+              : `rgba(245, 244, 239, ${alpha.toFixed(3)})`
+            ctx.lineWidth = hubEdge ? 1 : 0.7
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
             ctx.lineTo(q.x, q.y)
             ctx.stroke()
 
-            if (advance && hubEdge && frame % 38 === 0 && Math.random() < 0.08) {
+            if (advance && hubEdge && frame % 44 === 0 && Math.random() < 0.08) {
               spawnPulse(i, j)
             }
           }
         }
 
-        // Connect node to mouse pointer with crisp copper beams
         if (pointer.active && !isSmallScreen) {
-          const dx = p.x - pointer.smoothX
-          const dy = p.y - pointer.smoothY
-          const dist = Math.hypot(dx, dy)
+          const dist = Math.hypot(p.x - pointer.smoothX, p.y - pointer.smoothY)
           if (dist < pointerDist) {
             const strength = 1 - dist / pointerDist
-            ctx.strokeStyle = `rgba(240, 168, 75, ${(strength * 0.68).toFixed(3)})`
-            ctx.lineWidth = 1.2 + strength * 0.8
+            ctx.strokeStyle = `rgba(240, 168, 75, ${(strength * 0.62).toFixed(3)})`
+            ctx.lineWidth = 1.1 + strength * 0.7
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
             ctx.lineTo(pointer.smoothX, pointer.smoothY)
@@ -161,7 +155,6 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
         }
       }
 
-      // Draw traveling copper data pulses
       if (advance) {
         pulses = pulses.filter((pulse) => {
           pulse.progress += pulse.speed
@@ -171,46 +164,36 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           if (!a || !b) return false
           const x = a.x + (b.x - a.x) * pulse.progress
           const y = a.y + (b.y - a.y) * pulse.progress
-          const glow = ctx.createRadialGradient(x, y, 0, x, y, 10)
-          glow.addColorStop(0, 'rgba(255, 214, 150, 0.95)')
-          glow.addColorStop(0.4, 'rgba(240, 168, 75, 0.55)')
+          const glow = ctx.createRadialGradient(x, y, 0, x, y, 9)
+          glow.addColorStop(0, 'rgba(255, 220, 164, 0.92)')
+          glow.addColorStop(0.45, 'rgba(240, 168, 75, 0.45)')
           glow.addColorStop(1, 'rgba(240, 168, 75, 0)')
           ctx.fillStyle = glow
           ctx.beginPath()
-          ctx.arc(x, y, 10, 0, Math.PI * 2)
+          ctx.arc(x, y, 9, 0, Math.PI * 2)
           ctx.fill()
           return true
         })
       }
 
-      // Draw nodes on top with soft hub halos
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
         if (p.isHub) {
           const ring = 0.5 + 0.5 * Math.sin(frame * 0.03 + p.pulsePhase)
-          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 12 + ring * 6)
-          halo.addColorStop(0, 'rgba(240, 168, 75, 0.55)')
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11 + ring * 5)
+          halo.addColorStop(0, 'rgba(240, 168, 75, 0.5)')
           halo.addColorStop(1, 'rgba(240, 168, 75, 0)')
           ctx.fillStyle = halo
           ctx.beginPath()
-          ctx.arc(p.x, p.y, 12 + ring * 6, 0, Math.PI * 2)
+          ctx.arc(p.x, p.y, 11 + ring * 5, 0, Math.PI * 2)
           ctx.fill()
-
-          ctx.fillStyle = 'rgba(255, 216, 156, 0.92)'
+          ctx.fillStyle = 'rgba(255, 220, 164, 0.9)'
         } else {
-          ctx.fillStyle = 'rgba(247, 246, 242, 0.58)'
+          ctx.fillStyle = 'rgba(245, 244, 239, 0.46)'
         }
 
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2)
-        ctx.fill()
-      }
-
-      // Subtle center cursor node
-      if (pointer.active && !isSmallScreen) {
-        ctx.fillStyle = 'rgba(255, 216, 156, 0.9)'
-        ctx.beginPath()
-        ctx.arc(pointer.smoothX, pointer.smoothY, 3, 0, Math.PI * 2)
         ctx.fill()
       }
     }

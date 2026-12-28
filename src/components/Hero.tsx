@@ -1,182 +1,175 @@
-import { profile, projects, skillCategories } from '../content'
+import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import { profile } from '../content'
 import { MagneticButton } from './MagneticButton'
-import { ScrambleText } from './ScrambleText'
 
 const isPlaceholder = (value: string) => !value.trim()
 
-export function Hero() {
-  const coreSkills = skillCategories.flatMap((category) =>
-    category.items.filter((item) => item.level === 'Core').map((item) => item.name),
+function formatDhakaTime() {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Dhaka',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  }).format(new Date())
+}
+
+function AvailabilityStamp() {
+  const shouldReduceMotion = useReducedMotion()
+  return (
+    <div
+      className="relative hidden h-24 w-24 items-center justify-center sm:flex"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 100 100"
+        className={`h-full w-full ${shouldReduceMotion ? '' : 'stamp-spin'}`}
+      >
+        <defs>
+          <path
+            id="stampCircle"
+            d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
+          />
+        </defs>
+        <text
+          fill="rgba(245, 244, 239, 0.72)"
+          fontSize="9.2"
+          fontFamily="JetBrains Mono, monospace"
+          letterSpacing="1.8"
+        >
+          <textPath href="#stampCircle">
+            DHAKA · FULL-STACK · AVAILABLE ·
+          </textPath>
+        </text>
+      </svg>
+      <span className="absolute flex h-9 w-9 items-center justify-center rounded-full border border-[var(--accent)]/60 bg-[var(--surface-drawer)] text-sm text-[var(--accent)]">
+        ↘
+      </span>
+    </div>
   )
+}
 
-  const liveProjectCount = projects.filter((p) => p.status === 'Live').length
+export function Hero() {
+  const [dhakaTime, setDhakaTime] = useState<string>(() => formatDhakaTime())
+  const shouldReduceMotion = useReducedMotion()
 
-  const secondaryLinks = [
-    { label: 'Download CV', value: profile.cvUrl, isExternal: false },
-    { label: 'GitHub', value: profile.links.github, isExternal: true },
-    { label: 'LinkedIn', value: profile.links.linkedin, isExternal: true },
-    {
-      label: 'Email',
-      value: isPlaceholder(profile.email) ? profile.email : `mailto:${profile.email}`,
-      isExternal: false,
-    },
-  ]
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setDhakaTime(formatDhakaTime())
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const fadeUp = (delay: number) =>
+    shouldReduceMotion
+      ? {}
+      : {
+          initial: { opacity: 0.92, y: 10 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] as const },
+        }
 
   return (
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:pb-24 lg:pt-16"
+      className="relative mx-auto max-w-6xl overflow-x-clip px-4 pb-8 pt-10 sm:px-6 sm:pt-14 lg:pt-16"
     >
-      <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* Left editorial column */}
-        <div className="lg:col-span-7">
-          <div className="glass-pill inline-flex min-h-9 items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-medium text-ink-primary sm:text-sm">
-            <span
-              className="h-2.5 w-2.5 shrink-0 rounded-full bg-status-live shadow-[0_0_10px_rgba(74,222,128,0.85)]"
-              aria-hidden="true"
-            />
-            <ScrambleText text={profile.availabilityLabel} />
-          </div>
-
-          <h1
+      <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+        {/* Left editorial typography column */}
+        <div className="relative z-10 lg:col-span-7">
+          <motion.h1
+            {...fadeUp(0.06)}
             id="hero-heading"
-            className="mt-7 font-heading text-4xl font-bold leading-[1.06] tracking-tight text-ink-primary sm:text-5xl lg:text-[4rem]"
+            className="font-heading text-4xl font-extrabold leading-[1.02] tracking-tight text-ink-primary sm:text-6xl lg:text-[4.25rem]"
           >
             Full-Stack Developer Building{' '}
-            <span className="hero-copper-accent">Modern Web Applications</span>{' '}
+            <span className="hero-copper-shimmer">Modern Web Applications</span>{' '}
             &amp; Business Solutions.
-          </h1>
+          </motion.h1>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-            {profile.subtitle}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <motion.div {...fadeUp(0.18)} className="mt-10 flex items-center gap-6">
             <MagneticButton>
               <a
                 href="#work"
-                className="btn-copper inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-sm font-semibold text-accent-ink"
+                className="btn-copper group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-accent px-7 text-sm font-semibold text-accent-ink"
               >
                 <span>View Case Studies</span>
                 <svg
-                  className="h-4 w-4"
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="2.2"
+                  strokeWidth="2.3"
                   aria-hidden="true"
                 >
                   <path d="M5 12h14M13 5l7 7-7 7" />
                 </svg>
               </a>
             </MagneticButton>
-
-            {secondaryLinks.map((item) => {
-              const placeholder = isPlaceholder(item.value)
-              if (placeholder) {
-                return (
-                  <span
-                    key={item.label}
-                    aria-disabled="true"
-                    title={item.value}
-                    className="glass-pill inline-flex min-h-12 cursor-not-allowed items-center justify-center rounded-xl px-4 text-sm font-medium text-ink-soft opacity-70"
-                  >
-                    {item.label}
-                  </span>
-                )
-              }
-
-              return (
-                <a
-                  key={item.label}
-                  href={item.value}
-                  target={item.isExternal ? '_blank' : undefined}
-                  rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                  className="glass-pill inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-medium text-ink-primary transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
-                >
-                  {item.label}
-                </a>
-              )
-            })}
-          </div>
-
-          <div className="mt-10 border-t border-[var(--glass-border)] pt-6">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-soft">
-              Core Technologies
-            </p>
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Core technologies">
-              {coreSkills.map((skill) => (
-                <li
-                  key={skill}
-                  className="rounded-lg border border-[var(--glass-border)] bg-[var(--glass-surface)] px-3 py-1.5 font-mono text-xs text-ink-primary transition-colors hover:border-[var(--accent)]"
-                >
-                  {skill}
-                </li>
-              ))}
-            </ul>
-          </div>
+          </motion.div>
         </div>
 
-        {/* Right layered editorial portrait column */}
-        <aside className="lg:col-span-5" aria-label="Portrait">
-          <div className="relative mx-auto max-w-sm lg:ml-auto lg:mr-0">
-            {/* Soft copper backdrop glow */}
+        {/* Right frameless portrait with rotating stamp */}
+        <motion.aside
+          {...(shouldReduceMotion
+            ? {}
+            : {
+                initial: { opacity: 0.95, scale: 0.98 },
+                animate: { opacity: 1, scale: 1 },
+                transition: { duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] as const },
+              })}
+          className="relative lg:col-span-5"
+          aria-label="Portrait"
+        >
+          <div className="relative mx-auto max-w-[360px] lg:ml-auto lg:mr-0">
             <div className="hero-portrait-glow" aria-hidden="true" />
 
-            {/* Subtle rotated copper hairline frame behind */}
-            <div
-              className="absolute -inset-2.5 rounded-[1.75rem] border border-[var(--accent)]/35 bg-gradient-to-br from-[var(--accent)]/12 via-transparent to-transparent"
-              aria-hidden="true"
-            />
-
-            {/* Main frosted frame */}
-            <div className="hero-portrait-frame relative overflow-hidden rounded-[1.5rem] p-2.5">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-[var(--surface-drawer)]">
-                {isPlaceholder(profile.portraitUrl) ? (
-                  <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
-                    <span className="font-mono text-xs text-ink-soft">
-                      {profile.portraitUrl}
-                    </span>
-                    <p className="mt-2 text-sm text-ink-muted">{profile.fullName}</p>
-                  </div>
-                ) : (
-                  <img
-                    src={profile.portraitUrl}
-                    alt={profile.portraitAlt}
-                    width={960}
-                    height={1200}
-                    fetchPriority="high"
-                    decoding="async"
-                    className="h-full w-full object-cover object-top"
-                  />
-                )}
-
-                {/* Subtle bottom dark vignette so overlay badge reads sharply */}
-                <div
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#1b1d22]/90 via-[#1b1d22]/35 to-transparent"
-                  aria-hidden="true"
-                />
-
-                {/* Clean editorial identity strip inside portrait */}
-                <div className="glass-surface absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5">
-                  <div>
-                    <p className="font-heading text-sm font-semibold text-ink-primary">
-                      {profile.fullName}
-                    </p>
-                    <p className="font-mono text-[11px] text-ink-soft">
-                      Full-Stack · Dhaka, GMT+6
-                    </p>
-                  </div>
-                  <span className="rounded-lg border border-[var(--accent)]/50 bg-[var(--accent)]/15 px-2.5 py-1 font-mono text-[11px] font-medium text-ink-primary">
-                    {liveProjectCount} Live
+            <div className="relative z-10 aspect-[4/5] w-full overflow-hidden">
+              {isPlaceholder(profile.portraitUrl) ? (
+                <div className="flex h-full w-full items-center justify-center p-6 text-center">
+                  <span className="font-mono text-xs text-ink-soft">
+                    {profile.portraitUrl}
                   </span>
                 </div>
-              </div>
+              ) : (
+                <img
+                  src={profile.portraitUrl}
+                  alt={profile.portraitAlt}
+                  width={960}
+                  height={1200}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="hero-portrait-blend h-full w-full object-cover object-top"
+                />
+              )}
+            </div>
+
+            {/* Rotating availability stamp tucked at lower-left edge outside face */}
+            <div className="absolute -bottom-2 -left-2 z-20 sm:-bottom-3 sm:-left-6">
+              <AvailabilityStamp />
             </div>
           </div>
-        </aside>
+        </motion.aside>
       </div>
+
+      {/* Editorial 1px-ruled bottom metadata bar with live Dhaka time */}
+      <motion.div
+        {...fadeUp(0.28)}
+        className="mt-14 grid gap-3 border-y border-[var(--glass-border)] py-4 font-mono text-xs text-ink-soft sm:grid-cols-3 sm:items-center"
+      >
+        <p className="text-ink-muted">Based in Dhaka, Bangladesh</p>
+        <p className="sm:text-center">
+          DHAKA{' '}
+          <time dateTime={dhakaTime} className="tabular-nums text-[var(--accent)]">
+            {dhakaTime}
+          </time>
+        </p>
+        <p className="text-ink-muted sm:text-right">
+          Open for Full-Stack roles &amp; projects
+        </p>
+      </motion.div>
     </section>
   )
 }

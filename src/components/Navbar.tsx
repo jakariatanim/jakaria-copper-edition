@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { profile } from '../content'
 
 const navItems = [
@@ -14,33 +15,42 @@ interface NavbarProps {
   onOpenPalette?: () => void
 }
 
-export function Navbar({ onNavigate, onOpenPalette }: NavbarProps) {
+export function Navbar({ onNavigate }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const [activeId, setActiveId] = useState<string>('')
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const shouldReduceMotion = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 })
 
   useEffect(() => {
-    const sectionIds = ['work', 'services', 'stack', 'about']
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null)
+    const sectionIds = ['work', 'services', 'stack', 'about', 'contact']
 
-    if (!('IntersectionObserver' in window) || sections.length === 0) return
+    const updateActive = () => {
+      setScrolled(window.scrollY > 56)
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id)
+      if (window.scrollY < 260) {
+        setActiveId('')
+        return
+      }
+
+      const probeY = window.innerHeight * 0.35
+      let current = ''
+      for (const id of sectionIds) {
+        const el = document.getElementById(id)
+        if (!el) continue
+        const rect = el.getBoundingClientRect()
+        if (rect.top <= probeY && rect.bottom >= probeY * 0.4) {
+          current = id
         }
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] },
-    )
+      }
+      setActiveId(current)
+    }
 
-    sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
+    updateActive()
+    window.addEventListener('scroll', updateActive, { passive: true })
+    return () => window.removeEventListener('scroll', updateActive)
   }, [])
 
   useEffect(() => {
@@ -69,6 +79,14 @@ export function Navbar({ onNavigate, onOpenPalette }: NavbarProps) {
 
   return (
     <>
+      {!shouldReduceMotion && (
+        <motion.div
+          style={{ scaleX, transformOrigin: '0% 50%' }}
+          className="fixed inset-x-0 top-0 z-50 h-[2px] bg-[var(--accent)]"
+          aria-hidden="true"
+        />
+      )}
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-accent focus:px-4 focus:text-sm focus:font-semibold focus:text-accent-ink"
@@ -76,39 +94,47 @@ export function Navbar({ onNavigate, onOpenPalette }: NavbarProps) {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
+      <header className="sticky top-0 z-40 px-4 pt-3 transition-all duration-300 sm:px-6">
         <nav
           aria-label="Primary"
-          className="glass-surface mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-2xl px-4 py-2 sm:px-5"
+          className={`mx-auto flex items-center justify-between gap-4 transition-all duration-300 ${
+            scrolled
+              ? 'glass-pill max-w-4xl rounded-full px-4 py-1.5 sm:px-5'
+              : 'max-w-6xl rounded-none border-b border-[var(--glass-border)] px-1 py-2.5'
+          }`}
         >
           <a
             href="/"
             onClick={(event) => handleLinkClick(event, '/')}
-            aria-label={`${profile.fullName} — Home`}
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-lg px-1 font-heading text-sm font-semibold tracking-tight text-ink-primary sm:text-base"
+            className="inline-flex min-h-11 items-center rounded-lg px-1 font-heading text-base font-bold tracking-tight text-ink-primary sm:text-lg"
           >
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--control-border)] bg-[var(--glass-surface-hover)] font-mono text-xs font-semibold text-ink-primary">
-              {profile.monogram}
-            </span>
-            <span className="hidden truncate sm:inline">{profile.fullName}</span>
+            {profile.fullName}
           </a>
 
           <ul className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => {
               const isActive = activeId === item.id
               return (
-                <li key={item.id}>
+                <li key={item.id} className="relative">
                   <a
                     href={item.href}
                     onClick={(event) => handleLinkClick(event, item.href)}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm transition-colors ${
+                    className={`relative inline-flex min-h-11 items-center rounded-full px-3.5 text-sm transition-colors ${
                       isActive
-                        ? 'font-semibold text-ink-primary underline decoration-[var(--accent)] decoration-2 underline-offset-8'
+                        ? 'font-semibold text-ink-primary'
                         : 'text-ink-muted hover:text-ink-primary'
                     }`}
                   >
                     {item.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-underline"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-x-3.5 bottom-2 h-[2px] rounded-full bg-[var(--accent)]"
+                        aria-hidden="true"
+                      />
+                    )}
                   </a>
                 </li>
               )
@@ -116,23 +142,10 @@ export function Navbar({ onNavigate, onOpenPalette }: NavbarProps) {
           </ul>
 
           <div className="flex items-center gap-2">
-            {onOpenPalette && (
-              <button
-                type="button"
-                onClick={onOpenPalette}
-                aria-label="Open command palette"
-                className="hidden min-h-11 items-center gap-2 rounded-lg border border-[var(--glass-border)] bg-[var(--glass-surface)] px-3 font-mono text-xs text-ink-soft transition-colors hover:bg-[var(--glass-surface-hover)] hover:text-ink-primary lg:inline-flex"
-              >
-                <span>Search</span>
-                <kbd className="rounded border border-[var(--glass-border)] px-1.5 py-0.5 text-[10px]">
-                  Ctrl+K
-                </kbd>
-              </button>
-            )}
             <a
               href="/#contact"
               onClick={(event) => handleLinkClick(event, '/#contact')}
-              className="hidden min-h-11 items-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90 md:inline-flex"
+              className="btn-copper hidden min-h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink md:inline-flex"
             >
               Get in Touch
             </a>
@@ -144,29 +157,15 @@ export function Navbar({ onNavigate, onOpenPalette }: NavbarProps) {
               aria-controls="mobile-nav-drawer"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--control-border)] text-ink-primary md:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--control-border)] text-ink-primary md:hidden"
             >
               {menuOpen ? (
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M18 6 6 18M6 6l12 12" />
                 </svg>
               ) : (
-                <svg
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                >
-                  <path d="M4 7h16M4 12h16M4 17h16" />
+                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M4 8h16M4 16h16" />
                 </svg>
               )}
             </button>
@@ -176,7 +175,7 @@ export function Navbar({ onNavigate, onOpenPalette }: NavbarProps) {
         {menuOpen && (
           <div
             id="mobile-nav-drawer"
-            className="glass-surface mx-auto mt-2 max-w-6xl rounded-2xl p-4 md:hidden"
+            className="glass-pill mx-auto mt-2 max-w-6xl rounded-2xl p-4 md:hidden"
           >
             <ul className="flex flex-col gap-1">
               {navItems.map((item) => (
@@ -194,7 +193,7 @@ export function Navbar({ onNavigate, onOpenPalette }: NavbarProps) {
                 <a
                   href="/#contact"
                   onClick={(event) => handleLinkClick(event, '/#contact')}
-                  className="flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink"
+                  className="flex min-h-11 items-center justify-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink"
                 >
                   Get in Touch
                 </a>

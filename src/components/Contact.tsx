@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { profile } from '../content'
+import { MagneticButton } from './MagneticButton'
 
 const isPlaceholder = (value: string) => !value.trim()
 
@@ -34,7 +35,6 @@ export function Contact({ onNavigate }: ContactProps) {
 
   const web3FormsKey = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined
   const emailReady = !isPlaceholder(profile.email)
-  const mailtoHref = emailReady ? `mailto:${profile.email}` : undefined
   const gmailComposeHref = emailReady
     ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`
     : undefined
@@ -81,7 +81,6 @@ export function Contact({ onNavigate }: ContactProps) {
     }
 
     if (botcheck) {
-      // Honeypot triggered: silently ignore without calling the API
       setStatus('success')
       setFeedback('Message received.')
       return
@@ -90,7 +89,7 @@ export function Contact({ onNavigate }: ContactProps) {
     if (!web3FormsKey) {
       setStatus('error')
       setFeedback(
-        'Form submission is not configured yet (VITE_WEB3FORMS_KEY is missing). Your message has been kept below—please use the email fallback.',
+        'Form submission is not configured yet (VITE_WEB3FORMS_KEY is missing). Your message has been kept below—please use the Email Directly button.',
       )
       return
     }
@@ -115,13 +114,12 @@ export function Contact({ onNavigate }: ContactProps) {
 
       const data = (await response.json().catch(() => null)) as {
         success?: boolean
-        message?: string
       } | null
 
       if (!response.ok || !data?.success) {
         setStatus('error')
         setFeedback(
-          'Could not send your message right now. Your text has been preserved—please try again or use the email link.',
+          'Could not send your message right now. Your text has been preserved—please try again or use Email Directly.',
         )
         return
       }
@@ -136,7 +134,7 @@ export function Contact({ onNavigate }: ContactProps) {
     } catch {
       setStatus('error')
       setFeedback(
-        'Network error while sending. Your text has been preserved—please retry or use the email fallback.',
+        'Network error while sending. Your text has been preserved—please retry or use Email Directly.',
       )
     }
   }
@@ -145,283 +143,252 @@ export function Contact({ onNavigate }: ContactProps) {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20"
+      className="relative pt-6"
     >
-      <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
-        08 · Contact
-      </p>
-      <h2
-        id="contact-heading"
-        className="mt-2 font-heading text-2xl font-bold text-ink-primary sm:text-4xl"
-      >
-        Get in Touch
-      </h2>
+      <div className="horizon-arc" aria-hidden="true" />
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        {/* Direct links */}
-        <div className="glass-surface flex flex-col justify-between rounded-2xl p-6 lg:col-span-5">
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-2 sm:px-6 lg:pb-24">
+        {/* Giant editorial closing header + circular magnetic CTA */}
+        <div className="flex flex-col gap-8 border-b border-[var(--glass-border)] pb-12 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h3 className="font-heading text-lg font-semibold text-ink-primary">
-              Direct Channels
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Reach out for full-stack roles, web applications, automation, or tracking work.
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
+              08 · Open for Collaboration
             </p>
+            <h2
+              id="contact-heading"
+              className="mt-3 font-heading text-5xl font-extrabold leading-[0.98] tracking-tight text-ink-primary sm:text-7xl"
+            >
+              Let&apos;s work
+              <br />
+              <span className="hero-copper-shimmer">together.</span>
+            </h2>
+          </div>
 
-            <div className="mt-5 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-surface)] p-4">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">
-                Email
+          <MagneticButton>
+            <a
+              href="#contact-form"
+              className="btn-copper inline-flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full bg-accent text-center text-xs font-bold uppercase tracking-wider text-accent-ink sm:h-32 sm:w-32"
+            >
+              <span>Get in</span>
+              <span>Touch ↗</span>
+            </a>
+          </MagneticButton>
+        </div>
+
+        <div className="mt-12 grid gap-10 lg:grid-cols-12">
+          {/* Direct channels */}
+          <div className="flex flex-col justify-between gap-8 lg:col-span-5">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
+                Direct Email
               </p>
-              <p className="mt-1 break-all text-sm font-medium text-ink-primary">
-                {profile.email}
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="mt-2 inline-flex min-h-11 items-center gap-3 rounded-full border border-[var(--control-border)] px-5 text-sm font-medium text-ink-primary transition-colors hover:border-[var(--accent)]"
+              >
+                <span className="break-all">{profile.email}</span>
+                <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
+                  {emailCopied ? 'Copied!' : 'Copy'}
+                </span>
+              </button>
+
+              <p className="mt-8 font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
+                Channels
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={!emailReady}
-                  onClick={handleCopyEmail}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 text-xs font-medium text-ink-primary disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {emailCopied ? 'Copied!' : 'Copy Email'}
-                </button>
-                {gmailComposeHref ? (
-                  <a
-                    href={gmailComposeHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 text-xs font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
-                  >
-                    Open in Gmail
-                  </a>
-                ) : null}
-                {mailtoHref ? (
-                  <a
-                    href={mailtoHref}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] px-3 text-xs font-medium text-ink-muted hover:bg-[var(--glass-surface-hover)] hover:text-ink-primary"
-                  >
-                    Email App
-                  </a>
-                ) : (
-                  <span className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] px-3 text-xs text-ink-soft">
-                    mailto: (TBD)
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              {[
-                { label: 'GitHub', url: profile.links.github },
-                { label: 'LinkedIn', url: profile.links.linkedin },
-                { label: 'WhatsApp', url: profile.links.whatsapp },
-              ].map((item) =>
-                isPlaceholder(item.url) ? (
-                  <span
-                    key={item.label}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--glass-border)] px-3 text-xs text-ink-soft"
-                  >
-                    {item.label} (TBD)
-                  </span>
-                ) : (
+                {[
+                  { label: 'GitHub', url: profile.links.github },
+                  { label: 'LinkedIn', url: profile.links.linkedin },
+                  { label: 'WhatsApp', url: profile.links.whatsapp },
+                ].map((item) => (
                   <a
                     key={item.label}
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-3 text-xs font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
+                    className="inline-flex min-h-11 items-center rounded-full border border-[var(--glass-border)] px-4 text-sm text-ink-primary transition-colors hover:border-[var(--accent)]"
                   >
-                    {item.label}
+                    {item.label} ↗
                   </a>
-                ),
-              )}
-            </div>
-          </div>
-
-          <p className="mt-6 text-xs leading-relaxed text-ink-soft">
-            Submissions are processed via Web3Forms. Read the{' '}
-            <a
-              href="/privacy"
-              onClick={(event) => {
-                event.preventDefault()
-                onNavigate('/privacy')
-              }}
-              className="underline decoration-[var(--accent)] underline-offset-4 text-ink-primary"
-            >
-              Privacy Policy
-            </a>{' '}
-            for details on stored data, retention, and deletion requests.
-          </p>
-        </div>
-
-        {/* Web3Forms Contact Form */}
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="glass-surface rounded-2xl p-6 lg:col-span-7"
-        >
-          {/* Honeypot field for spam protection */}
-          <div className="sr-only" aria-hidden="true">
-            <label htmlFor="contact-botcheck">Leave this field empty</label>
-            <input
-              id="contact-botcheck"
-              name="botcheck"
-              type="checkbox"
-              tabIndex={-1}
-              autoComplete="off"
-              checked={botcheck}
-              onChange={(event) => setBotcheck(event.target.checked)}
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="contact-name"
-                className="block text-sm font-medium text-ink-primary"
-              >
-                Name
-              </label>
-              <input
-                id="contact-name"
-                name="name"
-                type="text"
-                required
-                maxLength={100}
-                autoComplete="name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--control-border)] bg-[var(--glass-surface)] px-3 text-sm text-ink-primary placeholder:text-ink-soft"
-                placeholder="Your name"
-              />
-              {errors.name && (
-                <p id="contact-name-error" role="alert" className="mt-1.5 text-xs text-ink-primary">
-                  {errors.name}
-                </p>
-              )}
+                ))}
+              </div>
             </div>
 
-            <div>
-              <label
-                htmlFor="contact-email"
-                className="block text-sm font-medium text-ink-primary"
-              >
-                Email
-              </label>
-              <input
-                id="contact-email"
-                name="email"
-                type="email"
-                required
-                maxLength={160}
-                autoComplete="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                className="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--control-border)] bg-[var(--glass-surface)] px-3 text-sm text-ink-primary placeholder:text-ink-soft"
-                placeholder="you@example.com"
-              />
-              {errors.email && (
-                <p id="contact-email-error" role="alert" className="mt-1.5 text-xs text-ink-primary">
-                  {errors.email}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <label
-              htmlFor="contact-inquiry"
-              className="block text-sm font-medium text-ink-primary"
-            >
-              Inquiry Type
-            </label>
-            <select
-              id="contact-inquiry"
-              name="inquiry_type"
-              value={inquiryType}
-              onChange={(event) => setInquiryType(event.target.value)}
-              className="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--control-border)] bg-[var(--surface-select)] px-3 text-sm text-ink-primary"
-            >
-              {INQUIRY_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="mt-4">
-            <label
-              htmlFor="contact-message"
-              className="block text-sm font-medium text-ink-primary"
-            >
-              Message
-            </label>
-            <textarea
-              id="contact-message"
-              name="message"
-              required
-              rows={5}
-              maxLength={2000}
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              aria-invalid={Boolean(errors.message)}
-              aria-describedby={errors.message ? 'contact-message-error' : undefined}
-              className="mt-1.5 w-full rounded-lg border border-[var(--control-border)] bg-[var(--glass-surface)] p-3 text-sm text-ink-primary placeholder:text-ink-soft"
-              placeholder="Tell me about the role or project..."
-            />
-            <div className="mt-1 flex items-center justify-between gap-2">
-              {errors.message ? (
-                <p id="contact-message-error" role="alert" className="text-xs text-ink-primary">
-                  {errors.message}
-                </p>
-              ) : (
-                <span />
-              )}
-              <span className="font-mono text-[11px] text-ink-soft">
-                {message.length}/2000
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              disabled={status === 'sending'}
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-6 text-sm font-semibold text-accent-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {status === 'sending' ? 'Sending...' : 'Send Message'}
-            </button>
-
-            {gmailComposeHref && (
+            <p className="text-xs leading-relaxed text-ink-soft">
+              Submissions are processed via Web3Forms. Read the{' '}
               <a
-                href={gmailComposeHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--control-border)] px-4 text-sm font-medium text-ink-primary transition-colors hover:bg-[var(--glass-surface-hover)]"
+                href="/privacy"
+                onClick={(event) => {
+                  event.preventDefault()
+                  onNavigate('/privacy')
+                }}
+                className="text-ink-primary underline decoration-[var(--accent)] underline-offset-4"
               >
-                Email Directly
-              </a>
-            )}
+                Privacy Policy
+              </a>{' '}
+              for details on stored data, 90-day retention, and deletion requests.
+            </p>
           </div>
 
-          {feedback && (
-            <p
-              role={status === 'error' ? 'alert' : 'status'}
-              aria-live="polite"
-              className={`mt-4 rounded-lg border p-3 text-sm ${
-                status === 'success'
-                  ? 'border-[var(--status-live)] bg-[var(--glass-surface)] text-ink-primary'
-                  : 'border-[var(--accent)] bg-[var(--glass-surface)] text-ink-primary'
-              }`}
-            >
-              {feedback}
-            </p>
-          )}
-        </form>
+          {/* Web3Forms Contact Form */}
+          <form
+            id="contact-form"
+            onSubmit={handleSubmit}
+            noValidate
+            className="glass-surface rounded-2xl p-6 sm:p-8 lg:col-span-7"
+          >
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="contact-botcheck">Leave this field empty</label>
+              <input
+                id="contact-botcheck"
+                name="botcheck"
+                type="checkbox"
+                tabIndex={-1}
+                autoComplete="off"
+                checked={botcheck}
+                onChange={(event) => setBotcheck(event.target.checked)}
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="contact-name" className="block text-sm font-medium text-ink-primary">
+                  Name
+                </label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  required
+                  maxLength={100}
+                  autoComplete="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-select)] px-3.5 text-sm text-ink-primary placeholder:text-ink-soft"
+                  placeholder="Your name"
+                />
+                {errors.name && (
+                  <p id="contact-name-error" role="alert" className="mt-1.5 text-xs text-[var(--accent)]">
+                    {errors.name}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="contact-email" className="block text-sm font-medium text-ink-primary">
+                  Email
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  required
+                  maxLength={160}
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-select)] px-3.5 text-sm text-ink-primary placeholder:text-ink-soft"
+                  placeholder="you@example.com"
+                />
+                {errors.email && (
+                  <p id="contact-email-error" role="alert" className="mt-1.5 text-xs text-[var(--accent)]">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <label htmlFor="contact-inquiry" className="block text-sm font-medium text-ink-primary">
+                Inquiry Type
+              </label>
+              <select
+                id="contact-inquiry"
+                name="inquiry_type"
+                value={inquiryType}
+                onChange={(event) => setInquiryType(event.target.value)}
+                className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-select)] px-3.5 text-sm text-ink-primary"
+              >
+                {INQUIRY_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="mt-4">
+              <label htmlFor="contact-message" className="block text-sm font-medium text-ink-primary">
+                Message
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                required
+                rows={5}
+                maxLength={2000}
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                className="mt-1.5 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-select)] p-3.5 text-sm text-ink-primary placeholder:text-ink-soft"
+                placeholder="Tell me about the role or project..."
+              />
+              <div className="mt-1 flex items-center justify-between gap-2">
+                {errors.message ? (
+                  <p id="contact-message-error" role="alert" className="text-xs text-[var(--accent)]">
+                    {errors.message}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <span className="font-mono text-[11px] text-ink-soft">
+                  {message.length}/2000
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="btn-copper inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-7 text-sm font-semibold text-accent-ink disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {status === 'sending' ? 'Sending...' : 'Send Message'}
+              </button>
+
+              {gmailComposeHref && (
+                <a
+                  href={gmailComposeHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center rounded-full border border-[var(--control-border)] px-5 text-sm font-medium text-ink-primary transition-colors hover:border-[var(--accent)]"
+                >
+                  Email Directly
+                </a>
+              )}
+            </div>
+
+            {feedback && (
+              <p
+                role={status === 'error' ? 'alert' : 'status'}
+                aria-live="polite"
+                className={`mt-4 rounded-xl border p-3.5 text-sm ${
+                  status === 'success'
+                    ? 'border-[var(--status-live)] bg-[var(--glass-surface)] text-ink-primary'
+                    : 'border-[var(--accent)] bg-[var(--glass-surface)] text-ink-primary'
+                }`}
+              >
+                {feedback}
+              </p>
+            )}
+          </form>
+        </div>
       </div>
     </section>
   )

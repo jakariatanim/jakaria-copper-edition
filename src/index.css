@@ -2,6 +2,30 @@
 
 /* Self-hosted fonts (latin subsets, font-display: swap) */
 @font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/bricolage-grotesque-800.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Space Grotesk';
   font-style: normal;
   font-weight: 500;
@@ -65,26 +89,27 @@
   src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
 }
 
-/* 01 · Graphite Copper design tokens (docs/BLUEPRINT.md section 2) */
+/* Deep Obsidian + Matte Copper editorial design tokens */
 :root {
-  --bg-gradient: linear-gradient(135deg, #272a32 0%, #363b45 50%, #24272f 100%);
-  --ambient-copper: rgba(240, 168, 75, 0.12);
-  --glass-surface: rgba(255, 255, 255, 0.075);
-  --glass-surface-hover: rgba(255, 255, 255, 0.12);
-  --glass-surface-fallback: #2f343d;
-  --surface-drawer: #272a32;
-  --surface-select: #2c3039;
-  --overlay-backdrop: rgba(20, 22, 27, 0.75);
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --control-border: rgba(255, 255, 255, 0.55);
-  --ink-primary: #f7f6f2;
-  --ink-muted: rgba(247, 246, 242, 0.88);
-  --ink-soft: rgba(247, 246, 242, 0.82);
+  --bg-base: #090a0e;
+  --bg-gradient: linear-gradient(180deg, #090a0e 0%, #0d0f15 48%, #08090c 100%);
+  --ambient-copper: rgba(240, 168, 75, 0.14);
+  --glass-surface: rgba(255, 255, 255, 0.035);
+  --glass-surface-hover: rgba(255, 255, 255, 0.065);
+  --glass-surface-fallback: #14161e;
+  --surface-drawer: #101218;
+  --surface-select: #161922;
+  --overlay-backdrop: rgba(5, 6, 9, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --control-border: rgba(255, 255, 255, 0.34);
+  --ink-primary: #f5f4ef;
+  --ink-muted: rgba(245, 244, 239, 0.78);
+  --ink-soft: rgba(245, 244, 239, 0.64);
   --accent: #f0a84b;
-  --accent-ink: #1b1d22;
+  --accent-ink: #0a0b0e;
   --status-live: #4ade80;
 
-  --font-heading: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
@@ -103,7 +128,7 @@
 
 @layer base {
   html {
-    background-color: #24272f;
+    background-color: var(--bg-base);
     color: var(--ink-primary);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -114,7 +139,7 @@
     margin: 0;
     min-height: 100vh;
     overflow-x: clip;
-    background-color: #24272f;
+    background-color: var(--bg-base);
     color: var(--ink-primary);
   }
 
@@ -152,7 +177,7 @@
   }
 }
 
-/* Background layers: gradient + ambient copper, 32px dot matrix, tiled noise */
+/* Layered obsidian background: subtle copper ambient + fine grid + film grain */
 .bg-layer {
   position: fixed;
   inset: 0;
@@ -162,32 +187,34 @@
 
 .bg-gradient-layer {
   background-image:
-    radial-gradient(60rem 40rem at 80% 10%, var(--ambient-copper), transparent 65%),
-    radial-gradient(50rem 36rem at 15% 85%, var(--ambient-copper), transparent 70%),
+    radial-gradient(58rem 36rem at 78% 12%, rgba(240, 168, 75, 0.14), transparent 64%),
+    radial-gradient(46rem 34rem at 12% 84%, rgba(240, 168, 75, 0.07), transparent 68%),
     var(--bg-gradient);
 }
 
 .bg-dots-layer {
-  background-image: radial-gradient(rgba(247, 246, 242, 0.14) 1px, transparent 1px);
-  background-size: 32px 32px;
-  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 35%, transparent 90%);
-  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 35%, transparent 90%);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 25%, transparent 88%);
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 25%, transparent 88%);
 }
 
 .bg-noise-layer {
   background-image: url('/noise.png');
   background-repeat: repeat;
   background-size: 64px 64px;
-  opacity: 0.05;
+  opacity: 0.045;
 }
 
-/* Frosted glass surface with solid fallback when backdrop-filter is unsupported */
+/* Subtle obsidian glass surfaces (sparingly used, hairline-first hierarchy) */
 .glass-surface {
   background-color: var(--glass-surface);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 34px rgba(10, 12, 16, 0.28);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .glass-surface:hover {
@@ -195,54 +222,140 @@
 }
 
 .glass-pill {
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--control-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: rgba(14, 16, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 /* Hero editorial accents */
-.hero-copper-accent {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-color: rgba(240, 168, 75, 0.45);
-  text-decoration-thickness: 3px;
-  text-underline-offset: 6px;
+.hero-copper-shimmer {
+  background: linear-gradient(
+    110deg,
+    #f0a84b 0%,
+    #ffdca4 35%,
+    #f0a84b 68%,
+    #ffcf85 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: copper-shimmer 6s linear infinite;
+}
+
+@keyframes copper-shimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
 }
 
 .btn-copper {
-  box-shadow: 0 8px 24px rgba(240, 168, 75, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 28px rgba(240, 168, 75, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
   transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
 }
 
 .btn-copper:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(240, 168, 75, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 14px 36px rgba(240, 168, 75, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 .hero-portrait-glow {
   position: absolute;
-  inset: -14%;
+  inset: -4%;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(240, 168, 75, 0.32) 0%, rgba(240, 168, 75, 0.1) 42%, transparent 72%);
-  filter: blur(28px);
+  background: radial-gradient(circle, rgba(240, 168, 75, 0.34) 0%, rgba(240, 168, 75, 0.1) 46%, transparent 72%);
+  filter: blur(32px);
   pointer-events: none;
   z-index: 0;
 }
 
-.hero-portrait-frame {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(240, 168, 75, 0.16) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 28px 60px rgba(10, 12, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+.hero-portrait-blend {
+  filter: brightness(0.94) contrast(1.06);
+  -webkit-mask-image: radial-gradient(ellipse 68% 76% at 50% 42%, #000 42%, rgba(0, 0, 0, 0.65) 62%, rgba(0, 0, 0, 0.12) 82%, transparent 96%);
+  mask-image: radial-gradient(ellipse 68% 76% at 50% 42%, #000 42%, rgba(0, 0, 0, 0.65) 62%, rgba(0, 0, 0, 0.12) 82%, transparent 96%);
+}
+
+/* Rotating circular stamp */
+.stamp-spin {
+  animation: stamp-rotate 18s linear infinite;
+}
+
+@keyframes stamp-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Curved glowing copper horizon separator */
+.horizon-arc {
+  position: relative;
+  height: 76px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.horizon-arc::before {
+  content: '';
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 28px;
+  height: 220px;
+  border-radius: 50%;
+  border-top: 1.5px solid rgba(240, 168, 75, 0.55);
+  box-shadow: 0 -18px 60px rgba(240, 168, 75, 0.22);
+  background: radial-gradient(ellipse at 50% 0%, rgba(240, 168, 75, 0.14) 0%, transparent 55%);
+}
+
+/* Full-width Copper Tech Marquee Ribbon */
+.marquee-wrapper {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.25rem;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Animated pipeline circuit lines */
+.pipeline-flow-line {
+  stroke-dasharray: 6 6;
+  animation: pipeline-dash 1.2s linear infinite;
+}
+
+@keyframes pipeline-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
 }
 
 @supports not (backdrop-filter: blur(16px)) {
   .glass-surface,
-  .glass-pill,
-  .hero-portrait-frame {
+  .glass-pill {
     background-color: var(--glass-surface-fallback);
   }
 }
