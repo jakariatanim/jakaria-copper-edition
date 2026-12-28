@@ -115,12 +115,32 @@ export function Navbar({ onNavigate }: NavbarProps) {
             onClick={(event) => handleLinkClick(event, '/', '')}
             className="group inline-flex min-h-11 items-center gap-2.5 rounded-full px-2 font-heading text-base font-bold tracking-tight text-ink-primary transition-colors hover:text-[var(--accent)] sm:text-lg"
           >
-            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-              {!shouldReduceMotion && (
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              )}
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
+            <svg
+              className="h-5 w-5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"
+                stroke="currentColor"
+                strokeOpacity="0.45"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M12 6.5A5.5 5.5 0 0 1 17.5 12"
+                stroke="var(--accent)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className={
+                  shouldReduceMotion
+                    ? ''
+                    : 'origin-center transition-transform duration-300 ease-out group-hover:rotate-90'
+                }
+              />
+              <circle cx="12" cy="12" r="2.2" fill="var(--accent)" />
+            </svg>
             <span>{profile.fullName}</span>
           </a>
 
