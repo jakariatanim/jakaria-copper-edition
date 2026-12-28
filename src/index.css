@@ -230,19 +230,80 @@
 }
 
 /* Hero editorial accents */
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.cta-beam-wrap {
+  padding: 2px;
+  border-radius: 9999px;
+  background: conic-gradient(from var(--beam-angle), transparent 64%, rgba(255, 255, 255, 0.9) 86%, var(--accent) 100%);
+  animation: spin-beam 2.6s linear infinite;
+}
+
+@keyframes spin-beam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 45%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: skewX(-22deg);
+  animation: sheen-sweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sheen-sweep {
+  0%, 55% {
+    left: -60%;
+  }
+  100% {
+    left: 140%;
+  }
+}
+
 .hero-copper-shimmer {
   background: linear-gradient(
     110deg,
     #f0a84b 0%,
-    #ffdca4 35%,
-    #f0a84b 68%,
-    #ffcf85 100%
+    #ffe6ba 45%,
+    #d97724 80%,
+    #f0a84b 100%
   );
-  background-size: 220% auto;
+  background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: copper-shimmer 6s linear infinite;
+  animation: copper-shimmer 2s linear infinite;
+}
+
+.hero-solution-shimmer {
+  background: linear-gradient(
+    110deg,
+    #f5f4ef 0%,
+    #ffd28a 40%,
+    #93c5fd 75%,
+    #f5f4ef 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: copper-shimmer 2s linear infinite reverse;
 }
 
 @keyframes copper-shimmer {
@@ -250,7 +311,7 @@
     background-position: 0% center;
   }
   100% {
-    background-position: 220% center;
+    background-position: 200% center;
   }
 }
 
@@ -332,8 +393,12 @@
   animation: marquee-scroll 36s linear infinite;
 }
 
+.marquee-track-clean {
+  gap: 3rem;
+}
+
 .marquee-track-reverse {
-  animation: marquee-scroll-reverse 40s linear infinite;
+  animation: marquee-scroll-reverse 42s linear infinite;
 }
 
 .marquee-wrapper:hover .marquee-track {

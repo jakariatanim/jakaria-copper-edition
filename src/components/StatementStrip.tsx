@@ -69,7 +69,7 @@ export function StatementStrip() {
       {/* Glowing curved copper horizon arc */}
       <div className="horizon-arc" aria-hidden="true" />
 
-      <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-16 pt-2 text-center sm:px-6 lg:pb-20">
+      <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-12 pt-2 text-center sm:px-6 lg:pb-14">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
           Approach
         </p>
@@ -92,31 +92,37 @@ export function StatementStrip() {
         </p>
       </div>
 
-      {/* Clean Full-Width 2-Row Opposing Dark Glass Pill Strip */}
-      <div className="space-y-3 border-y border-[var(--glass-border)] bg-white/[0.02] py-5">
+      {/* Option B: Alternating White & Soft Copper with 48px whitespace (no bar, no boxes, no symbols) */}
+      <div className="space-y-4 py-4">
         <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
-          <div className="marquee-track">
+          <div className="marquee-track marquee-track-clean">
             {techDoubled.map((item, idx) => (
               <span
                 key={`tech-${item}-${idx}`}
-                className="glass-surface inline-flex items-center gap-2.5 rounded-full border-[var(--glass-border)] px-4 py-2 font-mono text-xs font-medium text-ink-primary sm:text-sm"
+                className={`font-heading text-lg font-semibold tracking-tight transition-colors duration-200 sm:text-[19px] ${
+                  idx % 2 === 0
+                    ? 'text-ink-primary hover:text-[var(--accent)]'
+                    : 'text-[var(--accent)]/85 hover:text-ink-primary'
+                }`}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                <span>{item}</span>
+                {item}
               </span>
             ))}
           </div>
         </div>
 
         <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
-          <div className="marquee-track marquee-track-reverse">
+          <div className="marquee-track marquee-track-reverse marquee-track-clean">
             {systemsDoubled.map((item, idx) => (
               <span
                 key={`sys-${item}-${idx}`}
-                className="inline-flex items-center gap-2.5 rounded-full border border-[var(--accent)]/35 bg-[var(--accent)]/[0.07] px-4 py-2 font-mono text-xs font-medium text-ink-primary sm:text-sm"
+                className={`font-mono text-xs uppercase tracking-[0.2em] transition-colors duration-200 sm:text-[12.5px] ${
+                  idx % 2 === 0
+                    ? 'text-ink-muted hover:text-[var(--accent)]'
+                    : 'text-ink-soft hover:text-ink-primary'
+                }`}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-ink-muted" aria-hidden="true" />
-                <span>{item}</span>
+                {item}
               </span>
             ))}
           </div>

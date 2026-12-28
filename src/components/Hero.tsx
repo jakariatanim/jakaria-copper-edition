@@ -1,56 +1,53 @@
-import { useEffect, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'motion/react'
 import { profile } from '../content'
 import { MagneticButton } from './MagneticButton'
 
 const isPlaceholder = (value: string) => !value.trim()
 
-function getDhakaTimeParts() {
-  const now = new Date()
-  const formatted = new Intl.DateTimeFormat('en-US', {
+const HEADLINE_SEGMENTS = [
+  'Full-Stack Developer',
+  'Building Modern',
+  'Web Applications',
+  '& Business Solutions.',
+] as const
+
+const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+
+function formatDhakaTime() {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Dhaka',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hour12: true,
-  }).format(now)
-
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Dhaka',
-    hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-    hour12: false,
-  }).formatToParts(now)
-
-  const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 12
-  const m = Number(parts.find((p) => p.type === 'minute')?.value ?? 0)
-  const s = Number(parts.find((p) => p.type === 'second')?.value ?? 0)
-
-  return {
-    formatted,
-    hourAngle: h * 30 + m * 0.5,
-    minuteAngle: m * 6 + s * 0.1,
-    secondAngle: s * 6,
-  }
+  }).format(new Date())
 }
 
-function AvailabilityClockStamp({
-  hourAngle,
-  minuteAngle,
-  secondAngle,
-}: {
-  hourAngle: number
-  minuteAngle: number
-  secondAngle: number
-}) {
+function MouseCompassStamp() {
   const shouldReduceMotion = useReducedMotion()
+  const svgRef = useRef<SVGSVGElement>(null)
+  const arrowRef = useRef<SVGPathElement>(null)
+
+  useEffect(() => {
+    if (shouldReduceMotion) return
+    const handleMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse' || !svgRef.current || !arrowRef.current) return
+      const rect = svgRef.current.getBoundingClientRect()
+      const cx = rect.left + rect.width / 2
+      const cy = rect.top + rect.height / 2
+      const angle = Math.atan2(event.clientY - cy, event.clientX - cx) * (180 / Math.PI) + 90
+      arrowRef.current.setAttribute('transform', `rotate(${angle.toFixed(1)} 24 24)`)
+    }
+    window.addEventListener('pointermove', handleMove, { passive: true })
+    return () => window.removeEventListener('pointermove', handleMove)
+  }, [shouldReduceMotion])
+
   return (
     <div
       className="relative hidden h-28 w-28 items-center justify-center sm:flex"
       aria-hidden="true"
     >
-      {/* Rotating outer text ring */}
       <svg
         viewBox="0 0 100 100"
         className={`h-full w-full ${shouldReduceMotion ? '' : 'stamp-spin'}`}
@@ -62,7 +59,7 @@ function AvailabilityClockStamp({
           />
         </defs>
         <text
-          fill="rgba(245, 244, 239, 0.72)"
+          fill="rgba(245, 244, 239, 0.74)"
           fontSize="8.3"
           fontFamily="JetBrains Mono, monospace"
           letterSpacing="1.65"
@@ -73,138 +70,149 @@ function AvailabilityClockStamp({
         </text>
       </svg>
 
-      {/* Live Asia/Dhaka Analog Wall Clock in the center */}
       <svg
+        ref={svgRef}
         viewBox="0 0 48 48"
-        className="absolute h-12 w-12 rounded-full border border-[var(--accent)]/60 bg-[var(--surface-drawer)]/95 shadow-[0_0_20px_rgba(240,168,75,0.2)]"
+        className="absolute h-12 w-12 rounded-full border border-[var(--accent)]/60 bg-[var(--surface-drawer)]/95 shadow-[0_0_22px_rgba(240,168,75,0.24)]"
       >
-        {/* 12 subtle hour ticks */}
-        {Array.from({ length: 12 }).map((_, i) => (
-          <line
-            key={i}
-            x1="24"
-            y1="4"
-            x2="24"
-            y2={i % 3 === 0 ? '7.5' : '6'}
-            stroke={i % 3 === 0 ? '#f0a84b' : 'rgba(245,244,239,0.4)'}
-            strokeWidth={i % 3 === 0 ? '1.3' : '0.9'}
-            strokeLinecap="round"
-            transform={`rotate(${i * 30} 24 24)`}
-          />
-        ))}
-        {/* Hour hand */}
-        <line
-          x1="24"
-          y1="24"
-          x2="24"
-          y2="13.5"
-          stroke="#f5f4ef"
-          strokeWidth="2"
-          strokeLinecap="round"
-          transform={`rotate(${hourAngle} 24 24)`}
+        <path
+          ref={arrowRef}
+          d="M24 11 L30 31 L24 26 L18 31 Z"
+          fill="#f0a84b"
+          transform="rotate(35 24 24)"
         />
-        {/* Minute hand */}
-        <line
-          x1="24"
-          y1="24"
-          x2="24"
-          y2="9.5"
-          stroke="#f5f4ef"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          transform={`rotate(${minuteAngle} 24 24)`}
-        />
-        {/* Second hand (copper) */}
-        <line
-          x1="24"
-          y1="27"
-          x2="24"
-          y2="8"
-          stroke="#f0a84b"
-          strokeWidth="1"
-          strokeLinecap="round"
-          transform={`rotate(${secondAngle} 24 24)`}
-        />
-        <circle cx="24" cy="24" r="1.8" fill="#f0a84b" />
       </svg>
     </div>
   )
 }
 
 export function Hero() {
-  const [time, setTime] = useState(() => getDhakaTimeParts())
+  const [dhakaTime, setDhakaTime] = useState<string>(() => formatDhakaTime())
   const shouldReduceMotion = useReducedMotion()
+  const [scrambled, setScrambled] = useState<string[]>([...HEADLINE_SEGMENTS])
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setTime(getDhakaTimeParts())
+      setDhakaTime(formatDhakaTime())
     }, 1000)
     return () => window.clearInterval(id)
   }, [])
 
-  const fadeUp = (delay: number) =>
-    shouldReduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0.92, y: 10 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] as const },
-        }
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      setScrambled([...HEADLINE_SEGMENTS])
+      return
+    }
+
+    const total = HEADLINE_SEGMENTS.reduce((sum, seg) => sum + seg.length, 0)
+    let progress = 0
+
+    const timer = window.setInterval(() => {
+      progress += 1.45
+      let offset = 0
+      const next = HEADLINE_SEGMENTS.map((seg) => {
+        const out = seg
+          .split('')
+          .map((ch, idx) => {
+            if (ch === ' ') return ' '
+            if (offset + idx < progress) return ch
+            return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)]
+          })
+          .join('')
+        offset += seg.length
+        return out
+      })
+      setScrambled(next)
+      if (progress >= total) {
+        window.clearInterval(timer)
+        setScrambled([...HEADLINE_SEGMENTS])
+      }
+    }, 24)
+
+    return () => window.clearInterval(timer)
+  }, [shouldReduceMotion])
 
   return (
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="relative mx-auto flex min-h-[calc(100svh-4.75rem)] max-w-6xl flex-col justify-between overflow-x-clip px-4 pb-6 pt-8 sm:px-6 sm:pt-12 lg:pt-14"
+      className="relative mx-auto flex min-h-[calc(100svh-4.75rem)] max-w-6xl flex-col justify-between overflow-x-clip px-4 pb-6 pt-6 sm:px-6 sm:pt-8"
     >
-      <div className="my-auto grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+      {/* Subtle HUD corner brackets framing the Hero stage */}
+      <div
+        className="pointer-events-none absolute inset-x-4 bottom-3 top-3 hidden sm:inset-x-6 md:block"
+        aria-hidden="true"
+      >
+        <span className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]/45" />
+        <span className="absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-[var(--accent)]/45" />
+        <span className="absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-[var(--accent)]/45" />
+        <span className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]/45" />
+      </div>
+
+      <div className="my-auto grid items-center gap-8 py-4 lg:grid-cols-12 lg:gap-6">
         {/* Left editorial typography column */}
         <div className="relative z-10 lg:col-span-7">
-          <motion.h1
-            {...fadeUp(0.04)}
-            id="hero-heading"
-            className="font-heading text-4xl font-extrabold leading-[1.02] tracking-tight text-ink-primary sm:text-6xl lg:text-[4.25rem]"
-          >
-            Full-Stack Developer Building{' '}
-            <span className="hero-copper-shimmer">Modern Web Applications</span>{' '}
-            &amp; Business Solutions.
-          </motion.h1>
+          <div className="relative">
+            {/* Invisible layout lock prevents any vertical/horizontal shift during scramble */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none invisible select-none font-heading text-[clamp(2.25rem,4.05vw,3.75rem)] font-extrabold leading-[1.05] tracking-tight"
+            >
+              <span>{HEADLINE_SEGMENTS[0]}</span>
+              <br />
+              <span>{HEADLINE_SEGMENTS[1]}</span>
+              <br />
+              <span>{HEADLINE_SEGMENTS[2]}</span>
+              <br />
+              <span>{HEADLINE_SEGMENTS[3]}</span>
+            </div>
 
-          <motion.div {...fadeUp(0.14)} className="mt-10 flex items-center gap-6">
+            <h1
+              id="hero-heading"
+              aria-label={HEADLINE_SEGMENTS.join(' ')}
+              className="absolute inset-0 font-heading text-[clamp(2.25rem,4.05vw,3.75rem)] font-extrabold leading-[1.05] tracking-tight text-ink-primary sm:whitespace-nowrap"
+            >
+              <span aria-hidden="true">{scrambled[0]}</span>
+              <br />
+              <span aria-hidden="true">{scrambled[1]}</span>
+              <br />
+              <span aria-hidden="true" className="hero-copper-shimmer">
+                {scrambled[2]}
+              </span>
+              <br />
+              <span aria-hidden="true" className="hero-solution-shimmer">
+                {scrambled[3]}
+              </span>
+            </h1>
+          </div>
+
+          <div className="mt-9 flex items-center gap-6">
             <MagneticButton>
-              <a
-                href="#work"
-                className="btn-copper group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-accent px-7 text-sm font-semibold text-accent-ink"
-              >
-                <span>View Case Studies</span>
-                <svg
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  aria-hidden="true"
+              <div className={shouldReduceMotion ? '' : 'cta-beam-wrap'}>
+                <a
+                  href="#work"
+                  className="btn-copper btn-sheen group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-accent px-7 text-sm font-semibold text-accent-ink"
                 >
-                  <path d="M5 12h14M13 5l7 7-7 7" />
-                </svg>
-              </a>
+                  <span>View Case Studies</span>
+                  <svg
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14M13 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
             </MagneticButton>
-          </motion.div>
+          </div>
         </div>
 
-        {/* Right frameless obsidian-matched portrait with live analog clock stamp */}
-        <motion.aside
-          {...(shouldReduceMotion
-            ? {}
-            : {
-                initial: { opacity: 0.95, scale: 0.98 },
-                animate: { opacity: 1, scale: 1 },
-                transition: { duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] as const },
-              })}
-          className="relative lg:col-span-5"
-          aria-label="Portrait"
-        >
-          <div className="relative mx-auto max-w-[360px] lg:ml-auto lg:mr-0">
+        {/* Right larger frameless transparent portrait + mouse-tracking compass */}
+        <aside className="relative lg:col-span-5" aria-label="Portrait">
+          <div className="relative mx-auto max-w-[340px] sm:max-w-[420px] lg:-mt-4 lg:ml-auto lg:mr-0">
             <div className="hero-portrait-glow" aria-hidden="true" />
 
             <div className="relative z-10 aspect-[4/5] w-full overflow-hidden">
@@ -227,33 +235,26 @@ export function Hero() {
               )}
             </div>
 
-            <div className="absolute -bottom-2 -left-2 z-20 sm:-bottom-3 sm:-left-6">
-              <AvailabilityClockStamp
-                hourAngle={time.hourAngle}
-                minuteAngle={time.minuteAngle}
-                secondAngle={time.secondAngle}
-              />
+            <div className="absolute -bottom-2 -left-2 z-20 sm:-bottom-2 sm:-left-6">
+              <MouseCompassStamp />
             </div>
           </div>
-        </motion.aside>
+        </aside>
       </div>
 
-      {/* Editorial 1px-ruled bottom metadata bar (Dhaka appears once) */}
-      <motion.div
-        {...fadeUp(0.2)}
-        className="mt-8 grid gap-3 border-y border-[var(--glass-border)] py-4 font-mono text-xs text-ink-soft sm:grid-cols-3 sm:items-center"
-      >
+      {/* Editorial 1px-ruled bottom metadata bar (Digital Dhaka clock only here) */}
+      <div className="mt-6 grid gap-3 border-y border-[var(--glass-border)] py-4 font-mono text-xs text-ink-soft sm:grid-cols-3 sm:items-center">
         <p className="text-ink-muted">Web Apps · APIs · Business Automation</p>
         <p className="sm:text-center">
           DHAKA{' '}
-          <time dateTime={time.formatted} className="tabular-nums text-[var(--accent)]">
-            {time.formatted}
+          <time dateTime={dhakaTime} className="tabular-nums text-[var(--accent)]">
+            {dhakaTime}
           </time>
         </p>
         <p className="text-ink-muted sm:text-right">
           Open for Full-Stack roles &amp; projects
         </p>
-      </motion.div>
+      </div>
     </section>
   )
 }
