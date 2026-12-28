@@ -136,11 +136,11 @@ export function Hero() {
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="relative mx-auto flex min-h-[calc(100svh-4.75rem)] max-w-6xl flex-col justify-between overflow-x-clip px-4 pb-6 pt-6 sm:px-6 sm:pt-8"
+      className="relative mx-auto flex min-h-[calc(100svh-4.75rem)] max-w-[1440px] flex-col justify-between overflow-x-clip px-4 pb-6 pt-6 sm:px-6 lg:px-10 sm:pt-8"
     >
       {/* Subtle HUD corner brackets framing the Hero stage */}
       <div
-        className="pointer-events-none absolute inset-x-4 bottom-3 top-3 hidden sm:inset-x-6 md:block"
+        className="pointer-events-none absolute inset-x-4 bottom-3 top-3 hidden sm:inset-x-6 lg:inset-x-10 md:block"
         aria-hidden="true"
       >
         <span className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]/45" />

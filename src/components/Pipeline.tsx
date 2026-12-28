@@ -233,7 +233,7 @@ export function Pipeline() {
     <section
       id="architecture"
       aria-labelledby="architecture-heading"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20"
+      className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>

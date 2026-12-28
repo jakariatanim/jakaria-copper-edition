@@ -11,7 +11,7 @@ export function Services() {
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24"
+      className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-24"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>

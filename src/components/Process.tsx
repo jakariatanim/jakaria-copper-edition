@@ -8,7 +8,7 @@ export function Process() {
     <section
       id="process"
       aria-labelledby="process-heading"
-      className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20"
+      className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
     >
       <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
         06 · How I Work

@@ -147,7 +147,7 @@ export function Contact({ onNavigate }: ContactProps) {
     >
       <div className="horizon-arc" aria-hidden="true" />
 
-      <div className="mx-auto max-w-6xl px-4 pb-16 pt-2 sm:px-6 lg:pb-24">
+      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-2 sm:px-6 lg:px-10 lg:pb-24">
         {/* Giant editorial closing header + circular magnetic CTA */}
         <div className="flex flex-col gap-8 border-b border-[var(--glass-border)] pb-12 sm:flex-row sm:items-end sm:justify-between">
           <div>

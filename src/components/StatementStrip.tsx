@@ -94,7 +94,7 @@ export function StatementStrip() {
 
       {/* Option B: Alternating White & Soft Copper with 48px whitespace (no bar, no boxes, no symbols) */}
       <div className="space-y-4 py-4">
-        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
+        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-[1440px]">
           <div className="marquee-track marquee-track-clean">
             {techDoubled.map((item, idx) => (
               <span
@@ -111,7 +111,7 @@ export function StatementStrip() {
           </div>
         </div>
 
-        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
+        <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-[1440px]">
           <div className="marquee-track marquee-track-reverse marquee-track-clean">
             {systemsDoubled.map((item, idx) => (
               <span

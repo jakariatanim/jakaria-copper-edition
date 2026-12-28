@@ -94,13 +94,13 @@ export function Navbar({ onNavigate }: NavbarProps) {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 px-4 pt-3 transition-all duration-300 sm:px-6">
+      <header className="sticky top-0 z-40 px-4 pt-3 transition-all duration-300 sm:px-6 lg:px-10">
         <nav
           aria-label="Primary"
           className={`mx-auto flex items-center justify-between gap-4 transition-all duration-300 ${
             scrolled
-              ? 'glass-pill max-w-4xl rounded-full px-4 py-1.5 sm:px-5'
-              : 'max-w-6xl rounded-none border-b border-[var(--glass-border)] px-1 py-2.5'
+              ? 'glass-pill max-w-5xl rounded-full px-4 py-1.5 sm:px-5'
+              : 'max-w-[1440px] rounded-none border-b border-[var(--glass-border)] px-1 py-2.5'
           }`}
         >
           <a
@@ -175,7 +175,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
         {menuOpen && (
           <div
             id="mobile-nav-drawer"
-            className="glass-pill mx-auto mt-2 max-w-6xl rounded-2xl p-4 md:hidden"
+            className="glass-pill mx-auto mt-2 max-w-[1440px] rounded-2xl p-4 md:hidden"
           >
             <ul className="flex flex-col gap-1">
               {navItems.map((item) => (

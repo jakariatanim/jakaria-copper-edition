@@ -12,7 +12,7 @@ export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps
   return (
     <footer
       id="footer"
-      className="mx-auto max-w-6xl border-t border-[var(--glass-border)] px-4 pb-12 pt-10 sm:px-6"
+      className="mx-auto max-w-[1440px] border-t border-[var(--glass-border)] px-4 pb-12 pt-10 sm:px-6 lg:px-10"
     >
       <div className="grid gap-8 sm:grid-cols-3">
         <div>
