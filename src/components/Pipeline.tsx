@@ -433,19 +433,32 @@ export function Pipeline() {
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
 
+  const STAGE_START = 0.28
+
   const { scrollYProgress } = useScroll({
     target: trackRef,
     offset: ['start start', 'end end'],
   })
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    const next = Math.min(STAGES.length - 1, Math.max(0, Math.floor(latest * STAGES.length)))
+    const normalized = (latest - STAGE_START) / (1 - STAGE_START)
+    const next = Math.min(STAGES.length - 1, Math.max(0, Math.floor(normalized * STAGES.length)))
     setActiveIndex(next)
   })
 
-  const tickProgress = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
-  const phoneRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-1.5, 0, 1.5])
-  const phoneScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.97, 1, 0.97])
+  // Phase 1: Huge centered intro title fades & lifts out as scrolling begins
+  const introOpacity = useTransform(scrollYProgress, [0, 0.14, 0.26], [1, 1, 0])
+  const introScale = useTransform(scrollYProgress, [0, 0.14, 0.26], [1, 1, 0.9])
+  const introY = useTransform(scrollYProgress, [0, 0.14, 0.26], [0, 0, -56])
+  const introPointer = useTransform(scrollYProgress, (v) => (v > 0.24 ? 'none' : 'auto'))
+
+  // Phase 2: Compact top-left header, phone, narrative & tick ruler emerge smoothly
+  const stageOpacity = useTransform(scrollYProgress, [0.18, 0.3], [0, 1])
+  const stageHeaderY = useTransform(scrollYProgress, [0.18, 0.3], [18, 0])
+  const phoneY = useTransform(scrollYProgress, [0.16, 0.3], [110, 0])
+  const phoneScale = useTransform(scrollYProgress, [0.16, 0.3, 0.65, 1], [0.88, 1, 1.02, 0.98])
+  const phoneRotate = useTransform(scrollYProgress, [0.28, 0.64, 1], [-1.5, 0, 1.5])
+  const tickProgress = useTransform(scrollYProgress, [STAGE_START, 1], ['0%', '100%'])
 
   const activeStage = STAGES[activeIndex] ?? STAGES[0]
   const activeAccent = activeStage.theme.accent
@@ -457,7 +470,8 @@ export function Pipeline() {
     const rect = el.getBoundingClientRect()
     const scrollable = el.offsetHeight - window.innerHeight
     if (scrollable <= 0) return
-    const targetTop = window.scrollY + rect.top + ((index + 0.15) / STAGES.length) * scrollable
+    const stageFraction = STAGE_START + ((index + 0.15) / STAGES.length) * (1 - STAGE_START)
+    const targetTop = window.scrollY + rect.top + stageFraction * scrollable
     window.scrollTo({ top: targetTop, behavior: shouldReduceMotion ? 'auto' : 'smooth' })
   }
 
@@ -467,10 +481,10 @@ export function Pipeline() {
       aria-labelledby="architecture-heading"
       className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-16 sm:px-6 lg:px-10 lg:py-0"
     >
-      {/* Desktop: Clean left-aligned sticky header + 4-theme tinted Autopilot-style pinned showcase */}
+      {/* Desktop: Apple-style intro headline -> scroll-reveal phone -> 4-theme journey */}
       <div
         ref={trackRef}
-        className={`hidden lg:block ${shouldReduceMotion ? 'py-16' : 'relative h-[300vh]'}`}
+        className={`hidden lg:block ${shouldReduceMotion ? 'py-16' : 'relative h-[380vh]'}`}
       >
         <div
           className={
@@ -479,8 +493,47 @@ export function Pipeline() {
               : 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-20 pb-8'
           }
         >
-          <div className="mx-auto w-full max-w-6xl">
-            <div className="max-w-xl">
+          {/* Cinematic Centered Intro Overlay (Desktop only, no phone visible yet) */}
+          {!shouldReduceMotion && (
+            <motion.div
+              style={{
+                opacity: introOpacity,
+                scale: introScale,
+                y: introY,
+                pointerEvents: introPointer,
+              }}
+              className="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center"
+              aria-hidden="true"
+            >
+              <p className="font-mono text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
+                Architecture
+              </p>
+              <p className="mt-4 max-w-4xl font-heading text-5xl font-extrabold leading-[1.06] tracking-tight text-ink-primary xl:text-7xl">
+                From Interface
+                <br />
+                <span className="hero-copper-shimmer">to Production</span>
+              </p>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted xl:text-lg">
+                A clean look at how I design, secure, and ship modern web applications.
+              </p>
+              <div className="mt-10 flex flex-col items-center gap-2 text-ink-soft">
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em]">
+                  Scroll to explore
+                </span>
+                <span className="h-7 w-[1.5px] rounded-full bg-gradient-to-b from-[var(--accent)] to-transparent" />
+              </div>
+            </motion.div>
+          )}
+
+          {/* Main Pinned Stage (fades & glides in as intro lifts away) */}
+          <motion.div
+            style={shouldReduceMotion ? undefined : { opacity: stageOpacity }}
+            className="mx-auto w-full max-w-6xl"
+          >
+            <motion.div
+              style={shouldReduceMotion ? undefined : { y: stageHeaderY }}
+              className="max-w-xl"
+            >
               <p
                 className="font-mono text-xs uppercase tracking-wider transition-colors duration-500"
                 style={{ color: activeAccent }}
@@ -496,7 +549,7 @@ export function Pipeline() {
               <p className="mt-1.5 text-sm text-ink-muted">
                 A clean look at how I design, secure, and ship modern web applications.
               </p>
-            </div>
+            </motion.div>
 
             <div className="mt-6 grid w-full grid-cols-12 items-center gap-6">
               {/* Left: Single clean bold narrative synced to stage theme color */}
@@ -547,9 +600,13 @@ export function Pipeline() {
                 </div>
               </div>
 
-              {/* Center: Photorealistic Titanium Smartphone */}
+              {/* Center: Photorealistic Titanium Smartphone (rises smoothly from below) */}
               <motion.div
-                style={shouldReduceMotion ? undefined : { rotateZ: phoneRotate, scale: phoneScale }}
+                style={
+                  shouldReduceMotion
+                    ? undefined
+                    : { y: phoneY, scale: phoneScale, rotateZ: phoneRotate }
+                }
                 className="col-span-5 flex items-center justify-center"
               >
                 <RealisticPhone
@@ -608,7 +665,7 @@ export function Pipeline() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
