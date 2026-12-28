@@ -1,10 +1,30 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { useRef, useState } from 'react'
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react'
+
+type StageId = 'frontend' | 'backend' | 'database' | 'edge'
+
+interface StageTheme {
+  accent: string
+  accentInk: string
+  screenBg: string
+  glow: string
+  softBg: string
+  border: string
+}
 
 interface ArchitectureStage {
-  id: 'frontend' | 'backend' | 'database' | 'edge'
+  id: StageId
   tag: string
   title: string
   description: string
+  theme: StageTheme
 }
 
 const STAGES: ArchitectureStage[] = [
@@ -13,144 +33,648 @@ const STAGES: ArchitectureStage[] = [
     tag: 'Client',
     title: 'Frontend UI',
     description: 'Fast, responsive interfaces built for clarity.',
+    theme: {
+      accent: '#f0a84b',
+      accentInk: '#14151b',
+      screenBg: '#15120e',
+      glow: 'rgba(240, 168, 75, 0.28)',
+      softBg: 'rgba(240, 168, 75, 0.12)',
+      border: 'rgba(240, 168, 75, 0.42)',
+    },
   },
   {
     id: 'backend',
     tag: 'Server',
     title: 'Backend API',
     description: 'Clean server logic, auth, and input validation.',
+    theme: {
+      accent: '#7dd3fc',
+      accentInk: '#0a1220',
+      screenBg: '#0e1420',
+      glow: 'rgba(125, 211, 252, 0.26)',
+      softBg: 'rgba(125, 211, 252, 0.12)',
+      border: 'rgba(125, 211, 252, 0.42)',
+    },
   },
   {
     id: 'database',
     tag: 'Storage',
     title: 'Database',
     description: 'Structured storage with fast, reliable queries.',
+    theme: {
+      accent: '#34d399',
+      accentInk: '#061812',
+      screenBg: '#0d1714',
+      glow: 'rgba(52, 211, 153, 0.25)',
+      softBg: 'rgba(52, 211, 153, 0.12)',
+      border: 'rgba(52, 211, 153, 0.42)',
+    },
   },
   {
     id: 'edge',
     tag: 'Edge',
     title: 'Cloud & Edge',
     description: 'Global CDN hosting, HTTPS, and zero-downtime deploy.',
+    theme: {
+      accent: '#e8927c',
+      accentInk: '#1c0e0c',
+      screenBg: '#171214',
+      glow: 'rgba(232, 146, 124, 0.26)',
+      softBg: 'rgba(232, 146, 124, 0.12)',
+      border: 'rgba(232, 146, 124, 0.42)',
+    },
   },
 ]
 
-function StageIcon({ id }: { id: ArchitectureStage['id'] }) {
-  if (id === 'frontend') {
+const TICKS = Array.from({ length: 21 }, (_, i) => i)
+
+function PhoneScreenContent({
+  stage,
+  onAdvance,
+}: {
+  stage: ArchitectureStage
+  onAdvance?: () => void
+}) {
+  const { theme } = stage
+
+  if (stage.id === 'frontend') {
     return (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="16" rx="3" />
-        <path d="M3 9h18M8 14l2 2-2 2M13 18h3" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <div className="flex h-full flex-col justify-between">
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+              Client View
+            </span>
+            <span
+              className="inline-flex h-2 w-2 rounded-full"
+              style={{ backgroundColor: theme.accent, boxShadow: `0 0 8px ${theme.accent}` }}
+            />
+          </div>
+
+          <div
+            className="rounded-2xl border p-3.5"
+            style={{ borderColor: theme.border, backgroundColor: theme.softBg }}
+          >
+            <p className="font-mono text-[10px] text-ink-soft">Active Workspace</p>
+            <p className="mt-1 font-heading text-lg font-bold text-ink-primary">Dashboard UI</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="rounded-xl bg-black/25 p-2.5">
+                <p className="font-mono text-[10px] text-ink-soft">Speed</p>
+                <p
+                  className="mt-0.5 font-heading text-sm font-bold"
+                  style={{ color: theme.accent }}
+                >
+                  98 / 100
+                </p>
+              </div>
+              <div className="rounded-xl bg-black/25 p-2.5">
+                <p className="font-mono text-[10px] text-ink-soft">Motion</p>
+                <p className="mt-0.5 font-heading text-sm font-bold text-ink-primary">60fps</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
+              <span className="text-xs text-ink-primary">Responsive Layout</span>
+              <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
+                Ready
+              </span>
+            </div>
+            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
+              <span className="text-xs text-ink-primary">Accessible Forms</span>
+              <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
+                AA
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onAdvance}
+          style={{ backgroundColor: theme.accent, color: theme.accentInk }}
+          className="w-full cursor-pointer rounded-full py-2.5 text-center text-xs font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98]"
+        >
+          Next: Backend API →
+        </button>
+      </div>
     )
   }
-  if (id === 'backend') {
+
+  if (stage.id === 'backend') {
     return (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-        <path d="M12 3 4 7v5c0 5 3.5 8.5 8 9.5 4.5-1 8-4.5 8-9.5V7l-8-4Z" strokeLinejoin="round" />
-        <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <div className="flex h-full flex-col justify-between">
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+              API Gateway
+            </span>
+            <span
+              className="rounded-full px-2 py-0.5 font-mono text-[10px]"
+              style={{ backgroundColor: theme.softBg, color: theme.accent }}
+            >
+              200 OK
+            </span>
+          </div>
+
+          <div
+            className="rounded-2xl border p-3.5"
+            style={{ borderColor: theme.border, backgroundColor: theme.softBg }}
+          >
+            <p className="font-mono text-[10px]" style={{ color: theme.accent }}>
+              POST /api/records
+            </p>
+            <p className="mt-1 font-heading text-base font-bold text-ink-primary">
+              Request Verified
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+              Tokens checked and payloads sanitized before storage.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            {[
+              { label: 'Session Auth', status: 'Verified' },
+              { label: 'Input Validation', status: 'Clean' },
+              { label: 'Role Permission', status: 'Allowed' },
+            ].map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5"
+              >
+                <span className="text-xs text-ink-primary">{row.label}</span>
+                <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
+                  ✓ {row.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div
+          className="rounded-xl border px-3 py-2 text-center font-mono text-[10px]"
+          style={{ borderColor: theme.border, backgroundColor: theme.softBg, color: theme.accent }}
+        >
+          Zero Unvalidated Writes
+        </div>
+      </div>
     )
   }
-  if (id === 'database') {
+
+  if (stage.id === 'database') {
     return (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-        <ellipse cx="12" cy="6" rx="8" ry="3" />
-        <path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6" />
-        <path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
-      </svg>
+      <div className="flex h-full flex-col justify-between">
+        <div className="space-y-3.5">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+              SQL Storage
+            </span>
+            <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
+              26ms
+            </span>
+          </div>
+
+          <div
+            className="rounded-2xl border p-3.5"
+            style={{ borderColor: theme.border, backgroundColor: theme.softBg }}
+          >
+            <p className="font-mono text-[10px] text-ink-soft">Indexed Query</p>
+            <p className="mt-1 font-heading text-base font-bold text-ink-primary">
+              Structured Tables
+            </p>
+            <div className="mt-3 space-y-1.5">
+              {[
+                { name: 'users_table', meta: 'Indexed' },
+                { name: 'records_table', meta: 'Synced' },
+                { name: 'audit_logs', meta: 'Safe' },
+              ].map((tbl) => (
+                <div
+                  key={tbl.name}
+                  className="flex items-center justify-between rounded-lg bg-black/30 px-2.5 py-2 font-mono text-[10px]"
+                >
+                  <span className="text-ink-primary">{tbl.name}</span>
+                  <span style={{ color: theme.accent }}>{tbl.meta}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-ink-muted">Query Latency</span>
+              <span
+                className="font-mono text-xs font-semibold"
+                style={{ color: theme.accent }}
+              >
+                26 ms
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div
+                className="h-full w-4/5 rounded-full"
+                style={{ backgroundColor: theme.accent }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          className="rounded-xl border px-3 py-2 text-center font-mono text-[10px]"
+          style={{ borderColor: theme.border, backgroundColor: theme.softBg, color: theme.accent }}
+        >
+          Parameterized Queries Active
+        </div>
+      </div>
     )
   }
+
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18" strokeLinecap="round" />
-    </svg>
+    <div className="flex h-full flex-col justify-between">
+      <div className="space-y-3.5">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+            Global Edge
+          </span>
+          <span
+            className="inline-flex items-center gap-1 font-mono text-[10px]"
+            style={{ color: theme.accent }}
+          >
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: theme.accent, boxShadow: `0 0 8px ${theme.accent}` }}
+            />
+            Live
+          </span>
+        </div>
+
+        <div
+          className="rounded-2xl border p-3.5"
+          style={{ borderColor: theme.border, backgroundColor: theme.softBg }}
+        >
+          <p className="font-mono text-[10px]" style={{ color: theme.accent }}>
+            Production Deploy
+          </p>
+          <p className="mt-1 font-heading text-base font-bold text-ink-primary">
+            Shipped Worldwide
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-1.5">
+            {['SG', 'EU', 'US'].map((region) => (
+              <div
+                key={region}
+                className="rounded-lg border border-white/10 bg-black/30 py-2 text-center font-mono text-[10px]"
+              >
+                <p className="font-semibold text-ink-primary">{region}</p>
+                <p style={{ color: theme.accent }}>OK</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
+            <span className="text-xs text-ink-primary">SSL / HTTPS</span>
+            <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
+              Locked
+            </span>
+          </div>
+          <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
+            <span className="text-xs text-ink-primary">Zero-Downtime</span>
+            <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
+              Active
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="rounded-full border py-2 text-center font-mono text-[11px] font-semibold"
+        style={{ borderColor: theme.border, backgroundColor: theme.softBg, color: theme.accent }}
+      >
+        Production Ready
+      </div>
+    </div>
+  )
+}
+
+function RealisticPhone({
+  stage,
+  shouldReduceMotion,
+  onAdvance,
+}: {
+  stage: ArchitectureStage
+  shouldReduceMotion: boolean | null
+  onAdvance?: () => void
+}) {
+  const { theme } = stage
+
+  return (
+    <div className="relative mx-auto w-[280px] sm:w-[310px] lg:w-[325px] xl:w-[340px]">
+      {/* Dynamic tinted studio glow behind the titanium frame */}
+      <div
+        className="pointer-events-none absolute -inset-12 rounded-full blur-3xl transition-all duration-500"
+        style={{
+          background: `radial-gradient(circle, ${theme.glow} 0%, transparent 70%)`,
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Photorealistic phone frame container matching 600x1066 aspect */}
+      <div className="relative aspect-[600/1066] w-full">
+        <img
+          src="/phone-frame.png"
+          alt="Smartphone showing application architecture layer"
+          width={600}
+          height={1066}
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none relative z-10 h-full w-full select-none object-contain drop-shadow-[0_32px_70px_rgba(0,0,0,0.72)]"
+        />
+
+        {/* Live morphing UI mounted precisely inside the phone bezel */}
+        <div
+          className="absolute bottom-[3.6%] left-[11.2%] right-[11.4%] top-[3.1%] z-20 flex flex-col overflow-hidden rounded-[34px] px-4 pb-4 pt-3 transition-colors duration-500 sm:rounded-[38px]"
+          style={{ backgroundColor: theme.screenBg }}
+        >
+          {/* Subtle Dynamic Island pill matching the mockup */}
+          <div
+            className="mx-auto mb-3.5 h-5 w-24 shrink-0 rounded-full bg-black ring-1 ring-white/10"
+            aria-hidden="true"
+          />
+
+          <div className="relative flex-1 overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={stage.id}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 20, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -16, scale: 0.96 }}
+                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full"
+              >
+                <PhoneScreenContent stage={stage} onAdvance={onAdvance} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Home indicator */}
+          <div
+            className="mx-auto mt-3 h-1 w-24 shrink-0 rounded-full bg-white/20"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    </div>
   )
 }
 
 export function Pipeline() {
   const shouldReduceMotion = useReducedMotion()
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  })
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    const next = Math.min(STAGES.length - 1, Math.max(0, Math.floor(latest * STAGES.length)))
+    setActiveIndex(next)
+  })
+
+  const tickProgress = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
+  const phoneRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-1.5, 0, 1.5])
+  const phoneScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.97, 1, 0.97])
+
+  const activeStage = STAGES[activeIndex] ?? STAGES[0]
+  const activeAccent = activeStage.theme.accent
+
+  const scrollToStage = (index: number) => {
+    setActiveIndex(index)
+    const el = trackRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const scrollable = el.offsetHeight - window.innerHeight
+    if (scrollable <= 0) return
+    const targetTop = window.scrollY + rect.top + ((index + 0.15) / STAGES.length) * scrollable
+    window.scrollTo({ top: targetTop, behavior: shouldReduceMotion ? 'auto' : 'smooth' })
+  }
 
   return (
     <section
       id="architecture"
       aria-labelledby="architecture-heading"
-      className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-16 sm:px-6 lg:px-10 lg:py-0"
     >
-      <div className="max-w-2xl">
-        <p className="font-mono text-xs uppercase tracking-wider text-ink-soft">
-          Architecture
-        </p>
-        <h2
-          id="architecture-heading"
-          className="mt-2 font-heading text-2xl font-bold text-ink-primary sm:text-4xl"
-        >
-          From Interface to Production
-        </h2>
-        <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
-          A clean look at how I design, secure, and ship modern web applications.
-        </p>
-      </div>
-
-      <div className="relative mt-10">
-        {/* Continuous copper flow rail behind the 4 stages on large screens */}
+      {/* Desktop: Clean left-aligned sticky header + 4-theme tinted Autopilot-style pinned showcase */}
+      <div
+        ref={trackRef}
+        className={`hidden lg:block ${shouldReduceMotion ? 'py-16' : 'relative h-[300vh]'}`}
+      >
         <div
-          className="pointer-events-none absolute inset-x-10 top-1/2 hidden h-[1px] -translate-y-1/2 overflow-hidden bg-white/[0.08] lg:block"
-          aria-hidden="true"
+          className={
+            shouldReduceMotion
+              ? 'flex flex-col justify-center'
+              : 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-20 pb-8'
+          }
         >
-          {!shouldReduceMotion && (
-            <motion.div
-              initial={{ x: '-20%' }}
-              animate={{ x: '120%' }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: 'linear' }}
-              className="h-full w-1/4 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-80"
-            />
-          )}
-        </div>
+          <div className="mx-auto w-full max-w-6xl">
+            <div className="max-w-xl">
+              <p
+                className="font-mono text-xs uppercase tracking-wider transition-colors duration-500"
+                style={{ color: activeAccent }}
+              >
+                Architecture
+              </p>
+              <h2
+                id="architecture-heading"
+                className="mt-1.5 font-heading text-3xl font-bold text-ink-primary xl:text-4xl"
+              >
+                From Interface to Production
+              </h2>
+              <p className="mt-1.5 text-sm text-ink-muted">
+                A clean look at how I design, secure, and ship modern web applications.
+              </p>
+            </div>
 
-        <div className="relative z-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {STAGES.map((stage, index) => (
-            <motion.article
-              key={stage.id}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={shouldReduceMotion ? undefined : { y: -6 }}
-              className="glass-surface group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:border-[var(--accent)]/60 hover:bg-[var(--glass-surface-hover)] hover:shadow-[0_18px_42px_rgba(240,168,75,0.14)]"
-            >
-              {/* Sliding top copper accent bar on hover */}
-              <div
-                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[var(--accent)] via-[#ffe6ba] to-transparent transition-transform duration-300 ease-out group-hover:scale-x-100"
-                aria-hidden="true"
-              />
-
-              {/* Subtle corner radial glow on hover */}
-              <div
-                className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[var(--accent)]/15 opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100"
-                aria-hidden="true"
-              />
-
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-ink-muted transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:border-[var(--accent)]/60 group-hover:bg-[var(--accent)]/15 group-hover:text-[var(--accent)]">
-                    <StageIcon id={stage.id} />
-                  </div>
-
-                  <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-ink-soft transition-colors duration-300 group-hover:border-[var(--accent)]/40 group-hover:text-[var(--accent)]">
-                    {stage.tag}
-                  </span>
+            <div className="mt-6 grid w-full grid-cols-12 items-center gap-6">
+              {/* Left: Single clean bold narrative synced to stage theme color */}
+              <div className="col-span-4 space-y-6 pr-2">
+                <div className="min-h-[140px]">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeStage.id}
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={shouldReduceMotion ? undefined : { opacity: 0, y: -14 }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <h3
+                        className="font-heading text-4xl font-extrabold leading-[1.08] tracking-tight transition-colors duration-500 xl:text-5xl"
+                        style={{ color: activeAccent }}
+                      >
+                        {activeStage.title}
+                      </h3>
+                      <p className="mt-3.5 max-w-xs text-base leading-relaxed text-ink-muted">
+                        {activeStage.description}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
-                <h3 className="mt-5 font-heading text-lg font-bold text-ink-primary transition-colors duration-200 group-hover:text-white">
-                  {stage.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                  {stage.description}
-                </p>
+                {/* Minimal clickable stage dots */}
+                <div className="flex items-center gap-2" role="tablist" aria-label="Architecture stages">
+                  {STAGES.map((stage, idx) => {
+                    const active = idx === activeIndex
+                    return (
+                      <button
+                        key={stage.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        aria-label={stage.title}
+                        onClick={() => scrollToStage(idx)}
+                        style={{
+                          backgroundColor: active ? stage.theme.accent : 'rgba(255,255,255,0.2)',
+                        }}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          active ? 'w-10' : 'w-3 hover:opacity-80'
+                        }`}
+                      />
+                    )
+                  })}
+                </div>
               </div>
-            </motion.article>
-          ))}
+
+              {/* Center: Photorealistic Titanium Smartphone */}
+              <motion.div
+                style={shouldReduceMotion ? undefined : { rotateZ: phoneRotate, scale: phoneScale }}
+                className="col-span-5 flex items-center justify-center"
+              >
+                <RealisticPhone
+                  stage={activeStage}
+                  shouldReduceMotion={shouldReduceMotion}
+                  onAdvance={() => scrollToStage((activeIndex + 1) % STAGES.length)}
+                />
+              </motion.div>
+
+              {/* Right: Minimal vertical tick ruler synced to active theme color */}
+              <div className="col-span-3 flex items-center justify-end gap-5">
+                <div className="flex h-64 flex-col justify-between text-right">
+                  {STAGES.map((stage, idx) => {
+                    const active = idx === activeIndex
+                    return (
+                      <button
+                        key={stage.id}
+                        type="button"
+                        onClick={() => scrollToStage(idx)}
+                        style={active ? { color: stage.theme.accent } : undefined}
+                        className={`font-mono text-xs uppercase tracking-wider transition-colors duration-300 ${
+                          active ? 'font-semibold' : 'text-ink-soft hover:text-ink-primary'
+                        }`}
+                      >
+                        {stage.tag}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <div
+                  className="relative flex h-64 w-6 flex-col items-end justify-between py-1"
+                  aria-hidden="true"
+                >
+                  {TICKS.map((tick) => {
+                    const major = tick % 5 === 0
+                    return (
+                      <span
+                        key={tick}
+                        className={`h-[1.5px] rounded-full ${
+                          major ? 'w-4 bg-white/45' : 'w-2 bg-white/15'
+                        }`}
+                      />
+                    )
+                  })}
+                  {!shouldReduceMotion && (
+                    <motion.span
+                      style={{
+                        top: tickProgress,
+                        backgroundColor: activeAccent,
+                        boxShadow: `0 0 12px ${activeAccent}`,
+                      }}
+                      className="absolute right-0 h-[3px] w-6 -translate-y-1/2 rounded-full transition-colors duration-500"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile / Tablet: Same 4-theme photorealistic phone + pill selectors */}
+      <div className="lg:hidden">
+        <div className="max-w-xl">
+          <p
+            className="font-mono text-xs uppercase tracking-wider transition-colors duration-500"
+            style={{ color: activeAccent }}
+          >
+            Architecture
+          </p>
+          <h2 className="mt-2 font-heading text-2xl font-bold text-ink-primary sm:text-3xl">
+            From Interface to Production
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+            A clean look at how I design, secure, and ship modern web applications.
+          </p>
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          {STAGES.map((stage, index) => {
+            const active = activeIndex === index
+            return (
+              <button
+                key={stage.id}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                aria-pressed={active}
+                style={
+                  active
+                    ? {
+                        borderColor: stage.theme.accent,
+                        backgroundColor: stage.theme.softBg,
+                        color: stage.theme.accent,
+                      }
+                    : undefined
+                }
+                className={`min-h-10 rounded-full border px-3.5 font-mono text-xs transition-all ${
+                  active
+                    ? 'font-semibold'
+                    : 'border-white/10 bg-white/[0.03] text-ink-soft hover:text-ink-primary'
+                }`}
+              >
+                {stage.title}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="mt-8">
+          <RealisticPhone
+            stage={activeStage}
+            shouldReduceMotion={shouldReduceMotion}
+            onAdvance={() => setActiveIndex((prev) => (prev + 1) % STAGES.length)}
+          />
+        </div>
+
+        <div className="mx-auto mt-6 max-w-sm text-center">
+          <p
+            className="font-heading text-xl font-bold transition-colors duration-500"
+            style={{ color: activeAccent }}
+          >
+            {activeStage.title}
+          </p>
+          <p className="mt-1 text-sm text-ink-muted">{activeStage.description}</p>
         </div>
       </div>
     </section>

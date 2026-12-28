@@ -116,23 +116,26 @@ export function Navbar({ onNavigate }: NavbarProps) {
             className="group inline-flex min-h-11 items-center gap-2.5 rounded-full px-2 font-heading text-base font-bold tracking-tight text-ink-primary transition-colors hover:text-[var(--accent)] sm:text-lg"
           >
             <svg
-              className="h-5 w-5 shrink-0"
+              className="h-6 w-6 shrink-0"
               viewBox="0 0 24 24"
               fill="none"
               aria-hidden="true"
             >
-              <path
-                d="M12 5a7 7 0 0 1 7 7"
-                stroke="var(--accent)"
-                strokeWidth="2.2"
-                strokeLinecap="round"
+              <g
                 className={
                   shouldReduceMotion
                     ? ''
                     : 'origin-center transition-transform duration-300 ease-out group-hover:rotate-90'
                 }
-              />
-              <circle cx="12" cy="12" r="2.8" fill="var(--accent)" />
+              >
+                <path
+                  d="M9.5 6.5a8 8 0 0 1 8 8"
+                  stroke="var(--accent)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <circle cx="9.5" cy="14.5" r="3.2" fill="var(--accent)" />
+              </g>
             </svg>
             <span>{profile.fullName}</span>
           </a>
