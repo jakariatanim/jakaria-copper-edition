@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
   AnimatePresence,
   motion,
@@ -7,6 +7,8 @@ import {
   useScroll,
 } from 'motion/react'
 import { services } from '../content'
+import { useStickyStepWheel } from '../hooks/useStickyStepWheel'
+import { isProgrammaticNavigation, smoothScrollTo } from '../lib/scroll'
 
 interface ServicePalette {
   accent: string
@@ -44,12 +46,17 @@ const SERVICE_PALETTES: Record<string, ServicePalette> = {
 
 const FALLBACK_PALETTE: ServicePalette = SERVICE_PALETTES.websites
 
-export function Services() {
+interface ServicesProps {
+  onNavigate?: (path: string) => void
+}
+
+export function Services({ onNavigate }: ServicesProps) {
   const shouldReduceMotion = useReducedMotion()
   const trackRef = useRef<HTMLDivElement>(null)
   const [scrollIndex, setScrollIndex] = useState<number>(0)
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [mobileOpenIndex, setMobileOpenIndex] = useState<number | null>(0)
+  const steppingUntilRef = useRef(0)
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -57,25 +64,44 @@ export function Services() {
   })
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (isProgrammaticNavigation() || performance.now() < steppingUntilRef.current) return
     const next = Math.min(services.length - 1, Math.max(0, Math.floor(latest * services.length)))
+    // Scrolling always takes priority over a resting hover cursor so UI never appears frozen
+    setHoveredIndex(null)
     setScrollIndex(next)
   })
 
-  // Hovering/focusing any row overrides scroll position immediately; leaving resumes scroll flow
+  // Hovering/focusing any row overrides scroll position temporarily; scrolling resumes live flow
   const currentIndex = hoveredIndex ?? scrollIndex
   const activeService = services[currentIndex] ?? services[0]
   const activePalette = SERVICE_PALETTES[activeService.id] ?? FALLBACK_PALETTE
 
-  const scrollToService = (index: number) => {
-    setScrollIndex(index)
-    const el = trackRef.current
-    if (!el || window.innerWidth < 1024) return
-    const rect = el.getBoundingClientRect()
-    const scrollable = el.offsetHeight - window.innerHeight
-    if (scrollable <= 0) return
-    const targetTop = window.scrollY + rect.top + ((index + 0.18) / services.length) * scrollable
-    window.scrollTo({ top: targetTop, behavior: shouldReduceMotion ? 'auto' : 'smooth' })
-  }
+  const scrollToService = useCallback(
+    (index: number) => {
+      steppingUntilRef.current = performance.now() + 560
+      setHoveredIndex(null)
+      setScrollIndex(index)
+      const el = trackRef.current
+      if (!el || window.innerWidth < 1024) return
+      const rect = el.getBoundingClientRect()
+      const scrollable = el.offsetHeight - window.innerHeight
+      if (scrollable <= 0) return
+      const targetTop = window.scrollY + rect.top + ((index + 0.18) / services.length) * scrollable
+      smoothScrollTo(targetTop, {
+        duration: 0.48,
+        reducedMotion: Boolean(shouldReduceMotion),
+      })
+    },
+    [shouldReduceMotion],
+  )
+
+  useStickyStepWheel({
+    trackRef,
+    totalSteps: services.length,
+    currentStep: scrollIndex,
+    onStepChange: scrollToService,
+    disabled: Boolean(shouldReduceMotion),
+  })
 
   return (
     <section
@@ -86,7 +112,7 @@ export function Services() {
       {/* Desktop: Pinned scroll sequence (scroll steps 1->4 sequentially, hover overrides instantly) */}
       <div
         ref={trackRef}
-        className={`hidden lg:block ${shouldReduceMotion ? 'py-20' : 'relative h-[240vh]'}`}
+        className={`hidden lg:block ${shouldReduceMotion ? 'py-20' : 'relative h-[210vh]'}`}
       >
         <div
           className={
@@ -95,16 +121,54 @@ export function Services() {
               : 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-16'
           }
         >
-          <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-ink-soft">
-              What I Build
-            </p>
-            <h2
-              id="services-heading"
-              className="mt-2 font-heading text-4xl font-bold tracking-tight text-ink-primary xl:text-5xl"
-            >
-              Services &amp; Capabilities
-            </h2>
+          <div className="flex items-end justify-between gap-6">
+            <div>
+              <p
+                className="font-mono text-xs uppercase tracking-[0.18em] transition-colors duration-300"
+                style={{ color: activePalette.accent }}
+              >
+                What I Build
+              </p>
+              <h2
+                id="services-heading"
+                className="mt-2 font-heading text-4xl font-bold tracking-tight text-ink-primary xl:text-5xl"
+              >
+                Services &amp; Capabilities
+              </h2>
+            </div>
+
+            {/* Horizontal 4-segment progress rail (distinct from Pipeline's vertical tick ruler) */}
+            <div className="flex items-center gap-2 pb-1.5" role="tablist" aria-label="Service progress">
+              {services.map((service, idx) => {
+                const palette = SERVICE_PALETTES[service.id] ?? FALLBACK_PALETTE
+                const active = idx === currentIndex
+                const passed = idx < currentIndex
+                return (
+                  <button
+                    key={service.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={service.title}
+                    onClick={() => scrollToService(idx)}
+                    className="group py-2"
+                  >
+                    <span
+                      className="block h-[3px] rounded-full transition-all duration-300"
+                      style={{
+                        width: active ? '44px' : '22px',
+                        backgroundColor: active
+                          ? palette.accent
+                          : passed
+                            ? `${palette.accent}66`
+                            : 'rgba(255, 255, 255, 0.16)',
+                        boxShadow: active ? `0 0 12px ${palette.glow}` : 'none',
+                      }}
+                    />
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           <div
@@ -234,6 +298,12 @@ export function Services() {
 
                       <a
                         href="#contact"
+                        onClick={(event) => {
+                          if (onNavigate) {
+                            event.preventDefault()
+                            onNavigate('/#contact')
+                          }
+                        }}
                         className="group mt-7 inline-flex min-h-10 items-center gap-2.5 rounded-full border px-5 text-xs font-semibold tracking-wide transition-all duration-200 hover:-translate-y-0.5"
                         style={{
                           borderColor: `${activePalette.accent}66`,
@@ -344,6 +414,12 @@ export function Services() {
                         </ul>
                         <a
                           href="#contact"
+                          onClick={(event) => {
+                            if (onNavigate) {
+                              event.preventDefault()
+                              onNavigate('/#contact')
+                            }
+                          }}
                           className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-xs font-semibold"
                           style={{
                             borderColor: `${palette.accent}66`,

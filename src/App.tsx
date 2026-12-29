@@ -16,6 +16,14 @@ import { Stack } from './components/Stack'
 import { StatementStrip } from './components/StatementStrip'
 import { Work } from './components/Work'
 import { profile, projects } from './content'
+import {
+  beginProgrammaticNavigation,
+  endProgrammaticNavigation,
+  instantScrollTo,
+  setLenisInstance,
+  smoothScrollTo,
+  type LenisController,
+} from './lib/scroll'
 
 const ConstellationCanvas = lazy(() =>
   import('./components/ConstellationCanvas').then((m) => ({
@@ -36,30 +44,16 @@ function normalizePath(rawPath: string) {
   return clean || '/'
 }
 
-interface LenisInstance {
-  raf: (time: number) => void
-  destroy: () => void
-  scrollTo: (
-    target: HTMLElement | number,
-    options?: {
-      offset?: number
-      duration?: number
-      easing?: (t: number) => number
-      onComplete?: () => void
-    },
-  ) => void
-}
-
-const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4)
-
 export default function App() {
   const [pathname, setPathname] = useState<string>(() =>
     normalizePath(window.location.pathname),
   )
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [motionPaused, setMotionPaused] = useState(false)
-  const lenisRef = useRef<LenisInstance | null>(null)
+  const [navFading, setNavFading] = useState(false)
+  const lenisRef = useRef<LenisController | null>(null)
   const arrivalTimerRef = useRef<number | null>(null)
+  const navFadeTimerRef = useRef<number | null>(null)
 
   const triggerArrival = useCallback((el: HTMLElement) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -103,12 +97,13 @@ export default function App() {
 
     let cancelled = false
     let rafId = 0
-    let instance: LenisInstance | null = null
+    let instance: LenisController | null = null
 
     import('lenis').then(({ default: Lenis }) => {
       if (cancelled) return
-      instance = new Lenis({ lerp: 0.1, smoothWheel: true }) as unknown as LenisInstance
+      instance = new Lenis({ lerp: 0.1, smoothWheel: true }) as unknown as LenisController
       lenisRef.current = instance
+      setLenisInstance(instance)
       const raf = (time: number) => {
         if (cancelled || !instance) return
         instance.raf(time)
@@ -122,6 +117,7 @@ export default function App() {
       window.cancelAnimationFrame(rafId)
       instance?.destroy()
       lenisRef.current = null
+      setLenisInstance(null)
     }
   }, [motionPaused])
 
@@ -138,27 +134,54 @@ export default function App() {
       }
       setPathname(nextPath)
 
+      const runJump = (target: HTMLElement | number, offset: number, onDone?: () => void) => {
+        const destTop =
+          typeof target === 'number'
+            ? Math.max(0, target + offset)
+            : Math.max(0, target.getBoundingClientRect().top + window.scrollY + offset)
+        const distance = Math.abs(destTop - window.scrollY)
+        const isLongJump = !prefersReduced && distance > window.innerHeight * 2.2
+
+        // On long jumps (e.g. Hero <-> Contact), crossfade cleanly instead of flying slowly through sticky tracks
+        if (isLongJump) {
+          if (navFadeTimerRef.current) window.clearTimeout(navFadeTimerRef.current)
+          beginProgrammaticNavigation(380)
+          setNavFading(true)
+          navFadeTimerRef.current = window.setTimeout(() => {
+            instantScrollTo(destTop)
+            window.requestAnimationFrame(() => {
+              setNavFading(false)
+              endProgrammaticNavigation()
+              onDone?.()
+            })
+          }, 90)
+          return
+        }
+
+        smoothScrollTo(target, {
+          offset,
+          duration: 0.72,
+          reducedMotion: prefersReduced,
+          isNavigation: true,
+          onComplete: onDone,
+        })
+      }
+
       if (hash) {
         window.requestAnimationFrame(() => {
-          const el = document.getElementById(hash.slice(1))
+          const targetId = hash.slice(1)
+          const el = document.getElementById(targetId)
           if (!el) return
-          if (lenisRef.current && !prefersReduced) {
-            lenisRef.current.scrollTo(el, {
-              offset: -72,
-              duration: 1.15,
-              easing: easeOutQuart,
-              onComplete: () => triggerArrival(el),
-            })
-          } else {
-            const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72)
-            window.scrollTo({ top, behavior: prefersReduced ? 'auto' : 'smooth' })
-            window.setTimeout(() => triggerArrival(el), prefersReduced ? 0 : 450)
-          }
+          // Sticky pinned tracks already have internal navbar clearance and must land at top=0
+          const isStickyTrack =
+            window.innerWidth >= 1024 && (targetId === 'architecture' || targetId === 'services')
+          const scrollTarget = isStickyTrack
+            ? Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))
+            : el
+          runJump(scrollTarget, isStickyTrack ? 0 : -72, () => triggerArrival(el))
         })
-      } else if (lenisRef.current && !prefersReduced) {
-        lenisRef.current.scrollTo(0, { duration: 1.0, easing: easeOutQuart })
       } else {
-        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })
+        runJump(0, 0)
       }
     },
     [triggerArrival],
@@ -205,15 +228,17 @@ export default function App() {
         ) : isNotFound ? (
           <NotFoundPage onNavigate={navigate} />
         ) : (
-          <main id="main-content">
+          <main
+            id="main-content"
+            style={{
+              opacity: navFading ? 0.32 : 1,
+              transition: navFading ? 'opacity 90ms ease-out' : 'opacity 180ms ease-out',
+            }}
+          >
             <Hero onNavigate={navigate} />
             <StatementStrip />
-            <ScrollReveal>
-              <Pipeline />
-            </ScrollReveal>
-            <ScrollReveal>
-              <Services />
-            </ScrollReveal>
+            <Pipeline />
+            <Services onNavigate={navigate} />
             <ScrollReveal>
               <Work onOpenProject={(slug) => navigate(`/projects/${slug}`)} />
             </ScrollReveal>

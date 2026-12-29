@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { profile } from '../content'
+import { isProgrammaticNavigation } from '../lib/scroll'
 
 const navItems = [
   { label: 'Work', href: '/#work', id: 'work' },
@@ -30,6 +31,9 @@ export function Navbar({ onNavigate }: NavbarProps) {
     const updateActive = () => {
       setScrolled(window.scrollY > 56)
 
+      // Avoid intermediate active-link flicker during Hero -> Contact flights
+      if (isProgrammaticNavigation()) return
+
       if (window.scrollY < 260) {
         setActiveId('')
         return
@@ -37,12 +41,18 @@ export function Navbar({ onNavigate }: NavbarProps) {
 
       const probeY = window.innerHeight * 0.35
       let current = ''
-      for (const id of sectionIds) {
-        const el = document.getElementById(id)
-        if (!el) continue
-        const rect = el.getBoundingClientRect()
-        if (rect.top <= probeY && rect.bottom >= probeY * 0.4) {
-          current = id
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40
+      if (atBottom) {
+        current = 'contact'
+      } else {
+        for (const id of sectionIds) {
+          const el = document.getElementById(id)
+          if (!el) continue
+          const rect = el.getBoundingClientRect()
+          if (rect.top <= probeY && rect.bottom >= probeY * 0.4) {
+            current = id
+          }
         }
       }
       setActiveId(current)
@@ -50,7 +60,11 @@ export function Navbar({ onNavigate }: NavbarProps) {
 
     updateActive()
     window.addEventListener('scroll', updateActive, { passive: true })
-    return () => window.removeEventListener('scroll', updateActive)
+    window.addEventListener('portfolio:scroll-settled', updateActive)
+    return () => {
+      window.removeEventListener('scroll', updateActive)
+      window.removeEventListener('portfolio:scroll-settled', updateActive)
+    }
   }, [])
 
   useEffect(() => {
@@ -178,7 +192,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
           <div className="flex items-center gap-2">
             <a
               href="/#contact"
-              onClick={(event) => handleLinkClick(event, '/#contact')}
+              onClick={(event) => handleLinkClick(event, '/#contact', 'contact')}
               className="btn-copper btn-sheen group hidden min-h-10 items-center gap-1.5 rounded-full bg-accent px-4.5 text-sm font-semibold text-accent-ink md:inline-flex"
             >
               <span>Get in Touch</span>
@@ -226,7 +240,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                 <li key={item.id}>
                   <a
                     href={item.href}
-                    onClick={(event) => handleLinkClick(event, item.href)}
+                    onClick={(event) => handleLinkClick(event, item.href, item.id)}
                     className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
                   >
                     {item.label}
@@ -236,7 +250,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
               <li className="pt-2">
                 <a
                   href="/#contact"
-                  onClick={(event) => handleLinkClick(event, '/#contact')}
+                  onClick={(event) => handleLinkClick(event, '/#contact', 'contact')}
                   className="flex min-h-11 items-center justify-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink"
                 >
                   Get in Touch

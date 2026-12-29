@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import {
   AnimatePresence,
   motion,
@@ -7,6 +7,8 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react'
+import { useStickyStepWheel } from '../hooks/useStickyStepWheel'
+import { isProgrammaticNavigation, smoothScrollTo } from '../lib/scroll'
 
 type StageId = 'frontend' | 'backend' | 'database' | 'edge'
 
@@ -390,6 +392,8 @@ export function Pipeline() {
   const shouldReduceMotion = useReducedMotion()
   const trackRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [wheelStep, setWheelStep] = useState(0)
+  const steppingUntilRef = useRef(0)
 
   const STAGE_START = 0.28
 
@@ -399,9 +403,16 @@ export function Pipeline() {
   })
 
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    if (isProgrammaticNavigation() || performance.now() < steppingUntilRef.current) return
+    if (latest < STAGE_START * 0.85) {
+      setWheelStep(0)
+      setActiveIndex(0)
+      return
+    }
     const normalized = (latest - STAGE_START) / (1 - STAGE_START)
     const next = Math.min(STAGES.length - 1, Math.max(0, Math.floor(normalized * STAGES.length)))
     setActiveIndex(next)
+    setWheelStep(next + 1)
   })
 
   // Phase 1: Huge centered intro title fades & lifts out as scrolling begins
@@ -421,17 +432,52 @@ export function Pipeline() {
   const activeStage = STAGES[activeIndex] ?? STAGES[0]
   const activeAccent = activeStage.theme.accent
 
-  const scrollToStage = (index: number) => {
-    setActiveIndex(index)
-    const el = trackRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const scrollable = el.offsetHeight - window.innerHeight
-    if (scrollable <= 0) return
-    const stageFraction = STAGE_START + ((index + 0.15) / STAGES.length) * (1 - STAGE_START)
-    const targetTop = window.scrollY + rect.top + stageFraction * scrollable
-    window.scrollTo({ top: targetTop, behavior: shouldReduceMotion ? 'auto' : 'smooth' })
-  }
+  const scrollToStage = useCallback(
+    (index: number) => {
+      steppingUntilRef.current = performance.now() + 560
+      setActiveIndex(index)
+      setWheelStep(index + 1)
+      const el = trackRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const scrollable = el.offsetHeight - window.innerHeight
+      if (scrollable <= 0) return
+      const stageFraction = STAGE_START + ((index + 0.18) / STAGES.length) * (1 - STAGE_START)
+      const targetTop = window.scrollY + rect.top + stageFraction * scrollable
+      smoothScrollTo(targetTop, {
+        duration: 0.48,
+        reducedMotion: Boolean(shouldReduceMotion),
+      })
+    },
+    [shouldReduceMotion],
+  )
+
+  const handleWheelStep = useCallback(
+    (step: number) => {
+      steppingUntilRef.current = performance.now() + 560
+      setWheelStep(step)
+      if (step === 0) {
+        const el = trackRef.current
+        if (!el) return
+        const rect = el.getBoundingClientRect()
+        smoothScrollTo(window.scrollY + rect.top + 8, {
+          duration: 0.48,
+          reducedMotion: Boolean(shouldReduceMotion),
+        })
+        return
+      }
+      scrollToStage(step - 1)
+    },
+    [scrollToStage, shouldReduceMotion],
+  )
+
+  useStickyStepWheel({
+    trackRef,
+    totalSteps: STAGES.length + 1,
+    currentStep: wheelStep,
+    onStepChange: handleWheelStep,
+    disabled: Boolean(shouldReduceMotion),
+  })
 
   return (
     <section
@@ -442,7 +488,7 @@ export function Pipeline() {
       {/* Desktop: Apple-style intro headline -> scroll-reveal phone -> 4-theme journey */}
       <div
         ref={trackRef}
-        className={`hidden lg:block ${shouldReduceMotion ? 'py-16' : 'relative h-[380vh]'}`}
+        className={`hidden lg:block ${shouldReduceMotion ? 'py-16' : 'relative h-[320vh]'}`}
       >
         <div
           className={

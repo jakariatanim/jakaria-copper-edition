@@ -162,6 +162,13 @@
     scroll-margin-top: 5.5rem;
   }
 
+  @media (min-width: 1024px) {
+    #architecture,
+    #services {
+      scroll-margin-top: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
