@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { profile } from '../content'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { faqs, profile } from '../content'
 import { MagneticButton } from './MagneticButton'
 
 const isPlaceholder = (value: string) => !value.trim()
@@ -32,6 +33,8 @@ export function Contact({ onNavigate }: ContactProps) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const [feedback, setFeedback] = useState('')
   const [emailCopied, setEmailCopied] = useState(false)
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0)
+  const shouldReduceMotion = useReducedMotion()
 
   const web3FormsKey = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined
   const emailReady = !isPlaceholder(profile.email)
@@ -178,40 +181,96 @@ export function Contact({ onNavigate }: ContactProps) {
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
           {/* Direct channels */}
           <div className="flex flex-col justify-between gap-8 lg:col-span-5">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
-                Direct Email
-              </p>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="mt-2 inline-flex min-h-11 items-center gap-3 rounded-full border border-[var(--control-border)] px-5 text-sm font-medium text-ink-primary transition-colors hover:border-[var(--accent)]"
-              >
-                <span className="break-all">{profile.email}</span>
-                <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
-                  {emailCopied ? 'Copied!' : 'Copy'}
-                </span>
-              </button>
+            <div className="space-y-8">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
+                  Direct Email
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="mt-2 inline-flex min-h-11 items-center gap-3 rounded-full border border-[var(--control-border)] px-5 text-sm font-medium text-ink-primary transition-colors hover:border-[var(--accent)]"
+                >
+                  <span className="break-all">{profile.email}</span>
+                  <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
+                    {emailCopied ? 'Copied!' : 'Copy'}
+                  </span>
+                </button>
 
-              <p className="mt-8 font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
-                Channels
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {[
-                  { label: 'GitHub', url: profile.links.github },
-                  { label: 'LinkedIn', url: profile.links.linkedin },
-                  { label: 'WhatsApp', url: profile.links.whatsapp },
-                ].map((item) => (
-                  <a
-                    key={item.label}
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center rounded-full border border-[var(--glass-border)] px-4 text-sm text-ink-primary transition-colors hover:border-[var(--accent)]"
-                  >
-                    {item.label} ↗
-                  </a>
-                ))}
+                <p className="mt-8 font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
+                  Channels
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[
+                    { label: 'GitHub', url: profile.links.github },
+                    { label: 'LinkedIn', url: profile.links.linkedin },
+                    { label: 'WhatsApp', url: profile.links.whatsapp },
+                  ].map((item) => (
+                    <a
+                      key={item.label}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded-full border border-[var(--glass-border)] px-4 text-sm text-ink-primary transition-colors hover:border-[var(--accent)]"
+                    >
+                      {item.label} ↗
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Clean 1-column FAQ accordion (no stretched empty grid boxes) */}
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
+                  Common Questions
+                </p>
+                <div className="mt-3 divide-y divide-[var(--glass-border)] border-y border-[var(--glass-border)]">
+                  {faqs.map((faq, index) => {
+                    const isOpen = openFaqIndex === index
+                    const panelId = `faq-panel-${index}`
+                    const buttonId = `faq-button-${index}`
+                    return (
+                      <div key={faq.question}>
+                        <button
+                          id={buttonId}
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => setOpenFaqIndex(isOpen ? null : index)}
+                          className="flex min-h-12 w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-semibold text-ink-primary transition-colors hover:text-[var(--accent)]"
+                        >
+                          <span>{faq.question}</span>
+                          <span
+                            className={`font-mono text-base transition-transform duration-200 ${
+                              isOpen ? 'rotate-45 text-[var(--accent)]' : 'text-ink-soft'
+                            }`}
+                            aria-hidden="true"
+                          >
+                            +
+                          </span>
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {isOpen && (
+                            <motion.div
+                              id={panelId}
+                              role="region"
+                              aria-labelledby={buttonId}
+                              initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+                              transition={{ duration: 0.22 }}
+                              className="overflow-hidden"
+                            >
+                              <p className="pb-4 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                                {faq.answer}
+                              </p>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    )
+                  })}
+                </div>
               </div>
             </div>
 

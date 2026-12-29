@@ -2,36 +2,36 @@ import type { FaqItem, ProcessStep, ServiceItem } from './types'
 
 export const services: ServiceItem[] = [
   {
+    id: 'websites',
+    tier: 'Primary',
+    title: 'Websites & Launches',
+    description:
+      'Fast, conversion-focused websites, portfolios, and product launches built for clarity, accessibility, and search visibility.',
+    deliverables: ['Responsive launch sites', 'SEO metadata & pre-rendering', 'Clear inquiry CTA flows'],
+  },
+  {
     id: 'web-apps',
     tier: 'Primary',
-    title: 'Web Applications',
+    title: 'Dashboards & Web Apps',
     description:
-      'Responsive dashboards, authentication flows, admin panels, and e-commerce interfaces built for speed and accessibility.',
-    deliverables: ['React & TypeScript UI', 'Auth & protected routes', 'Accessible responsive layouts'],
+      'Private portals, admin panels, and role-based web applications tailored to how your team manages data every day.',
+    deliverables: ['Protected routes & auth', 'Role-based admin controls', 'Structured CRUD workflows'],
   },
   {
-    id: 'apis-data',
-    tier: 'Primary',
-    title: 'APIs & Data',
-    description:
-      'Structured REST APIs and database schemas designed to connect your frontend cleanly with business workflows.',
-    deliverables: ['Node.js & Express APIs', 'Database modeling', 'Validation & error handling'],
-  },
-  {
-    id: 'automation',
+    id: 'integrations',
     tier: 'Supporting',
-    title: 'Workflow Automation',
+    title: 'Integrations & Automation',
     description:
-      'Connecting web forms and orders to practical business automations across CRM, spreadsheets, and messaging tools.',
-    deliverables: ['n8n / Make workflows', 'CRM & Sheet sync', 'WhatsApp / Telegram notifications'],
+      'Connecting forms, records, and alerts with third-party tools and reliable webhook workflows.',
+    deliverables: ['Webhook & API bridges', 'Automated alerts & sheet sync', 'Shared event_id tracking'],
   },
   {
-    id: 'meta-tracking',
+    id: 'handover',
     tier: 'Supporting',
-    title: 'Meta Tracking',
+    title: 'Optimization & Handover',
     description:
-      'Reliable conversion event pipelines combining browser Pixel and server-side Conversions API with event deduplication.',
-    deliverables: ['Meta Pixel setup', 'Conversions API integration', 'Shared event_id deduplication'],
+      'Cross-viewport testing, security headers, live edge deployment, and clear documentation so you own everything cleanly.',
+    deliverables: ['CSP & HTTPS security setup', 'Desktop & mobile QA', 'Clean repo & handover docs'],
   },
 ]
 
