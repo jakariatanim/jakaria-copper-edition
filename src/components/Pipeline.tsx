@@ -100,53 +100,42 @@ function PhoneScreenContent({
   if (stage.id === 'frontend') {
     return (
       <div className="flex h-full flex-col justify-between">
-        <div className="space-y-3.5">
+        <div className="space-y-5">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-soft">
               Client View
             </span>
             <span
               className="inline-flex h-2 w-2 rounded-full"
-              style={{ backgroundColor: theme.accent, boxShadow: `0 0 8px ${theme.accent}` }}
+              style={{ backgroundColor: theme.accent }}
             />
           </div>
 
-          <div
-            className="rounded-2xl border p-3.5"
-            style={{ borderColor: theme.border, backgroundColor: theme.softBg }}
-          >
-            <p className="font-mono text-[10px] text-ink-soft">Active Workspace</p>
-            <p className="mt-1 font-heading text-lg font-bold text-ink-primary">Dashboard UI</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-black/25 p-2.5">
-                <p className="font-mono text-[10px] text-ink-soft">Speed</p>
-                <p
-                  className="mt-0.5 font-heading text-sm font-bold"
-                  style={{ color: theme.accent }}
-                >
-                  98 / 100
-                </p>
-              </div>
-              <div className="rounded-xl bg-black/25 p-2.5">
-                <p className="font-mono text-[10px] text-ink-soft">Motion</p>
-                <p className="mt-0.5 font-heading text-sm font-bold text-ink-primary">60fps</p>
-              </div>
+          <div className="border-b border-white/10 pb-4">
+            <p className="font-mono text-[10px] text-ink-soft">Lighthouse Score</p>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span
+                className="font-heading text-4xl font-extrabold tracking-tight"
+                style={{ color: theme.accent }}
+              >
+                98
+              </span>
+              <span className="font-mono text-xs text-ink-soft">/ 100</span>
             </div>
+            <p className="mt-1 text-xs text-ink-muted">Dashboard UI · Ready for users</p>
           </div>
 
-          <div className="space-y-2">
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
-              <span className="text-xs text-ink-primary">Responsive Layout</span>
-              <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
-                Ready
-              </span>
-            </div>
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
-              <span className="text-xs text-ink-primary">Accessible Forms</span>
-              <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
-                AA
-              </span>
-            </div>
+          <div className="divide-y divide-white/[0.07]">
+            {[
+              { label: 'Frame Rate', value: '60fps' },
+              { label: 'Layout', value: 'Responsive' },
+              { label: 'Accessibility', value: 'WCAG AA' },
+            ].map((row) => (
+              <div key={row.label} className="flex items-center justify-between py-2.5">
+                <span className="text-xs text-ink-muted">{row.label}</span>
+                <span className="font-mono text-[11px] text-ink-primary">{row.value}</span>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -165,59 +154,47 @@ function PhoneScreenContent({
   if (stage.id === 'backend') {
     return (
       <div className="flex h-full flex-col justify-between">
-        <div className="space-y-3.5">
+        <div className="space-y-5">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-soft">
               API Gateway
             </span>
-            <span
-              className="rounded-full px-2 py-0.5 font-mono text-[10px]"
-              style={{ backgroundColor: theme.softBg, color: theme.accent }}
-            >
+            <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
               200 OK
             </span>
           </div>
 
-          <div
-            className="rounded-2xl border p-3.5"
-            style={{ borderColor: theme.border, backgroundColor: theme.softBg }}
-          >
+          <div className="border-b border-white/10 pb-4">
             <p className="font-mono text-[10px]" style={{ color: theme.accent }}>
               POST /api/records
             </p>
-            <p className="mt-1 font-heading text-base font-bold text-ink-primary">
+            <p className="mt-1 font-heading text-2xl font-bold text-ink-primary">
               Request Verified
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Tokens checked and payloads sanitized before storage.
             </p>
           </div>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-white/[0.07]">
             {[
               { label: 'Session Auth', status: 'Verified' },
               { label: 'Input Validation', status: 'Clean' },
               { label: 'Role Permission', status: 'Allowed' },
             ].map((row) => (
-              <div
-                key={row.label}
-                className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5"
-              >
-                <span className="text-xs text-ink-primary">{row.label}</span>
-                <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
-                  ✓ {row.status}
+              <div key={row.label} className="flex items-center justify-between py-2.5">
+                <span className="text-xs text-ink-muted">{row.label}</span>
+                <span className="font-mono text-[11px]" style={{ color: theme.accent }}>
+                  {row.status}
                 </span>
               </div>
             ))}
           </div>
         </div>
 
-        <div
-          className="rounded-xl border px-3 py-2 text-center font-mono text-[10px]"
-          style={{ borderColor: theme.border, backgroundColor: theme.softBg, color: theme.accent }}
-        >
+        <p className="border-t border-white/[0.08] pt-3 text-center font-mono text-[10px] text-ink-soft">
           Zero Unvalidated Writes
-        </div>
+        </p>
       </div>
     )
   }
@@ -225,134 +202,115 @@ function PhoneScreenContent({
   if (stage.id === 'database') {
     return (
       <div className="flex h-full flex-col justify-between">
-        <div className="space-y-3.5">
+        <div className="space-y-5">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-soft">
               SQL Storage
             </span>
             <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
-              26ms
+              Indexed
             </span>
           </div>
 
-          <div
-            className="rounded-2xl border p-3.5"
-            style={{ borderColor: theme.border, backgroundColor: theme.softBg }}
-          >
-            <p className="font-mono text-[10px] text-ink-soft">Indexed Query</p>
-            <p className="mt-1 font-heading text-base font-bold text-ink-primary">
-              Structured Tables
-            </p>
-            <div className="mt-3 space-y-1.5">
-              {[
-                { name: 'users_table', meta: 'Indexed' },
-                { name: 'records_table', meta: 'Synced' },
-                { name: 'audit_logs', meta: 'Safe' },
-              ].map((tbl) => (
-                <div
-                  key={tbl.name}
-                  className="flex items-center justify-between rounded-lg bg-black/30 px-2.5 py-2 font-mono text-[10px]"
-                >
-                  <span className="text-ink-primary">{tbl.name}</span>
-                  <span style={{ color: theme.accent }}>{tbl.meta}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-ink-muted">Query Latency</span>
+          <div className="border-b border-white/10 pb-4">
+            <p className="font-mono text-[10px] text-ink-soft">Query Latency</p>
+            <div className="mt-1 flex items-baseline gap-1.5">
               <span
-                className="font-mono text-xs font-semibold"
+                className="font-heading text-4xl font-extrabold tracking-tight"
                 style={{ color: theme.accent }}
               >
-                26 ms
+                26
               </span>
+              <span className="font-mono text-xs text-ink-soft">ms</span>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
               <div
                 className="h-full w-4/5 rounded-full"
                 style={{ backgroundColor: theme.accent }}
               />
             </div>
           </div>
+
+          <div className="divide-y divide-white/[0.07]">
+            {[
+              { name: 'users_table', meta: 'Indexed' },
+              { name: 'records_table', meta: 'Synced' },
+              { name: 'audit_logs', meta: 'Protected' },
+            ].map((tbl) => (
+              <div key={tbl.name} className="flex items-center justify-between py-2.5 font-mono text-[11px]">
+                <span className="text-ink-primary">{tbl.name}</span>
+                <span style={{ color: theme.accent }}>{tbl.meta}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div
-          className="rounded-xl border px-3 py-2 text-center font-mono text-[10px]"
-          style={{ borderColor: theme.border, backgroundColor: theme.softBg, color: theme.accent }}
-        >
+        <p className="border-t border-white/[0.08] pt-3 text-center font-mono text-[10px] text-ink-soft">
           Parameterized Queries Active
-        </div>
+        </p>
       </div>
     )
   }
 
   return (
     <div className="flex h-full flex-col justify-between">
-      <div className="space-y-3.5">
+      <div className="space-y-5">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-soft">
             Global Edge
           </span>
           <span
-            className="inline-flex items-center gap-1 font-mono text-[10px]"
+            className="inline-flex items-center gap-1.5 font-mono text-[10px]"
             style={{ color: theme.accent }}
           >
             <span
               className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: theme.accent, boxShadow: `0 0 8px ${theme.accent}` }}
+              style={{ backgroundColor: theme.accent }}
             />
             Live
           </span>
         </div>
 
-        <div
-          className="rounded-2xl border p-3.5"
-          style={{ borderColor: theme.border, backgroundColor: theme.softBg }}
-        >
+        <div className="border-b border-white/10 pb-4">
           <p className="font-mono text-[10px]" style={{ color: theme.accent }}>
             Production Deploy
           </p>
-          <p className="mt-1 font-heading text-base font-bold text-ink-primary">
+          <p className="mt-1 font-heading text-2xl font-bold text-ink-primary">
             Shipped Worldwide
           </p>
-          <div className="mt-3 grid grid-cols-3 gap-1.5">
+
+          <div className="mt-4 grid grid-cols-3 divide-x divide-white/10 text-center font-mono text-[11px]">
             {['SG', 'EU', 'US'].map((region) => (
-              <div
-                key={region}
-                className="rounded-lg border border-white/10 bg-black/30 py-2 text-center font-mono text-[10px]"
-              >
+              <div key={region} className="px-2">
                 <p className="font-semibold text-ink-primary">{region}</p>
-                <p style={{ color: theme.accent }}>OK</p>
+                <p className="mt-0.5 text-[10px]" style={{ color: theme.accent }}>
+                  Online
+                </p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
-            <span className="text-xs text-ink-primary">SSL / HTTPS</span>
-            <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
-              Locked
+        <div className="divide-y divide-white/[0.07]">
+          <div className="flex items-center justify-between py-2.5">
+            <span className="text-xs text-ink-muted">Transport</span>
+            <span className="font-mono text-[11px]" style={{ color: theme.accent }}>
+              SSL / HTTPS
             </span>
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2.5">
-            <span className="text-xs text-ink-primary">Zero-Downtime</span>
-            <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
-              Active
-            </span>
+          <div className="flex items-center justify-between py-2.5">
+            <span className="text-xs text-ink-muted">Uptime</span>
+            <span className="font-mono text-[11px] text-ink-primary">Zero-Downtime</span>
           </div>
         </div>
       </div>
 
-      <div
-        className="rounded-full border py-2 text-center font-mono text-[11px] font-semibold"
-        style={{ borderColor: theme.border, backgroundColor: theme.softBg, color: theme.accent }}
+      <p
+        className="border-t border-white/[0.08] pt-3 text-center font-mono text-[10px]"
+        style={{ color: theme.accent }}
       >
         Production Ready
-      </div>
+      </p>
     </div>
   )
 }
