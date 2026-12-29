@@ -14,6 +14,9 @@ export interface CredentialItem {
   title: string
   issuer: string
   year: string
+  kind?: string
+  gradeLabel?: string
+  gradeValue?: string
   verificationUrl?: string
 }
 

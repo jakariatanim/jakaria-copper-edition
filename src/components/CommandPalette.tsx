@@ -57,7 +57,7 @@ export function CommandPalette({
       },
       {
         id: 'cv',
-        label: 'Download CV (PDF)',
+        label: 'Download CV',
         group: 'Quick Links',
         action: () => {
           window.open(profile.cvUrl, '_blank', 'noopener,noreferrer')

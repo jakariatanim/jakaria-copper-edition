@@ -243,9 +243,7 @@ export default function App() {
             <ScrollReveal>
               <Process />
             </ScrollReveal>
-            <ScrollReveal>
-              <About />
-            </ScrollReveal>
+            <About />
             <ScrollReveal>
               <Contact onNavigate={navigate} />
             </ScrollReveal>

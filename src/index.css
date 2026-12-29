@@ -526,6 +526,23 @@
   }
 }
 
+@keyframes spine-stream {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
 @keyframes icon-scan {
   0%, 100% { transform: rotate(-5deg) scale(1); }
   50% { transform: rotate(5deg) scale(1.05); }
@@ -549,6 +566,10 @@
   animation: diamond-stream 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.about-spine-stream {
+  animation: spine-stream 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 .process-icon-scan {
   animation: icon-scan 3.2s ease-in-out infinite;
 }
@@ -564,9 +585,69 @@
 @media (prefers-reduced-motion: reduce) {
   .process-breathe,
   .process-stream,
+  .about-spine-stream,
+  .about-beacon-ring,
+  .about-header-beam,
+  .about-diamond-idle,
+  .about-phrase-shimmer,
   .process-icon-scan,
   .process-icon-lift,
   .process-icon-rocket {
     animation: none;
   }
+}
+
+/* Always-on high-craft motion for About & Credentials */
+@keyframes about-beacon-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.25);
+    opacity: 0;
+  }
+}
+
+@keyframes about-header-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(360%);
+  }
+}
+
+@keyframes about-diamond-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes about-phrase-glow {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.24);
+  }
+}
+
+.about-beacon-ring {
+  animation: about-beacon-ripple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.about-header-beam {
+  animation: about-header-shimmer 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.about-diamond-idle {
+  animation: about-diamond-float 3.4s ease-in-out infinite;
+}
+
+.about-phrase-shimmer {
+  animation: about-phrase-glow 3.6s ease-in-out infinite;
 }
