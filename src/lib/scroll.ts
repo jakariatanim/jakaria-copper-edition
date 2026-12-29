@@ -1,6 +1,8 @@
 export interface LenisController {
   raf: (time: number) => void
   destroy: () => void
+  stop: () => void
+  start: () => void
   scrollTo: (
     target: HTMLElement | number,
     options?: {
@@ -26,6 +28,14 @@ export function setLenisInstance(instance: LenisController | null) {
 
 export function getLenisInstance() {
   return lenisInstance
+}
+
+export function pauseLenis() {
+  lenisInstance?.stop()
+}
+
+export function resumeLenis() {
+  lenisInstance?.start()
 }
 
 export function beginProgrammaticNavigation(durationMs = 1200) {

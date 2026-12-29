@@ -174,7 +174,8 @@ export default function App() {
           if (!el) return
           // Sticky pinned tracks already have internal navbar clearance and must land at top=0
           const isStickyTrack =
-            window.innerWidth >= 1024 && (targetId === 'architecture' || targetId === 'services')
+            window.innerWidth >= 1024 &&
+            (targetId === 'architecture' || targetId === 'services' || targetId === 'work')
           const scrollTarget = isStickyTrack
             ? Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))
             : el
@@ -239,9 +240,7 @@ export default function App() {
             <StatementStrip />
             <Pipeline />
             <Services onNavigate={navigate} />
-            <ScrollReveal>
-              <Work onOpenProject={(slug) => navigate(`/projects/${slug}`)} />
-            </ScrollReveal>
+            <Work onOpenProject={(slug) => navigate(`/projects/${slug}`)} />
             <ScrollReveal>
               <Stack />
             </ScrollReveal>
@@ -268,12 +267,12 @@ export default function App() {
             <CaseStudyDrawer
               key={activeProject.slug}
               project={activeProject}
+              onSelectProject={(slug) => {
+                window.history.replaceState({}, '', `/projects/${slug}`)
+                setPathname(`/projects/${slug}`)
+              }}
               onClose={() => {
-                if (window.history.length > 1) {
-                  window.history.back()
-                } else {
-                  navigate('/#work')
-                }
+                navigate('/#work')
               }}
             />
           )}

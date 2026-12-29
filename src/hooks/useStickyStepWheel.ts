@@ -13,7 +13,7 @@ interface UseStickyStepWheelOptions {
 /**
  * Intercepts mouse-wheel / trackpad bursts while a sticky scroll track is pinned
  * so fast flicks advance strictly one step at a time without hijacking navbar
- * jumps, pre-pin normal scrolling, or trackpad micro-movements.
+ * jumps, pre-pin normal scrolling, or bouncing between boundary steps.
  */
 export function useStickyStepWheel({
   trackRef,
@@ -21,7 +21,7 @@ export function useStickyStepWheel({
   currentStep,
   onStepChange,
   disabled = false,
-  cooldownMs = 540,
+  cooldownMs = 620,
 }: UseStickyStepWheelOptions) {
   const currentStepRef = useRef(currentStep)
   const lockUntilRef = useRef(0)
@@ -35,6 +35,15 @@ export function useStickyStepWheel({
 
     const handleWheel = (event: WheelEvent) => {
       if (window.innerWidth < 1024) return
+      // Never intercept while a modal/drawer/dialog or inner scroll container is active
+      if (
+        document.body.style.overflow === 'hidden' ||
+        (event.target instanceof Element &&
+          (event.target.closest('[role="dialog"]') || event.target.closest('[data-lenis-prevent]')))
+      ) {
+        accumDeltaRef.current = 0
+        return
+      }
       // Never intercept during a navbar / CTA programmatic jump (e.g., Hero -> Contact)
       if (isProgrammaticNavigation()) {
         accumDeltaRef.current = 0
@@ -45,7 +54,7 @@ export function useStickyStepWheel({
       if (!el) return
 
       const rect = el.getBoundingClientRect()
-      const isPinned = rect.top <= 2 && rect.bottom >= window.innerHeight - 2
+      const isPinned = rect.top <= 4 && rect.bottom >= window.innerHeight - 4
       if (!isPinned) {
         accumDeltaRef.current = 0
         return
@@ -53,7 +62,7 @@ export function useStickyStepWheel({
 
       const now = performance.now()
       // Reset trackpad accumulator after a pause
-      if (now - lastWheelAtRef.current > 180) {
+      if (now - lastWheelAtRef.current > 200) {
         accumDeltaRef.current = 0
       }
       lastWheelAtRef.current = now
@@ -61,11 +70,20 @@ export function useStickyStepWheel({
       const delta = event.deltaY
       if (Math.abs(delta) < 1) return
 
+      // Keep absorbing leftover momentum while a step transition is still settling
+      // (prevents 3 -> 4 flicks from bleeding into the next section or bouncing back to 3).
+      if (now < lockUntilRef.current) {
+        event.preventDefault()
+        event.stopPropagation()
+        accumDeltaRef.current = 0
+        return
+      }
+
       const dir = delta > 0 ? 1 : -1
       const step = currentStepRef.current
       const next = step + dir
 
-      // Release scroll cleanly to adjacent sections at the boundaries
+      // Release scroll cleanly to adjacent sections at the boundaries once settled
       if (next < 0 || next >= totalSteps) {
         accumDeltaRef.current = 0
         return
@@ -75,14 +93,9 @@ export function useStickyStepWheel({
       event.preventDefault()
       event.stopPropagation()
 
-      if (now < lockUntilRef.current) {
-        accumDeltaRef.current = 0
-        return
-      }
-
       accumDeltaRef.current += delta
       // Ignore tiny accidental trackpad tremors while snapping real wheel ticks immediately
-      if (Math.abs(accumDeltaRef.current) < 20) return
+      if (Math.abs(accumDeltaRef.current) < 22) return
 
       accumDeltaRef.current = 0
       lockUntilRef.current = now + cooldownMs

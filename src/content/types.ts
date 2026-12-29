@@ -47,6 +47,7 @@ export interface Project {
   githubUrl: string
   liveUrl: string
   previewImage: string
+  previewImages?: string[]
   previewAlt: string
   problem: string
   architecture: string
