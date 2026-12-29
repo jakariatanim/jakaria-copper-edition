@@ -12,98 +12,72 @@ export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps
   return (
     <footer
       id="footer"
-      className="mx-auto max-w-[1440px] border-t border-[var(--glass-border)] px-4 pb-12 pt-10 sm:px-6 lg:px-10"
+      className="mx-auto max-w-[1440px] border-t border-white/10 px-4 py-8 sm:px-6 lg:px-10"
     >
-      <div className="grid gap-8 sm:grid-cols-3">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft">
-            Email
-          </p>
-          <p className="mt-2 font-heading text-base font-semibold text-ink-primary">
-            {profile.email}
-          </p>
-          <p className="mt-1 font-mono text-xs text-ink-soft">
-            © {year} {profile.fullName}
-          </p>
-        </div>
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <p className="text-sm text-ink-soft">
+          © {year} {profile.fullName}
+        </p>
 
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft">
-            Links
-          </p>
-          <ul className="mt-2 space-y-1.5 text-sm text-ink-muted">
-            <li>
-              <a
-                href={profile.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[var(--accent)]"
-              >
-                GitHub ↗
-              </a>
-            </li>
-            <li>
-              <a
-                href={profile.links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[var(--accent)]"
-              >
-                LinkedIn ↗
-              </a>
-            </li>
-            <li>
-              <a
-                href="/privacy"
-                onClick={(event) => {
-                  event.preventDefault()
-                  onNavigate('/privacy')
-                }}
-                className="hover:text-[var(--accent)]"
-              >
-                Privacy Policy
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://github.com/jakariatanim/jakaria-copper-edition"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[var(--accent)]"
-              >
-                Source Repo ↗
-              </a>
-            </li>
-          </ul>
-        </div>
+        <nav
+          aria-label="Footer links"
+          className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm"
+        >
+          <a
+            href="/#work"
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigate('/#work')
+            }}
+            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-ink-primary"
+          >
+            Work
+          </a>
 
-        <div className="flex flex-col items-start gap-3 sm:items-end">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-soft">
-            Controls
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {onToggleMotion && (
-              <button
-                type="button"
-                onClick={onToggleMotion}
-                aria-pressed={motionPaused}
-                className="inline-flex min-h-10 items-center rounded-full border border-[var(--control-border)] px-4 text-xs font-medium text-ink-primary hover:border-[var(--accent)]"
-              >
-                {motionPaused ? 'Resume motion' : 'Pause motion'}
-              </button>
-            )}
-            <a
-              href="/"
-              onClick={(event) => {
-                event.preventDefault()
-                onNavigate('/')
-              }}
-              className="inline-flex min-h-10 items-center rounded-full border border-[var(--glass-border)] px-4 text-xs font-medium text-ink-muted hover:border-[var(--accent)] hover:text-ink-primary"
+          <a
+            href="/#about"
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigate('/#about')
+            }}
+            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-ink-primary"
+          >
+            About
+          </a>
+
+          <a
+            href="/privacy"
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigate('/privacy')
+            }}
+            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-ink-primary"
+          >
+            Privacy Policy
+          </a>
+
+          {onToggleMotion && (
+            <button
+              type="button"
+              onClick={onToggleMotion}
+              aria-pressed={motionPaused}
+              className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-ink-primary"
             >
-              Back to top ↑
-            </a>
-          </div>
-        </div>
+              {motionPaused ? 'Resume motion' : 'Pause motion'}
+            </button>
+          )}
+
+          <a
+            href="/"
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigate('/')
+            }}
+            className="inline-flex min-h-11 items-center font-medium text-ink-primary transition-colors hover:text-[var(--accent)]"
+          >
+            Back to top
+          </a>
+        </nav>
       </div>
     </footer>
   )

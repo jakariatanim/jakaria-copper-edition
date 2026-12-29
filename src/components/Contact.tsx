@@ -1,20 +1,80 @@
-import { useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { faqs, profile } from '../content'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
+import { profile } from '../content'
 import { MagneticButton } from './MagneticButton'
 
 const isPlaceholder = (value: string) => !value.trim()
 
-const INQUIRY_TYPES = [
-  'Job Opportunity',
-  'Full-Stack Web',
-  'Automation',
-  'Meta Tracking',
-  'Other',
+// 4 maximally separated high-contrast hues shared identically between Left channels & Right inquiry tabs:
+// Orange (25°), Cobalt Blue (217°), Fresh Green (142°), Magenta (330°)
+const SHARED_COLORS = [
+  { color: '#f97316', ink: '#fb923c', glow: 'rgba(249, 115, 22, 0.2)' },
+  { color: '#3b82f6', ink: '#60a5fa', glow: 'rgba(59, 130, 246, 0.2)' },
+  { color: '#22c55e', ink: '#4ade80', glow: 'rgba(34, 197, 94, 0.2)' },
+  { color: '#ec4899', ink: '#f472b6', glow: 'rgba(236, 72, 153, 0.2)' },
 ] as const
 
+const INQUIRY_LABELS = ['Job Opportunity', 'Full-Stack Web', 'Automation', 'Other'] as const
+
+function ChannelIcon({ id, active, color }: { id: string; active: boolean; color: string }) {
+  const stroke = active ? color : 'rgba(245, 244, 239, 0.55)'
+  const props = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke,
+    strokeWidth: 1.75,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    className: `h-[18px] w-[18px] shrink-0 transition-[stroke,transform] duration-300 ${
+      active ? 'scale-110' : ''
+    }`,
+    'aria-hidden': true as const,
+  }
+
+  if (id === 'github') {
+    return (
+      <svg {...props}>
+        <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />
+      </svg>
+    )
+  }
+  if (id === 'linkedin') {
+    return (
+      <svg {...props}>
+        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+        <rect x="2" y="9" width="4" height="12" />
+        <circle cx="4" cy="4" r="2" />
+      </svg>
+    )
+  }
+  if (id === 'whatsapp') {
+    return (
+      <svg {...props}>
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+      </svg>
+    )
+  }
+  return (
+    <svg {...props}>
+      <rect x="2" y="4" width="20" height="16" rx="2.5" />
+      <path d="m22 7-10 6L2 7" />
+    </svg>
+  )
+}
+
+interface ChannelRow {
+  id: string
+  name: string
+  detail: string
+  href?: string
+  color: string
+  ink: string
+  isEmail?: boolean
+}
+
 interface ContactProps {
-  onNavigate: (path: string) => void
+  onNavigate?: (path: string) => void
+  motionPaused?: boolean
 }
 
 interface FormErrors {
@@ -23,24 +83,92 @@ interface FormErrors {
   message?: string
 }
 
-export function Contact({ onNavigate }: ContactProps) {
+export function Contact({ motionPaused = false }: ContactProps) {
+  const sectionRef = useRef<HTMLElement>(null)
+  const copyTimerRef = useRef<number | null>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [inquiryType, setInquiryType] = useState<string>(INQUIRY_TYPES[0])
+  const [inquiryIndex, setInquiryIndex] = useState(0)
   const [message, setMessage] = useState('')
   const [botcheck, setBotcheck] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const [feedback, setFeedback] = useState('')
   const [emailCopied, setEmailCopied] = useState(false)
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0)
-  const shouldReduceMotion = useReducedMotion()
+  const [copyStatus, setCopyStatus] = useState('')
+  const [focusedField, setFocusedField] = useState<string | null>(null)
+  const [hoveredChannel, setHoveredChannel] = useState<number | null>(null)
+  const [autoChannel, setAutoChannel] = useState(0)
 
+  const prefersReduced = Boolean(useReducedMotion())
+  const staticMotion = prefersReduced || motionPaused
+
+  const activeInquiryTheme = SHARED_COLORS[inquiryIndex] ?? SHARED_COLORS[0]
+  const activeInquiryLabel = INQUIRY_LABELS[inquiryIndex] ?? INQUIRY_LABELS[0]
   const web3FormsKey = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined
   const emailReady = !isPlaceholder(profile.email)
   const gmailComposeHref = emailReady
     ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`
     : undefined
+
+  const channels: ChannelRow[] = [
+    {
+      id: 'github',
+      name: 'GitHub',
+      detail: 'github.com/jakariatanim',
+      href: profile.links.github,
+      ...SHARED_COLORS[0],
+    },
+    {
+      id: 'linkedin',
+      name: 'LinkedIn',
+      detail: 'in/jakaria-tanim',
+      href: profile.links.linkedin,
+      ...SHARED_COLORS[1],
+    },
+    {
+      id: 'whatsapp',
+      name: 'WhatsApp',
+      detail: '+880 1640-026177',
+      href: profile.links.whatsapp,
+      ...SHARED_COLORS[2],
+    },
+    {
+      id: 'email',
+      name: 'Email',
+      detail: emailCopied ? 'Copied' : profile.email,
+      ...SHARED_COLORS[3],
+      isEmail: true,
+    },
+  ]
+
+  // Scroll-drawn chromatic header hairline + vertical center spine
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start 90%', 'start 32%'],
+  })
+  const lineScale = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    restDelta: 0.001,
+  })
+
+  // Stronger continuous sequential spotlight across channels (pauses on hover or motionPaused)
+  useEffect(() => {
+    if (staticMotion || hoveredChannel !== null) return
+    const timer = window.setInterval(() => {
+      setAutoChannel((prev) => (prev + 1) % channels.length)
+    }, 2600)
+    return () => window.clearInterval(timer)
+  }, [staticMotion, hoveredChannel, channels.length])
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
+  const activeChannelIndex = hoveredChannel ?? autoChannel
 
   const validate = (): FormErrors => {
     const next: FormErrors = {}
@@ -62,12 +190,18 @@ export function Contact({ onNavigate }: ContactProps) {
 
   const handleCopyEmail = async () => {
     if (!emailReady) return
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
     try {
       await navigator.clipboard.writeText(profile.email)
       setEmailCopied(true)
-      window.setTimeout(() => setEmailCopied(false), 2000)
+      setCopyStatus('Email address copied to clipboard.')
+      copyTimerRef.current = window.setTimeout(() => {
+        setEmailCopied(false)
+        setCopyStatus('')
+      }, 2200)
     } catch {
       setEmailCopied(false)
+      setCopyStatus('Could not copy automatically. Please copy the email address manually.')
     }
   }
 
@@ -92,7 +226,7 @@ export function Contact({ onNavigate }: ContactProps) {
     if (!web3FormsKey) {
       setStatus('error')
       setFeedback(
-        'Form submission is not configured yet (VITE_WEB3FORMS_KEY is missing). Your message has been kept below—please use the Email Directly button.',
+        'Form submission is not configured yet (VITE_WEB3FORMS_KEY is missing). Your message has been kept below—please use Email directly.',
       )
       return
     }
@@ -109,7 +243,7 @@ export function Contact({ onNavigate }: ContactProps) {
           access_key: web3FormsKey,
           name: name.trim(),
           email: email.trim(),
-          inquiry_type: inquiryType,
+          inquiry_type: activeInquiryLabel,
           message: message.trim(),
           botcheck: false,
         }),
@@ -122,7 +256,7 @@ export function Contact({ onNavigate }: ContactProps) {
       if (!response.ok || !data?.success) {
         setStatus('error')
         setFeedback(
-          'Could not send your message right now. Your text has been preserved—please try again or use Email Directly.',
+          'Could not send your message right now. Your text has been preserved—please try again or use Email directly.',
         )
         return
       }
@@ -131,316 +265,464 @@ export function Contact({ onNavigate }: ContactProps) {
       setFeedback('Thank you! Your message has been sent.')
       setName('')
       setEmail('')
-      setInquiryType(INQUIRY_TYPES[0])
+      setInquiryIndex(0)
       setMessage('')
       setErrors({})
     } catch {
       setStatus('error')
       setFeedback(
-        'Network error while sending. Your text has been preserved—please retry or use Email Directly.',
+        'Network error while sending. Your text has been preserved—please retry or use Email directly.',
       )
     }
   }
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative pt-6"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-20 sm:px-6 lg:px-10 lg:py-28"
     >
-      <div className="horizon-arc" aria-hidden="true" />
+      {/* Unified single-line 44px heading */}
+      <h2
+        id="contact-heading"
+        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
+      >
+        Get in Touch
+      </h2>
 
-      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-2 sm:px-6 lg:px-10 lg:pb-24">
-        {/* Giant editorial closing header + circular magnetic CTA */}
-        <div className="flex flex-col gap-8 border-b border-[var(--glass-border)] pb-12 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2
-              id="contact-heading"
-              className="font-heading text-4xl font-semibold leading-[1.04] tracking-tight text-ink-primary sm:text-6xl"
-            >
-              Let&apos;s work <span className="hero-copper-shimmer">together</span>
-            </h2>
-          </div>
+      {/* Scroll-drawn chromatic hairline with continuous shimmer beam (exact 4 shared hues) */}
+      <div className="relative mt-4 h-px w-full overflow-hidden bg-white/10" aria-hidden="true">
+        <motion.div
+          style={{
+            scaleX: staticMotion ? 1 : lineScale,
+            transformOrigin: '0% 50%',
+            background:
+              'linear-gradient(90deg, #f97316 0%, #3b82f6 34%, #22c55e 67%, #ec4899 100%)',
+          }}
+          className="absolute inset-0 h-full"
+        />
+        {!staticMotion && (
+          <div
+            className="about-header-beam absolute inset-y-0 left-0 w-1/4"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.92) 50%, transparent 100%)',
+            }}
+          />
+        )}
+      </div>
 
-          <MagneticButton>
-            <a
-              href="#contact-form"
-              className="btn-copper inline-flex h-28 w-28 shrink-0 flex-col items-center justify-center rounded-full bg-accent text-center text-xs font-bold uppercase tracking-wider text-accent-ink sm:h-32 sm:w-32"
-            >
-              <span>Get in</span>
-              <span>Touch ↗</span>
-            </a>
-          </MagneticButton>
-        </div>
+      {/* Chromatic Rail Desk: Left icon channels | Center dual-spark spine | Right boxless underline form */}
+      <div className="relative mt-12 grid items-start gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
+        {/* Left column: lead sentence + icon channel rows (zero bullet dots) */}
+        <motion.div
+          initial={staticMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="space-y-9 lg:col-span-5"
+        >
+          <p className="max-w-md font-heading text-xl font-normal leading-relaxed text-ink-muted sm:text-[1.35rem]">
+            Open for full-stack roles, web builds, and practical business automation projects.
+          </p>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-12">
-          {/* Direct channels */}
-          <div className="flex flex-col justify-between gap-8 lg:col-span-5">
-            <div className="space-y-8">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
-                  Direct Email
-                </p>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="mt-2 inline-flex min-h-11 items-center gap-3 rounded-full border border-[var(--control-border)] px-5 text-sm font-medium text-ink-primary transition-colors hover:border-[var(--accent)]"
-                >
-                  <span className="break-all">{profile.email}</span>
-                  <span className="shrink-0 font-mono text-[11px] text-[var(--accent)]">
-                    {emailCopied ? 'Copied!' : 'Copy'}
+          <ul
+            className="space-y-1"
+            onMouseLeave={() => setHoveredChannel(null)}
+          >
+            {channels.map((ch, idx) => {
+              const isActive = idx === activeChannelIndex
+              const content = (
+                <>
+                  {/* Vertical accent marker bar that glides in on active row */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      backgroundColor: ch.color,
+                      transform: `scaleY(${isActive ? 1 : 0})`,
+                    }}
+                    className="pointer-events-none absolute -left-3 top-3.5 bottom-3.5 hidden w-[2px] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:block"
+                  />
+
+                  <div className="flex items-center gap-3.5">
+                    <ChannelIcon id={ch.id} active={isActive} color={ch.color} />
+                    <span
+                      style={{ color: isActive ? ch.ink : 'var(--ink-primary)' }}
+                      className={`font-heading text-lg font-semibold tracking-tight transition-[color,transform] duration-300 sm:text-xl ${
+                        isActive && !staticMotion ? 'translate-x-1' : ''
+                      }`}
+                    >
+                      {ch.name}
+                    </span>
+                  </div>
+
+                  <span
+                    style={{ color: ch.isEmail && emailCopied ? '#4ade80' : undefined }}
+                    className={`truncate font-mono text-xs transition-colors duration-250 ${
+                      isActive ? 'text-ink-primary' : 'text-ink-soft'
+                    }`}
+                  >
+                    {ch.detail}
                   </span>
-                </button>
 
-                <p className="mt-8 font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
-                  Channels
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {[
-                    { label: 'GitHub', url: profile.links.github },
-                    { label: 'LinkedIn', url: profile.links.linkedin },
-                    { label: 'WhatsApp', url: profile.links.whatsapp },
-                  ].map((item) => (
+                  {/* Base hairline + animated colored wave beam along active row */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-white/15"
+                  />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background: `linear-gradient(90deg, ${ch.color}, ${ch.ink})`,
+                      transform: `scaleX(${isActive ? 1 : 0})`,
+                      transformOrigin: '0% 50%',
+                    }}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  />
+                </>
+              )
+
+              return (
+                <li
+                  key={ch.id}
+                  onMouseEnter={() => setHoveredChannel(idx)}
+                >
+                  {ch.isEmail ? (
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      disabled={!emailReady}
+                      aria-label={`Copy email address ${profile.email}`}
+                      className="relative flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                    >
+                      {content}
+                    </button>
+                  ) : (
                     <a
-                      key={item.label}
-                      href={item.url}
+                      href={ch.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center rounded-full border border-[var(--glass-border)] px-4 text-sm text-ink-primary transition-colors hover:border-[var(--accent)]"
+                      className="relative flex min-h-14 w-full items-center justify-between gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                     >
-                      {item.label} ↗
+                      {content}
                     </a>
-                  ))}
-                </div>
-              </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
 
-              {/* Clean 1-column FAQ accordion (no stretched empty grid boxes) */}
-              <div>
-                <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-soft">
-                  Common Questions
-                </p>
-                <div className="mt-3 divide-y divide-[var(--glass-border)] border-y border-[var(--glass-border)]">
-                  {faqs.map((faq, index) => {
-                    const isOpen = openFaqIndex === index
-                    const panelId = `faq-panel-${index}`
-                    const buttonId = `faq-button-${index}`
-                    return (
-                      <div key={faq.question}>
-                        <button
-                          id={buttonId}
-                          type="button"
-                          aria-expanded={isOpen}
-                          aria-controls={panelId}
-                          onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                          className="flex min-h-12 w-full items-center justify-between gap-4 py-3 text-left font-heading text-sm font-semibold text-ink-primary transition-colors hover:text-[var(--accent)]"
-                        >
-                          <span>{faq.question}</span>
-                          <span
-                            className={`font-mono text-base transition-transform duration-200 ${
-                              isOpen ? 'rotate-45 text-[var(--accent)]' : 'text-ink-soft'
-                            }`}
-                            aria-hidden="true"
-                          >
-                            +
-                          </span>
-                        </button>
-                        <AnimatePresence initial={false}>
-                          {isOpen && (
-                            <motion.div
-                              id={panelId}
-                              role="region"
-                              aria-labelledby={buttonId}
-                              initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
-                              transition={{ duration: 0.22 }}
-                              className="overflow-hidden"
-                            >
-                              <p className="pb-4 text-xs leading-relaxed text-ink-muted sm:text-sm">
-                                {faq.answer}
-                              </p>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            </div>
+          {/* Screen-reader announcement for clipboard copy */}
+          <p className="sr-only" aria-live="polite" role="status">
+            {copyStatus}
+          </p>
+        </motion.div>
 
-            <p className="text-xs leading-relaxed text-ink-soft">
-              Submissions are processed via Web3Forms. Read the{' '}
-              <a
-                href="/privacy"
-                onClick={(event) => {
-                  event.preventDefault()
-                  onNavigate('/privacy')
-                }}
-                className="text-ink-primary underline decoration-[var(--accent)] underline-offset-4"
-              >
-                Privacy Policy
-              </a>{' '}
-              for details on stored data, 90-day retention, and deletion requests.
-            </p>
+        {/* Center vertical chromatic spine with dual living light sparks */}
+        <div
+          className="hidden self-stretch py-1 lg:col-span-1 lg:flex lg:justify-center"
+          aria-hidden="true"
+        >
+          <div className="relative h-full min-h-[340px] w-[2px] overflow-hidden rounded-full bg-white/10">
+            <motion.div
+              style={{
+                scaleY: staticMotion ? 1 : lineScale,
+                transformOrigin: '50% 0%',
+                background:
+                  'linear-gradient(180deg, rgba(249,115,22,0.75) 0%, rgba(59,130,246,0.75) 34%, rgba(34,197,94,0.75) 67%, rgba(236,72,153,0.75) 100%)',
+              }}
+              className="absolute inset-0 h-full w-full"
+            />
+            {!staticMotion && (
+              <>
+                <div
+                  className="contact-spine-spark absolute inset-x-0 top-0 h-28"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.95) 50%, transparent 100%)',
+                  }}
+                />
+                <div
+                  className="contact-spine-spark absolute inset-x-0 top-0 h-20"
+                  style={{
+                    animationDelay: '1.7s',
+                    background: `linear-gradient(180deg, transparent 0%, ${activeInquiryTheme.color} 50%, transparent 100%)`,
+                  }}
+                />
+              </>
+            )}
           </div>
+        </div>
 
-          {/* Web3Forms Contact Form */}
+        {/* Right column: boxless underline form synced to the exact same 4 distinct hues */}
+        <div className="relative lg:col-span-6">
+          {/* Smooth unclipped centered radial aura (zero hard rectangle edge) */}
+          <div
+            aria-hidden="true"
+            style={{
+              background: `radial-gradient(circle at 50% 50%, ${activeInquiryTheme.glow} 0%, transparent 68%)`,
+            }}
+            className={`pointer-events-none absolute -inset-x-10 -inset-y-10 -z-0 transition-[background] duration-500 ${
+              staticMotion ? 'opacity-60' : 'contact-aura-breathe'
+            }`}
+          />
+
           <form
             id="contact-form"
             onSubmit={handleSubmit}
             noValidate
-            className="glass-surface rounded-2xl p-6 sm:p-8 lg:col-span-7"
+            className="relative z-10 space-y-8"
           >
-            <div className="sr-only" aria-hidden="true">
+            {/* Honeypot anti-spam field */}
+            <div className="sr-only">
               <label htmlFor="contact-botcheck">Leave this field empty</label>
               <input
                 id="contact-botcheck"
                 name="botcheck"
                 type="checkbox"
-                tabIndex={-1}
-                autoComplete="off"
                 checked={botcheck}
                 onChange={(event) => setBotcheck(event.target.checked)}
+                tabIndex={-1}
+                autoComplete="off"
               />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-8 sm:grid-cols-2">
               <div>
-                <label htmlFor="contact-name" className="block text-sm font-medium text-ink-primary">
+                <label
+                  htmlFor="contact-name"
+                  className="block text-xs font-medium text-ink-soft"
+                >
                   Name
                 </label>
                 <input
                   id="contact-name"
                   name="name"
                   type="text"
-                  required
-                  maxLength={100}
                   autoComplete="name"
+                  required
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onFocus={() => setFocusedField('name')}
+                  onBlur={() => setFocusedField((curr) => (curr === 'name' ? null : curr))}
+                  onChange={(event) => {
+                    setName(event.target.value)
+                    if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }))
+                  }}
                   aria-invalid={Boolean(errors.name)}
-                  aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-select)] px-3.5 text-sm text-ink-primary placeholder:text-ink-soft"
+                  aria-describedby={errors.name ? 'error-name' : undefined}
                   placeholder="Your name"
+                  style={{
+                    borderBottomColor: errors.name
+                      ? '#ec4899'
+                      : focusedField === 'name'
+                        ? activeInquiryTheme.color
+                        : 'var(--control-border)',
+                  }}
+                  className="mt-1 min-h-11 w-full rounded-none border-0 border-b-[1.5px] bg-transparent px-0 py-2.5 text-[15px] text-ink-primary placeholder:text-white/35 transition-colors duration-200 focus:outline-none"
                 />
                 {errors.name && (
-                  <p id="contact-name-error" role="alert" className="mt-1.5 text-xs text-[var(--accent)]">
+                  <p id="error-name" className="mt-1.5 text-xs text-pink-400">
                     {errors.name}
                   </p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-sm font-medium text-ink-primary">
+                <label
+                  htmlFor="contact-email"
+                  className="block text-xs font-medium text-ink-soft"
+                >
                   Email
                 </label>
                 <input
                   id="contact-email"
                   name="email"
                   type="email"
-                  required
-                  maxLength={160}
                   autoComplete="email"
+                  required
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField((curr) => (curr === 'email' ? null : curr))}
+                  onChange={(event) => {
+                    setEmail(event.target.value)
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
+                  }}
                   aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                  className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-select)] px-3.5 text-sm text-ink-primary placeholder:text-ink-soft"
+                  aria-describedby={errors.email ? 'error-email' : undefined}
                   placeholder="you@example.com"
+                  style={{
+                    borderBottomColor: errors.email
+                      ? '#ec4899'
+                      : focusedField === 'email'
+                        ? activeInquiryTheme.color
+                        : 'var(--control-border)',
+                  }}
+                  className="mt-1 min-h-11 w-full rounded-none border-0 border-b-[1.5px] bg-transparent px-0 py-2.5 text-[15px] text-ink-primary placeholder:text-white/35 transition-colors duration-200 focus:outline-none"
                 />
                 {errors.email && (
-                  <p id="contact-email-error" role="alert" className="mt-1.5 text-xs text-[var(--accent)]">
+                  <p id="error-email" className="mt-1.5 text-xs text-pink-400">
                     {errors.email}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="mt-4">
-              <label htmlFor="contact-inquiry" className="block text-sm font-medium text-ink-primary">
-                Inquiry Type
-              </label>
-              <select
-                id="contact-inquiry"
-                name="inquiry_type"
-                value={inquiryType}
-                onChange={(event) => setInquiryType(event.target.value)}
-                className="mt-1.5 min-h-11 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-select)] px-3.5 text-sm text-ink-primary"
+            {/* Boxless underline Inquiry Type tabs using the exact same 4 distinct hues */}
+            <div>
+              <span className="block text-xs font-medium text-ink-soft">
+                Inquiry type
+              </span>
+              <div
+                role="group"
+                aria-label="Inquiry type"
+                className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-white/12"
               >
-                {INQUIRY_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
+                {INQUIRY_LABELS.map((label, idx) => {
+                  const selected = idx === inquiryIndex
+                  const optColor = SHARED_COLORS[idx]
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setInquiryIndex(idx)}
+                      style={{ color: selected ? optColor.ink : undefined }}
+                      className={`relative min-h-10 pb-2.5 text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                        selected ? 'font-semibold' : 'text-ink-soft hover:text-ink-primary'
+                      }`}
+                    >
+                      <span>{label}</span>
+                      {selected && (
+                        <motion.span
+                          layoutId="contact-inquiry-underline"
+                          transition={{
+                            duration: staticMotion ? 0 : 0.28,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          style={{ backgroundColor: optColor.color }}
+                          className="absolute inset-x-0 -bottom-px h-[2px] rounded-full"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
 
-            <div className="mt-4">
-              <label htmlFor="contact-message" className="block text-sm font-medium text-ink-primary">
+            <div>
+              <label
+                htmlFor="contact-message"
+                className="block text-xs font-medium text-ink-soft"
+              >
                 Message
               </label>
               <textarea
                 id="contact-message"
                 name="message"
+                rows={4}
                 required
-                rows={5}
                 maxLength={2000}
                 value={message}
-                onChange={(event) => setMessage(event.target.value)}
+                onFocus={() => setFocusedField('message')}
+                onBlur={() => setFocusedField((curr) => (curr === 'message' ? null : curr))}
+                onChange={(event) => {
+                  setMessage(event.target.value)
+                  if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }))
+                }}
                 aria-invalid={Boolean(errors.message)}
-                aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                className="mt-1.5 w-full rounded-xl border border-[var(--control-border)] bg-[var(--surface-select)] p-3.5 text-sm text-ink-primary placeholder:text-ink-soft"
-                placeholder="Tell me about the role or project..."
+                aria-describedby={errors.message ? 'error-message' : undefined}
+                placeholder="Tell me about the role or project"
+                style={{
+                  borderBottomColor: errors.message
+                    ? '#ec4899'
+                    : focusedField === 'message'
+                      ? activeInquiryTheme.color
+                      : 'var(--control-border)',
+                }}
+                className="mt-1 w-full resize-none rounded-none border-0 border-b-[1.5px] bg-transparent px-0 py-2.5 text-[15px] leading-relaxed text-ink-primary placeholder:text-white/35 transition-colors duration-200 focus:outline-none"
               />
-              <div className="mt-1 flex items-center justify-between gap-2">
+              <div className="mt-1.5 flex items-center justify-between text-xs">
                 {errors.message ? (
-                  <p id="contact-message-error" role="alert" className="text-xs text-[var(--accent)]">
+                  <p id="error-message" className="text-pink-400">
                     {errors.message}
                   </p>
                 ) : (
                   <span />
                 )}
-                <span className="font-mono text-[11px] text-ink-soft">
+                <span className="font-mono tabular-nums text-white/40">
                   {message.length}/2000
                 </span>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button
-                type="submit"
-                disabled={status === 'sending'}
-                className="btn-copper inline-flex min-h-12 items-center justify-center rounded-full bg-accent px-7 text-sm font-semibold text-accent-ink disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {status === 'sending' ? 'Sending...' : 'Send Message'}
-              </button>
+            <div className="flex flex-wrap items-center gap-6 pt-1">
+              <MagneticButton>
+                <button
+                  type="submit"
+                  disabled={status === 'sending'}
+                  style={{
+                    backgroundColor: activeInquiryTheme.color,
+                    boxShadow: `0 12px 32px ${activeInquiryTheme.glow}`,
+                  }}
+                  className="btn-sheen inline-flex min-h-12 items-center justify-center rounded-full px-8 text-sm font-semibold text-[#090a0e] transition-[background-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 disabled:opacity-60"
+                >
+                  {status === 'sending' ? 'Sending...' : 'Send message'}
+                </button>
+              </MagneticButton>
 
               {gmailComposeHref && (
                 <a
                   href={gmailComposeHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center rounded-full border border-[var(--control-border)] px-5 text-sm font-medium text-ink-primary transition-colors hover:border-[var(--accent)]"
+                  className="inline-flex min-h-11 items-center border-b border-white/30 pb-0.5 text-sm font-medium text-ink-primary transition-colors hover:border-white"
                 >
-                  Email Directly
+                  Email directly
                 </a>
               )}
             </div>
 
-            {feedback && (
-              <p
-                role={status === 'error' ? 'alert' : 'status'}
-                aria-live="polite"
-                className={`mt-4 rounded-xl border p-3.5 text-sm ${
-                  status === 'success'
-                    ? 'border-[var(--status-live)] bg-[var(--glass-surface)] text-ink-primary'
-                    : 'border-[var(--accent)] bg-[var(--glass-surface)] text-ink-primary'
-                }`}
-              >
-                {feedback}
-              </p>
-            )}
+            <AnimatePresence>
+              {feedback && status === 'error' && (
+                <motion.div
+                  key="err"
+                  role="alert"
+                  initial={staticMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={staticMotion ? undefined : { opacity: 0 }}
+                  className="border-l-2 border-pink-400 pl-4 text-sm text-pink-300"
+                >
+                  {feedback}
+                </motion.div>
+              )}
+              {feedback && status === 'success' && (
+                <motion.div
+                  key="ok"
+                  role="status"
+                  aria-live="polite"
+                  initial={staticMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={staticMotion ? undefined : { opacity: 0 }}
+                  className="flex items-center gap-2.5 border-l-2 border-green-400 pl-4 text-sm text-green-300"
+                >
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path d="M4.5 10.5 8.2 14l7.3-8" />
+                  </svg>
+                  <span>{feedback}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </form>
         </div>
       </div>

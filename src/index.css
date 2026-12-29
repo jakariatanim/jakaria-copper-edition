@@ -91,6 +91,7 @@
 
 /* Deep Obsidian + Matte Copper editorial design tokens */
 :root {
+  color-scheme: dark;
   --bg-base: #090a0e;
   --bg-gradient: linear-gradient(180deg, #090a0e 0%, #0d0f15 48%, #08090c 100%);
   --ambient-copper: rgba(240, 168, 75, 0.14);
@@ -366,27 +367,6 @@
   }
 }
 
-/* Curved glowing copper horizon separator */
-.horizon-arc {
-  position: relative;
-  height: 76px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.horizon-arc::before {
-  content: '';
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  top: 28px;
-  height: 220px;
-  border-radius: 50%;
-  border-top: 1.5px solid rgba(240, 168, 75, 0.55);
-  box-shadow: 0 -18px 60px rgba(240, 168, 75, 0.22);
-  background: radial-gradient(ellipse at 50% 0%, rgba(240, 168, 75, 0.14) 0%, transparent 55%);
-}
-
 /* Dark Glass Tech Marquee Ribbon with smooth edge fade */
 .marquee-wrapper {
   overflow: hidden;
@@ -590,11 +570,66 @@
   .about-header-beam,
   .about-diamond-idle,
   .about-phrase-shimmer,
+  .contact-spine-spark,
+  .contact-aura-breathe,
+  .contact-beacon-ring,
   .process-icon-scan,
   .process-icon-lift,
   .process-icon-rocket {
     animation: none;
   }
+}
+
+/* Always-on GPU motion for Contact Chromatic Rail Desk */
+@keyframes contact-spine-drop {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
+@keyframes contact-aura-pulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+@keyframes contact-beacon-ripple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.contact-spine-spark {
+  animation: contact-spine-drop 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.contact-aura-breathe {
+  animation: contact-aura-pulse 6s ease-in-out infinite;
+}
+
+.contact-beacon-ring {
+  animation: contact-beacon-ripple 2.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Always-on high-craft motion for About & Credentials */

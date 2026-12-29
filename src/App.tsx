@@ -244,9 +244,7 @@ export default function App() {
               <Process />
             </ScrollReveal>
             <About />
-            <ScrollReveal>
-              <Contact onNavigate={navigate} />
-            </ScrollReveal>
+            <Contact onNavigate={navigate} motionPaused={motionPaused} />
           </main>
         )}
 
