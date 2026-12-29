@@ -121,14 +121,11 @@ export function Work({ onOpenProject }: WorkProps) {
               : 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-20 pb-12'
           }
         >
-          {/* Minimal header bar */}
+          {/* Minimal unified 1-line header bar */}
           <div className="mb-10 flex items-center justify-between border-b border-white/10 pb-4">
-            <div className="flex items-baseline gap-4">
-              <p className="text-sm font-medium text-ink-primary">Selected work</p>
-              <span className="font-mono text-xs tabular-nums text-ink-soft">
-                {String(activeIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}
-              </span>
-            </div>
+            <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]">
+              Selected Work
+            </h2>
 
             {/* Quiet horizontal step lines */}
             <div className="flex items-center gap-2" role="tablist" aria-label="Selected projects">
@@ -173,12 +170,12 @@ export function Work({ onOpenProject }: WorkProps) {
                       <span>{activeProject.status}</span>
                     </p>
 
-                    <h2
+                    <h3
                       id="work-heading"
                       className="mt-3 font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-ink-primary xl:text-6xl"
                     >
                       {activeProject.title.split(' — ')[0]}
-                    </h2>
+                    </h3>
 
                     <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-muted">
                       {activeProject.summary}
@@ -286,9 +283,8 @@ export function Work({ onOpenProject }: WorkProps) {
       {/* Mobile / Tablet: Calm vertical editorial stack */}
       <div className="space-y-14 lg:hidden">
         <div className="border-b border-white/10 pb-4">
-          <p className="text-sm font-medium text-ink-soft">Selected work</p>
-          <h2 className="mt-1 font-heading text-3xl font-semibold tracking-tight text-ink-primary">
-            Featured projects
+          <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
+            Selected Work
           </h2>
         </div>
 

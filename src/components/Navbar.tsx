@@ -6,7 +6,6 @@ import { isProgrammaticNavigation } from '../lib/scroll'
 const navItems = [
   { label: 'Work', href: '/#work', id: 'work' },
   { label: 'Services', href: '/#services', id: 'services' },
-  { label: 'Stack', href: '/#stack', id: 'stack' },
   { label: 'About', href: '/#about', id: 'about' },
   { label: 'Contact', href: '/#contact', id: 'contact' },
 ]
@@ -26,7 +25,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
   const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 })
 
   useEffect(() => {
-    const sectionIds = ['work', 'services', 'stack', 'about', 'contact']
+    const sectionIds = ['work', 'services', 'about', 'contact']
 
     const updateActive = () => {
       setScrolled(window.scrollY > 56)

@@ -36,7 +36,6 @@ export function CommandPalette({
       { id: 'architecture', label: 'System Pipeline', group: 'Navigate', action: go('/#architecture') },
       { id: 'services', label: 'Services & FAQ', group: 'Navigate', action: go('/#services') },
       { id: 'work', label: 'Featured Work', group: 'Navigate', action: go('/#work') },
-      { id: 'stack', label: 'Tech Stack', group: 'Navigate', action: go('/#stack') },
       { id: 'process', label: 'Process', group: 'Navigate', action: go('/#process') },
       { id: 'about', label: 'About & Credentials', group: 'Navigate', action: go('/#about') },
       { id: 'contact', label: 'Contact Form', group: 'Navigate', action: go('/#contact') },

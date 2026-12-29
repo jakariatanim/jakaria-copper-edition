@@ -12,7 +12,6 @@ import { PrivacyPage } from './components/PrivacyPage'
 import { Process } from './components/Process'
 import { ScrollReveal } from './components/ScrollReveal'
 import { Services } from './components/Services'
-import { Stack } from './components/Stack'
 import { StatementStrip } from './components/StatementStrip'
 import { Work } from './components/Work'
 import { profile, projects } from './content'
@@ -241,9 +240,6 @@ export default function App() {
             <Pipeline />
             <Services onNavigate={navigate} />
             <Work onOpenProject={(slug) => navigate(`/projects/${slug}`)} />
-            <ScrollReveal>
-              <Stack />
-            </ScrollReveal>
             <ScrollReveal>
               <Process />
             </ScrollReveal>

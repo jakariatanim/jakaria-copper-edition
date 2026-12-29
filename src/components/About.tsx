@@ -9,14 +9,11 @@ export function About() {
       aria-labelledby="about-heading"
       className="mx-auto max-w-[1440px] px-4 py-16 sm:px-6 lg:px-10 lg:py-24"
     >
-      <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-        About &amp; Credentials
-      </p>
       <h2
         id="about-heading"
-        className="mt-2 font-heading text-3xl font-bold tracking-tight text-ink-primary sm:text-5xl"
+        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
-        Background
+        About &amp; Credentials
       </h2>
 
       <div className="mt-10 grid gap-12 border-t border-[var(--glass-border)] pt-10 lg:grid-cols-12">

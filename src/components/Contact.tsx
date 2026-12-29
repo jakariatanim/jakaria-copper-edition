@@ -154,16 +154,11 @@ export function Contact({ onNavigate }: ContactProps) {
         {/* Giant editorial closing header + circular magnetic CTA */}
         <div className="flex flex-col gap-8 border-b border-[var(--glass-border)] pb-12 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-              Open for Collaboration
-            </p>
             <h2
               id="contact-heading"
-              className="mt-3 font-heading text-5xl font-extrabold leading-[0.98] tracking-tight text-ink-primary sm:text-7xl"
+              className="font-heading text-4xl font-semibold leading-[1.04] tracking-tight text-ink-primary sm:text-6xl"
             >
-              Let&apos;s work
-              <br />
-              <span className="hero-copper-shimmer">together.</span>
+              Let&apos;s work <span className="hero-copper-shimmer">together</span>
             </h2>
           </div>
 

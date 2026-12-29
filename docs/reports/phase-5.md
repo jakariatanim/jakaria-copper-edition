@@ -1,5 +1,5 @@
 # Phase 5 report
-Run: 2026-12-29T08:30:14.224Z
+Run: 2026-12-29T09:26:58.671Z
 
 ## Automatic checks
 - PASS: package.json exists
@@ -11,7 +11,7 @@ Run: 2026-12-29T08:30:14.224Z
 - PASS: section #architecture
 - PASS: section #services
 - PASS: section #work
-- PASS: section #stack
+- FAIL: section #stack
 - PASS: section #process
 - PASS: section #about
 - PASS: 3-4 projects
@@ -35,7 +35,7 @@ Run: 2026-12-29T08:30:14.224Z
 - PASS: initial JS still <= 150KB gzip
 - PASS: security check
 
-Result: all automatic checks passed
+Result: 1 failed
 
 ## Manual checks
 Not yet recorded.

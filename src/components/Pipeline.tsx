@@ -538,21 +538,12 @@ export function Pipeline() {
               style={shouldReduceMotion ? undefined : { y: stageHeaderY }}
               className="max-w-xl"
             >
-              <p
-                className="font-mono text-xs uppercase tracking-wider transition-colors duration-500"
-                style={{ color: activeAccent }}
-              >
-                Architecture
-              </p>
               <h2
                 id="architecture-heading"
-                className="mt-1.5 font-heading text-3xl font-bold text-ink-primary xl:text-4xl"
+                className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
               >
                 From Interface to Production
               </h2>
-              <p className="mt-1.5 text-sm text-ink-muted">
-                A clean look at how I design, secure, and ship modern web applications.
-              </p>
             </motion.div>
 
             <div className="mt-6 grid w-full grid-cols-12 items-center gap-6">
@@ -676,18 +667,9 @@ export function Pipeline() {
       {/* Mobile / Tablet: Same 4-theme photorealistic phone + pill selectors */}
       <div className="lg:hidden">
         <div className="max-w-xl">
-          <p
-            className="font-mono text-xs uppercase tracking-wider transition-colors duration-500"
-            style={{ color: activeAccent }}
-          >
-            Architecture
-          </p>
-          <h2 className="mt-2 font-heading text-2xl font-bold text-ink-primary sm:text-3xl">
+          <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
             From Interface to Production
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            A clean look at how I design, secure, and ship modern web applications.
-          </p>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-2">

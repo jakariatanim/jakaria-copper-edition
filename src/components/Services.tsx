@@ -122,20 +122,12 @@ export function Services({ onNavigate }: ServicesProps) {
           }
         >
           <div className="flex items-end justify-between gap-6">
-            <div>
-              <p
-                className="font-mono text-xs uppercase tracking-[0.18em] transition-colors duration-300"
-                style={{ color: activePalette.accent }}
-              >
-                What I Build
-              </p>
-              <h2
-                id="services-heading"
-                className="mt-2 font-heading text-4xl font-bold tracking-tight text-ink-primary xl:text-5xl"
-              >
-                Services &amp; Capabilities
-              </h2>
-            </div>
+            <h2
+              id="services-heading"
+              className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
+            >
+              Services &amp; Capabilities
+            </h2>
 
             {/* Horizontal 4-segment progress rail (distinct from Pipeline's vertical tick ruler) */}
             <div className="flex items-center gap-2 pb-1.5" role="tablist" aria-label="Service progress">
@@ -335,10 +327,7 @@ export function Services({ onNavigate }: ServicesProps) {
       {/* Mobile / Tablet: Clean inline accordion */}
       <div className="lg:hidden">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-ink-soft">
-            What I Build
-          </p>
-          <h2 className="mt-2 font-heading text-3xl font-bold tracking-tight text-ink-primary">
+          <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
             Services &amp; Capabilities
           </h2>
         </div>

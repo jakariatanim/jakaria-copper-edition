@@ -56,22 +56,22 @@ export const faqs: FaqItem[] = [
 export const processSteps: ProcessStep[] = [
   {
     step: '01',
-    title: 'Discover & Scope',
-    description: 'Clarify goals, users, technical constraints, and deliverables before writing code.',
+    title: 'Discovery',
+    description: 'We clarify what you need, who it serves, and what success looks like.',
   },
   {
     step: '02',
-    title: 'Architecture & UI',
-    description: 'Plan data models, API boundaries, automation flows, and accessible interface layouts.',
+    title: 'Blueprint',
+    description: 'Screen layouts, data structure, and user flows are mapped cleanly first.',
   },
   {
     step: '03',
-    title: 'Build, Test & Automate',
-    description: 'Implement the core product, wire workflows and tracking, and verify on desktop and mobile.',
+    title: 'Engineering',
+    description: 'Features are built, connected, and tested across desktop and mobile.',
   },
   {
     step: '04',
-    title: 'Deploy & Support',
-    description: 'Launch cleanly with security headers, monitoring, documentation, and handover.',
+    title: 'Release',
+    description: 'Your site ships live with full source code and straightforward notes.',
   },
 ]
