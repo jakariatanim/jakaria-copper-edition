@@ -222,7 +222,7 @@ export function About() {
       {/* Unified single-line 44px section heading */}
       <h2
         id="about-heading"
-        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
+        className="text-center font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
         About &amp; Credentials
       </h2>
@@ -250,7 +250,7 @@ export function About() {
       </div>
 
       {/* Main asymmetric editorial stage */}
-      <div className="mt-8 grid gap-12 lg:mt-10 lg:grid-cols-12 lg:gap-16">
+      <div className="mt-7 grid gap-9 lg:mt-10 lg:grid-cols-12 lg:gap-16">
         {/* Left sticky narrative + pure kinetic Year Dial (zero 01/04 numbering, zero Training/Honours label) */}
         <div className="lg:col-span-5 lg:sticky lg:top-20 lg:self-start">
           <motion.div
@@ -260,12 +260,12 @@ export function About() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
             {/* Larger, unique, non-repetitive bio statement (Option 2) */}
-            <p className="font-heading text-[clamp(1.4rem,2.05vw,1.98rem)] font-medium leading-[1.28] tracking-tight text-ink-primary">
+            <p className="text-center font-heading text-[1.25rem] font-medium leading-[1.38] tracking-tight text-ink-primary sm:text-2xl lg:text-left lg:text-[clamp(1.4rem,2.05vw,1.98rem)] lg:leading-[1.28]">
               {renderHighlightedBio(profile.bio, shouldReduceMotion)}
             </p>
 
             {/* Clean primary CV action */}
-            <div className="mt-7">
+            <div className="mt-7 flex justify-center lg:justify-start">
               <MagneticButton>
                 <a
                   href={profile.cvUrl}

@@ -71,7 +71,7 @@ export function Work({ onOpenProject }: WorkProps) {
       {/* Unified single-line 44px section heading + chromatic shimmer hairline */}
       <h2
         id="work-heading"
-        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
+        className="text-center font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
         Selected Work
       </h2>
@@ -305,12 +305,12 @@ export function Work({ onOpenProject }: WorkProps) {
       </div>
 
       {/* Mobile / Tablet: Clean chromatic vertical stack */}
-      <div className="mt-10 space-y-12 lg:hidden">
+      <div className="mt-8 space-y-10 lg:hidden">
         {projects.map((project) => {
           const accent = PROJECT_ACCENTS[project.slug] ?? DEFAULT_ACCENT
           const host = getHostname(project.liveUrl)
           return (
-            <article key={project.slug} className="space-y-4">
+            <article key={project.slug} className="space-y-3.5">
               <div
                 onClick={() => onOpenProject(project.slug)}
                 role="button"
@@ -351,16 +351,16 @@ export function Work({ onOpenProject }: WorkProps) {
                 <p className="text-xs font-medium" style={{ color: accent.ink }}>
                   {accent.category}
                 </p>
-                <h3 className="mt-1 font-heading text-2xl font-semibold text-ink-primary">
+                <h3 className="mt-1 font-heading text-xl font-semibold text-ink-primary sm:text-2xl">
                   {project.title.split(' — ')[0]}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">{project.summary}</p>
-                <div className="mt-4 flex flex-wrap items-center gap-5">
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{project.summary}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => onOpenProject(project.slug)}
                     style={{ backgroundColor: accent.color }}
-                    className="inline-flex h-9 items-center rounded-full px-4 text-xs font-semibold text-[#161b24]"
+                    className="inline-flex min-h-10 items-center rounded-full px-4.5 text-xs font-semibold text-[#161b24]"
                   >
                     Read case study
                   </button>
@@ -369,9 +369,10 @@ export function Work({ onOpenProject }: WorkProps) {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-medium text-ink-muted"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 px-4 text-xs font-medium text-ink-primary transition-colors hover:border-white/30"
                     >
-                      Live site
+                      <span>Live site</span>
+                      <span aria-hidden="true">↗</span>
                     </a>
                   )}
                 </div>

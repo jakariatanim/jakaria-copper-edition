@@ -348,7 +348,7 @@ export function Pipeline() {
   const shouldReduceMotion = Boolean(useReducedMotion())
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const [pinnedIndex, setPinnedIndex] = useState<number | null>(null)
-  const [mobileIndex, setMobileIndex] = useState(0)
+  const [mobileIndex, setMobileIndex] = useState<number>(0)
 
   const currentIndex = hoveredIndex ?? pinnedIndex
   const isRevealed = currentIndex !== null
@@ -359,12 +359,12 @@ export function Pipeline() {
     <section
       id="architecture"
       aria-labelledby="architecture-heading"
-      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-20 sm:px-6 lg:px-10 lg:py-28"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-28"
     >
       {/* Unified single-line 44px section heading + clean cool-to-rose hairline */}
       <h2
         id="architecture-heading"
-        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
+        className="text-center font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
         From Interface to Production
       </h2>
@@ -483,9 +483,9 @@ export function Pipeline() {
         </AnimatePresence>
       </div>
 
-      {/* Mobile / Tablet: Clean pill selectors + single photorealistic phone */}
-      <div className="mt-8 lg:hidden">
-        <div className="flex flex-wrap gap-2">
+      {/* Mobile / Tablet: Clean 2x2 pill selectors -> phone unfolds on tap */}
+      <div className="mt-7 lg:hidden">
+        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:justify-center">
           {STAGES.map((stage, index) => {
             const active = mobileIndex === index
             return (
@@ -501,27 +501,67 @@ export function Pipeline() {
                         backgroundColor: stage.theme.softBg,
                         color: stage.theme.ink,
                       }
-                    : undefined
+                    : {
+                        borderColor: `${stage.theme.accent}38`,
+                      }
                 }
-                className={`min-h-11 rounded-full border px-4 font-mono text-xs transition-colors ${
+                className={`flex min-h-11 items-center justify-between gap-2 rounded-full border px-3.5 font-mono text-xs transition-all duration-200 sm:gap-3 sm:px-4 ${
                   active
                     ? 'font-semibold'
-                    : 'border-white/15 bg-white/[0.03] text-ink-soft hover:text-ink-primary'
+                    : 'bg-white/[0.03] text-ink-muted hover:text-ink-primary'
                 }`}
               >
-                {stage.title}
+                <span className="truncate">{stage.title}</span>
+                <span
+                  aria-hidden="true"
+                  style={
+                    active
+                      ? {
+                          borderColor: stage.theme.accent,
+                          color: stage.theme.ink,
+                        }
+                      : {
+                          borderColor: `${stage.theme.accent}55`,
+                          color: stage.theme.accent,
+                        }
+                  }
+                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors"
+                >
+                  {active ? (
+                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                      <path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  ) : (
+                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+                    </svg>
+                  )}
+                </span>
               </button>
             )
           })}
         </div>
 
-        <div className="mt-10">
-          <RealisticPhone
-            stage={mobileStage}
-            shouldReduceMotion={shouldReduceMotion}
-            onAdvance={() => setMobileIndex((prev) => (prev + 1) % STAGES.length)}
-          />
-        </div>
+        <AnimatePresence initial={false}>
+          {mobileStage && mobileIndex !== null && (
+            <motion.div
+              key="mobile-pipeline-phone"
+              initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="pt-7">
+                <RealisticPhone
+                  stage={mobileStage}
+                  shouldReduceMotion={shouldReduceMotion}
+                  onAdvance={() => setMobileIndex((prev) => ((prev ?? 0) + 1) % STAGES.length)}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   )

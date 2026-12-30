@@ -75,7 +75,7 @@ export function Services({ onNavigate }: ServicesProps) {
       {/* Unified single-line 44px section heading + clean cool-to-rose hairline */}
       <h2
         id="services-heading"
-        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
+        className="text-center font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
         Services &amp; Capabilities
       </h2>
@@ -229,16 +229,36 @@ export function Services({ onNavigate }: ServicesProps) {
                 onClick={() => setMobileOpenIndex(isOpen ? null : index)}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
-                className="flex min-h-14 w-full items-baseline justify-between gap-4 py-5 text-left"
+                className="flex min-h-14 w-full items-center justify-between gap-3 py-4 text-left"
               >
-                <h3 className="font-heading text-xl font-semibold tracking-tight text-ink-primary sm:text-2xl">
-                  {service.title}
-                </h3>
+                <div className="min-w-0">
+                  <span
+                    style={{ color: isOpen ? palette.ink : undefined }}
+                    className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-soft"
+                  >
+                    {palette.kicker}
+                  </span>
+                  <h3 className="mt-1 font-heading text-xl font-semibold tracking-tight text-ink-primary sm:text-2xl">
+                    {service.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    {service.description}
+                  </p>
+                </div>
                 <span
+                  aria-hidden="true"
                   style={{ color: isOpen ? palette.ink : undefined }}
-                  className="shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-soft"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/12 text-ink-soft transition-colors"
                 >
-                  {palette.kicker}
+                  <svg
+                    className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-45' : ''}`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
                 </span>
               </button>
 
@@ -254,12 +274,9 @@ export function Services({ onNavigate }: ServicesProps) {
                   >
                     <div
                       style={{ borderLeftColor: palette.accent }}
-                      className="mb-6 border-l-2 pl-4"
+                      className="mb-5 border-l-2 pl-4"
                     >
-                      <p className="text-sm leading-relaxed text-ink-muted">
-                        {service.description}
-                      </p>
-                      <ul className="mt-4 space-y-2.5">
+                      <ul className="space-y-2.5">
                         {service.deliverables.map((item) => (
                           <li key={item} className="flex items-center gap-2.5 text-sm text-ink-primary">
                             <DiamondBullet color={palette.ink} />

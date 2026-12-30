@@ -98,6 +98,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [inquiryIndex, setInquiryIndex] = useState(0)
+  const [mobileInquiryOpen, setMobileInquiryOpen] = useState(false)
   const [message, setMessage] = useState('')
   const [botcheck, setBotcheck] = useState(false)
   const [errors, setErrors] = useState<FormErrors>({})
@@ -290,12 +291,12 @@ export function Contact({ motionPaused = false }: ContactProps) {
       ref={sectionRef}
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-20 sm:px-6 lg:px-10 lg:py-28"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-28"
     >
       {/* Unified single-line 44px heading */}
       <h2
         id="contact-heading"
-        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
+        className="text-center font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
         Get in Touch
       </h2>
@@ -323,16 +324,16 @@ export function Contact({ motionPaused = false }: ContactProps) {
       </div>
 
       {/* Chromatic Rail Desk: Left icon channels | Center dual-spark spine | Right boxless underline form */}
-      <div className="relative mt-12 grid items-start gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-10">
+      <div className="relative mt-9 grid items-start gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-10">
         {/* Left column: lead sentence + icon channel rows (zero bullet dots) */}
         <motion.div
           initial={staticMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-9 lg:col-span-5"
+          className="space-y-6 lg:col-span-5 lg:space-y-9"
         >
-          <p className="max-w-md font-heading text-xl font-normal leading-relaxed text-ink-muted sm:text-[1.35rem]">
+          <p className="mx-auto max-w-md text-center font-heading text-lg font-normal leading-relaxed text-ink-muted sm:text-[1.35rem] lg:mx-0 lg:text-left">
             Open for full-stack roles, web builds, and practical business automation projects.
           </p>
 
@@ -601,15 +602,83 @@ export function Contact({ motionPaused = false }: ContactProps) {
               </div>
             </div>
 
-            {/* Boxless underline Inquiry Type tabs using the exact same 4 distinct hues */}
+            {/* Inquiry Type: Clean dropdown toggle on mobile, underline tabs on sm+ */}
             <div>
               <span className="block text-xs font-medium text-ink-soft">
                 Inquiry type
               </span>
+
+              {/* Mobile dropdown toggle */}
+              <div className="relative mt-2 sm:hidden">
+                <button
+                  type="button"
+                  aria-expanded={mobileInquiryOpen}
+                  aria-haspopup="listbox"
+                  onClick={() => setMobileInquiryOpen((prev) => !prev)}
+                  style={{ borderColor: activeInquiryTheme.color }}
+                  className="flex min-h-12 w-full items-center justify-between rounded-xl border bg-white/[0.03] px-4 text-sm font-semibold transition-colors"
+                >
+                  <span style={{ color: activeInquiryTheme.ink }}>
+                    {INQUIRY_LABELS[inquiryIndex]}
+                  </span>
+                  <svg
+                    className={`h-4 w-4 text-ink-soft transition-transform duration-200 ${
+                      mobileInquiryOpen ? 'rotate-180' : ''
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {mobileInquiryOpen && (
+                    <motion.ul
+                      role="listbox"
+                      aria-label="Inquiry type options"
+                      initial={staticMotion ? false : { opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={staticMotion ? undefined : { opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-xl border border-white/15 bg-[#1f2939]/75 p-1.5 shadow-[0_14px_34px_rgba(10,14,22,0.45)] backdrop-blur-xl"
+                    >
+                      {INQUIRY_LABELS.map((label, idx) => {
+                        const selected = idx === inquiryIndex
+                        const optColor = SHARED_COLORS[idx]
+                        return (
+                          <li key={label} role="option" aria-selected={selected}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInquiryIndex(idx)
+                                setMobileInquiryOpen(false)
+                              }}
+                              style={{ color: selected ? optColor.ink : undefined }}
+                              className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm transition-colors ${
+                                selected
+                                  ? 'bg-white/[0.08] font-semibold'
+                                  : 'text-ink-muted hover:bg-white/[0.04]'
+                              }`}
+                            >
+                              <span>{label}</span>
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Tablet / Desktop underline tabs */}
               <div
                 role="group"
                 aria-label="Inquiry type"
-                className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-white/12"
+                className="mt-3 hidden items-center gap-x-6 gap-y-2 border-b border-white/12 sm:flex sm:flex-wrap"
               >
                 {INQUIRY_LABELS.map((label, idx) => {
                   const selected = idx === inquiryIndex
@@ -690,7 +759,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 pt-1">
+            <div className="flex flex-wrap items-center justify-center gap-6 pt-1 lg:justify-start">
               <MagneticButton>
                 <button
                   type="submit"

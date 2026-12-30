@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
 import { profile } from '../content'
 import { isProgrammaticNavigation } from '../lib/scroll'
 
@@ -114,13 +114,13 @@ export function Navbar({ onNavigate }: NavbarProps) {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 px-4 pt-3 transition-all duration-300 sm:px-6 lg:px-10">
+      <header className="sticky top-0 z-40 px-3 pt-2.5 transition-all duration-300 sm:px-6 sm:pt-3 lg:px-10">
         <nav
           aria-label="Primary"
-          className={`glass-pill mx-auto flex items-center justify-between gap-4 rounded-full transition-all duration-300 ${
+          className={`glass-pill mx-auto flex items-center justify-between gap-4 rounded-full bg-[#141922]/85 transition-all duration-300 md:bg-transparent ${
             scrolled
-              ? 'max-w-5xl px-4 py-1.5 sm:px-5'
-              : 'max-w-[1440px] px-4 py-2 sm:px-6'
+              ? 'max-w-5xl px-3.5 py-1.5 sm:px-5'
+              : 'max-w-[1440px] px-3.5 py-1.5 sm:px-6 sm:py-2'
           }`}
         >
           <a
@@ -214,7 +214,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
               aria-controls="mobile-nav-drawer"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[var(--control-border)] text-ink-primary md:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-primary transition-colors hover:bg-white/[0.06] md:hidden"
             >
               {menuOpen ? (
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -229,35 +229,97 @@ export function Navbar({ onNavigate }: NavbarProps) {
           </div>
         </nav>
 
-        {menuOpen && (
-          <div
-            id="mobile-nav-drawer"
-            className="glass-pill mx-auto mt-2 max-w-[1440px] rounded-2xl p-4 md:hidden"
-          >
-            <ul className="flex flex-col gap-1">
-              {navItems.map((item) => (
-                <li key={item.id}>
-                  <a
-                    href={item.href}
-                    onClick={(event) => handleLinkClick(event, item.href, item.id)}
-                    className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-primary hover:bg-[var(--glass-surface-hover)]"
+        {/* 50% right-side overlay drawer — does not push page content down, closes on outside click */}
+        <AnimatePresence>
+          {menuOpen && (
+            <div className="fixed inset-0 z-50 md:hidden">
+              <motion.div
+                initial={shouldReduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={closeMenu}
+                className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+                aria-hidden="true"
+              />
+
+              <motion.div
+                id="mobile-nav-drawer"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Mobile navigation"
+                initial={shouldReduceMotion ? false : { opacity: 0, x: 24, scale: 0.98 }}
+                animate={{ opacity: 1, x: 0, scale: 1 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, x: 24, scale: 0.98 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="fixed right-3 top-3 w-fit min-w-[156px] rounded-2xl border border-white/12 bg-[#141922]/95 p-3.5 shadow-2xl backdrop-blur-xl"
+              >
+                <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-2">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-ink-soft">
+                    Menu
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenu()
+                      menuButtonRef.current?.focus()
+                    }}
+                    aria-label="Close navigation menu"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 text-ink-primary transition-colors hover:bg-white/10"
                   >
-                    {item.label}
+                    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <ul className="mt-1 flex flex-col divide-y divide-white/[0.08]">
+                  <li>
+                    <a
+                      href="/"
+                      onClick={(event) => handleLinkClick(event, '/', '')}
+                      className={`flex min-h-9 items-center justify-start px-1.5 py-2 text-left text-sm font-medium transition-colors ${
+                        activeId === ''
+                          ? 'font-semibold text-[#82b0f0]'
+                          : 'text-ink-primary hover:text-[#82b0f0]'
+                      }`}
+                    >
+                      Home
+                    </a>
+                  </li>
+                  {navItems.map((item) => {
+                    const isActive = activeId === item.id
+                    return (
+                      <li key={item.id}>
+                        <a
+                          href={item.href}
+                          onClick={(event) => handleLinkClick(event, item.href, item.id)}
+                          className={`flex min-h-9 items-center justify-start px-1.5 py-2 text-left text-sm font-medium transition-colors ${
+                            isActive
+                              ? 'font-semibold text-[#82b0f0]'
+                              : 'text-ink-primary hover:text-[#82b0f0]'
+                          }`}
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+
+                <div className="mt-2.5 flex justify-center border-t border-white/10 pt-3">
+                  <a
+                    href="/#contact"
+                    onClick={(event) => handleLinkClick(event, '/#contact', 'contact')}
+                    className="inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-lg bg-accent px-4 text-xs font-semibold text-accent-ink"
+                  >
+                    Get in Touch
                   </a>
-                </li>
-              ))}
-              <li className="pt-2">
-                <a
-                  href="/#contact"
-                  onClick={(event) => handleLinkClick(event, '/#contact', 'contact')}
-                  className="flex min-h-11 items-center justify-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink"
-                >
-                  Get in Touch
-                </a>
-              </li>
-            </ul>
-          </div>
-        )}
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
       </header>
     </>
   )

@@ -105,16 +105,16 @@ export function StatementStrip() {
   const shouldReduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start 88%', 'end 52%'],
+    offset: ['start 96%', 'end 68%'],
   })
 
   const techDoubled = [...TECH_ITEMS, ...TECH_ITEMS]
   const systemsDoubled = [...SYSTEM_ITEMS, ...SYSTEM_ITEMS, ...SYSTEM_ITEMS]
 
   return (
-    <section aria-label="Approach and technologies" className="relative pt-16 sm:pt-20">
-      <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-12 text-center sm:px-6 lg:pb-14">
-        <p className="font-heading text-2xl font-semibold leading-[1.32] tracking-tight text-ink-primary sm:text-4xl lg:text-[2.65rem]">
+    <section aria-label="Approach and technologies" className="relative pt-10 sm:pt-20">
+      <div ref={containerRef} className="mx-auto max-w-5xl px-4 pb-8 text-center sm:px-6 sm:pb-12 lg:pb-14">
+        <p className="font-heading text-[1.35rem] font-semibold leading-[1.38] tracking-tight text-ink-primary sm:text-4xl sm:leading-[1.32] lg:text-[2.65rem]">
           {shouldReduceMotion
             ? STATEMENT_TOKENS.map((t, index) => (
                 <span

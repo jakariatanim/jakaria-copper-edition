@@ -140,7 +140,7 @@ export function Hero({ onNavigate }: HeroProps) {
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="relative mx-auto flex min-h-[calc(100svh-4.75rem)] max-w-[1440px] flex-col justify-between overflow-x-clip px-4 pb-6 pt-6 sm:px-6 lg:px-10 sm:pt-8"
+      className="relative mx-auto flex min-h-[calc(100svh-4.25rem)] max-w-[1440px] flex-col justify-between overflow-x-clip px-4 pb-4 pt-2 sm:min-h-[calc(100svh-4.75rem)] sm:px-6 sm:pb-6 sm:pt-8 lg:px-10"
     >
       {/* Subtle HUD corner brackets framing the Hero stage */}
       <div
@@ -153,14 +153,14 @@ export function Hero({ onNavigate }: HeroProps) {
         <span className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]/45" />
       </div>
 
-      <div className="my-auto grid items-center gap-8 py-4 lg:grid-cols-12 lg:gap-6">
-        {/* Left editorial typography column */}
-        <div className="relative z-10 lg:col-span-7">
+      <div className="my-auto grid items-center gap-4 py-2 sm:gap-8 sm:py-4 lg:grid-cols-12 lg:gap-6">
+        {/* Left editorial typography column (below portrait on mobile, centered) */}
+        <div className="relative z-10 order-last text-center lg:order-first lg:col-span-7 lg:text-left">
           <div className="relative">
             {/* Invisible layout lock prevents any vertical/horizontal shift during scramble */}
             <div
               aria-hidden="true"
-              className="pointer-events-none invisible select-none font-heading text-[clamp(2.25rem,4.2vw,4.75rem)] font-extrabold leading-[1.05] tracking-tight"
+              className="pointer-events-none invisible select-none font-heading text-[clamp(2.1rem,9vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight sm:text-[clamp(2.25rem,4.2vw,4.75rem)] sm:leading-[1.05]"
             >
               <span>{HEADLINE_SEGMENTS[0]}</span>
               <br />
@@ -174,7 +174,7 @@ export function Hero({ onNavigate }: HeroProps) {
             <h1
               id="hero-heading"
               aria-label={HEADLINE_SEGMENTS.join(' ')}
-              className="absolute inset-0 font-heading text-[clamp(2.25rem,4.2vw,4.75rem)] font-extrabold leading-[1.05] tracking-tight text-ink-primary sm:whitespace-nowrap"
+              className="absolute inset-0 font-heading text-[clamp(2.1rem,9vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight text-ink-primary sm:whitespace-nowrap sm:text-[clamp(2.25rem,4.2vw,4.75rem)] sm:leading-[1.05]"
             >
               <span aria-hidden="true">{scrambled[0]}</span>
               <br />
@@ -190,7 +190,7 @@ export function Hero({ onNavigate }: HeroProps) {
             </h1>
           </div>
 
-          <div className="mt-9 flex items-center gap-6">
+          <div className="mt-6 flex items-center justify-center gap-6 sm:mt-9 lg:justify-start">
             <MagneticButton>
               <a
                 href="#work"
@@ -200,7 +200,7 @@ export function Hero({ onNavigate }: HeroProps) {
                     onNavigate('/#work')
                   }
                 }}
-                className="btn-copper btn-sheen group inline-flex min-h-13 items-center justify-center gap-2.5 rounded-full bg-accent px-8 text-base font-semibold text-accent-ink"
+                className="btn-copper btn-sheen group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-accent px-7 text-[15px] font-semibold text-accent-ink sm:min-h-13 sm:px-8 sm:text-base"
               >
                 <span>View Case Studies</span>
                 <svg
@@ -218,9 +218,9 @@ export function Hero({ onNavigate }: HeroProps) {
           </div>
         </div>
 
-        {/* Right larger frameless transparent portrait + mouse-tracking compass */}
-        <aside className="relative lg:col-span-5" aria-label="Portrait">
-          <div className="relative mx-auto max-w-[340px] sm:max-w-[420px] lg:-mt-4 lg:ml-auto lg:mr-0 xl:max-w-[500px]">
+        {/* Right larger frameless transparent portrait + mouse-tracking compass (on top on mobile) */}
+        <aside className="relative order-first lg:order-last lg:col-span-5" aria-label="Portrait">
+          <div className="relative mx-auto mt-1 max-w-[290px] sm:mt-0 sm:max-w-[360px] lg:-mt-4 lg:ml-auto lg:mr-0 lg:max-w-[420px] xl:max-w-[500px]">
             <div className="hero-portrait-glow" aria-hidden="true" />
 
             <div className="relative z-10 aspect-[4/5] w-full overflow-hidden">
@@ -250,16 +250,18 @@ export function Hero({ onNavigate }: HeroProps) {
         </aside>
       </div>
 
-      {/* Editorial 1px-ruled bottom metadata bar (Digital Dhaka clock only here) */}
-      <div className="mt-6 grid gap-3 border-y border-[var(--glass-border)] py-4 font-mono text-xs text-ink-soft sm:grid-cols-3 sm:items-center">
-        <p className="text-ink-muted">Web Apps · APIs · Business Automation</p>
-        <p className="sm:text-center">
+      {/* Editorial 1px-ruled bottom metadata bar (3 distinct hues, centered on mobile, larger clock) */}
+      <div className="mt-4 flex flex-col items-center gap-2 border-y border-[var(--glass-border)] py-3.5 text-center font-mono text-xs sm:mt-6 sm:grid sm:grid-cols-3 sm:items-center sm:py-4">
+        <p className="text-[#9ec4f5] sm:text-left">
+          Web Apps · APIs · Business Automation
+        </p>
+        <p className="text-sm font-semibold tracking-wider text-[#6ec4a6] sm:text-center sm:text-base">
           DHAKA{' '}
-          <time dateTime={dhakaTime} className="tabular-nums text-[var(--accent)]">
+          <time dateTime={dhakaTime} className="tabular-nums text-[#8ad4b9]">
             {dhakaTime}
           </time>
         </p>
-        <p className="text-ink-muted sm:text-right">
+        <p className="text-[#beb1ea] sm:text-right">
           Open for Full-Stack roles &amp; projects
         </p>
       </div>

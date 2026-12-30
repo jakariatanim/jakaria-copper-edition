@@ -87,8 +87,8 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
       frame += 1
       ctx.clearRect(0, 0, width, height)
 
-      // Smooth cursor spotlight aura on obsidian canvas
-      if (pointer.active && !isSmallScreen) {
+      // Smooth cursor / touch spotlight aura on obsidian canvas
+      if (pointer.active) {
         pointer.smoothX += (pointer.x - pointer.smoothX) * 0.12
         pointer.smoothY += (pointer.y - pointer.smoothY) * 0.12
 
@@ -141,7 +141,7 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           }
         }
 
-        if (pointer.active && !isSmallScreen) {
+        if (pointer.active) {
           const dist = Math.hypot(p.x - pointer.smoothX, p.y - pointer.smoothY)
           if (dist < pointerDist) {
             const strength = 1 - dist / pointerDist
@@ -201,7 +201,7 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
     resize()
     drawFrame(false)
 
-    if (paused || prefersReduced || isSmallScreen) {
+    if (paused || prefersReduced) {
       return
     }
 
@@ -233,6 +233,7 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
     }
 
     window.addEventListener('resize', resize)
+    window.addEventListener('pointerdown', handleMove, { passive: true })
     window.addEventListener('pointermove', handleMove, { passive: true })
     window.addEventListener('pointerleave', handleLeave)
     document.addEventListener('visibilitychange', handleVisibility)
@@ -241,6 +242,7 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
     return () => {
       window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('pointerdown', handleMove)
       window.removeEventListener('pointermove', handleMove)
       window.removeEventListener('pointerleave', handleLeave)
       document.removeEventListener('visibilitychange', handleVisibility)

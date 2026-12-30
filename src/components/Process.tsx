@@ -120,7 +120,6 @@ function StageIcon({
 export function Process() {
   const shouldReduceMotion = useReducedMotion()
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
-  const [mobileOpenIndex, setMobileOpenIndex] = useState<number | null>(null)
 
   const isRevealed = hoveredIndex !== null
   const currentStep = isRevealed ? (processSteps[hoveredIndex] ?? processSteps[0]) : null
@@ -130,12 +129,12 @@ export function Process() {
     <section
       id="process"
       aria-labelledby="process-heading"
-      className="mx-auto max-w-[1440px] px-4 py-20 sm:px-6 lg:px-10 lg:py-28"
+      className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-28"
     >
       {/* Unified single-line section heading */}
       <h2
         id="process-heading"
-        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
+        className="text-center font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
         Work Process
       </h2>
@@ -273,82 +272,54 @@ export function Process() {
         </div>
       </div>
 
-      {/* Mobile: Vertical always-animated diamond flow with bold color-highlighted copy */}
-      <div className="relative mt-10 pl-20 md:hidden">
-        <div
-          aria-hidden="true"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(167,150,224,0.65) 0%, rgba(130,176,240,0.65) 33%, rgba(110,196,166,0.65) 66%, rgba(224,146,163,0.65) 100%)',
-          }}
-          className="pointer-events-none absolute left-7 top-8 bottom-8 w-[2px] -translate-x-1/2 rounded-full"
-        />
-
-        <div className="space-y-6">
-          {processSteps.map((item, idx) => {
-            const theme = DIAMOND_THEMES[idx] ?? DIAMOND_THEMES[0]
-            const isCurrent = mobileOpenIndex === idx
-            return (
-              <div key={item.title} className="relative">
-                <button
-                  type="button"
-                  onClick={() => setMobileOpenIndex((curr) => (curr === idx ? null : idx))}
-                  aria-expanded={isCurrent}
-                  className="flex min-h-14 w-full items-center text-left focus-visible:outline-none"
+      {/* Mobile: Balanced 2x2 centered diamond grid with all descriptions visible */}
+      <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 md:hidden">
+        {processSteps.map((item, idx) => {
+          const theme = DIAMOND_THEMES[idx] ?? DIAMOND_THEMES[0]
+          return (
+            <div
+              key={item.title}
+              className="flex flex-col items-center text-center"
+            >
+              <div
+                className={`flex h-16 w-16 items-center justify-center ${
+                  shouldReduceMotion ? '' : 'process-breathe'
+                }`}
+                style={{ animationDelay: `${idx * 0.5}s` }}
+              >
+                <div
+                  style={{
+                    backgroundColor: theme.solidActive,
+                    borderColor: theme.accent,
+                    boxShadow: `0 8px 22px ${theme.borderIdle}`,
+                  }}
+                  className="flex h-12 w-12 rotate-45 items-center justify-center rounded-xl border-2"
                 >
-                  <div
-                    className={`absolute -left-20 top-0 flex h-14 w-14 items-center justify-center ${
-                      shouldReduceMotion ? '' : 'process-breathe'
-                    }`}
-                    style={{ animationDelay: `${idx * 0.5}s` }}
-                  >
-                    <div
-                      style={{
-                        backgroundColor: isCurrent ? theme.solidActive : theme.solidIdle,
-                        borderColor: isCurrent ? theme.accent : theme.borderIdle,
-                        boxShadow: isCurrent ? theme.glow : 'none',
-                      }}
-                      className="flex h-11 w-11 rotate-45 items-center justify-center rounded-xl border-2 transition-colors"
-                    >
-                      <div className="-rotate-45 scale-[0.58]">
-                        <StageIcon
-                          index={idx}
-                          color={theme.accent}
-                          animClass={shouldReduceMotion ? '' : theme.iconAnim}
-                        />
-                      </div>
-                    </div>
+                  <div className="-rotate-45 scale-[0.62]">
+                    <StageIcon
+                      index={idx}
+                      color={theme.accent}
+                      animClass={shouldReduceMotion ? '' : theme.iconAnim}
+                    />
                   </div>
-
-                  <span
-                    style={{ color: isCurrent ? theme.accent : 'var(--ink-primary)' }}
-                    className="font-heading text-xl font-semibold transition-colors"
-                  >
-                    {item.title}
-                  </span>
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {isCurrent && (
-                    <motion.div
-                      initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
-                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="mt-2 pb-2 font-heading text-base font-medium leading-relaxed text-ink-primary">
-                        {theme.before}
-                        <span style={{ color: theme.accent }}>{theme.highlight}</span>
-                        {theme.after}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                </div>
               </div>
-            )
-          })}
-        </div>
+
+              <h3
+                style={{ color: theme.accent }}
+                className="mt-3 font-heading text-lg font-semibold tracking-tight"
+              >
+                {item.title}
+              </h3>
+
+              <p className="mt-1.5 max-w-[170px] text-xs leading-relaxed text-ink-muted">
+                {theme.before}
+                <span style={{ color: theme.accent }}>{theme.highlight}</span>
+                {theme.after}
+              </p>
+            </div>
+          )
+        })}
       </div>
     </section>
   )
