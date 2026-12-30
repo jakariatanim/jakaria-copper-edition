@@ -288,30 +288,28 @@
   background: linear-gradient(
     110deg,
     #82b0f0 0%,
-    #e4e9f0 45%,
-    #6ec4a6 80%,
+    #eef3fa 48%,
     #82b0f0 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: copper-shimmer 2.8s linear infinite;
+  animation: copper-shimmer 3.2s linear infinite;
 }
 
 .hero-solution-shimmer {
   background: linear-gradient(
     110deg,
-    #f1f4f8 0%,
-    #a796e0 42%,
-    #82b0f0 76%,
-    #f1f4f8 100%
+    #a796e0 0%,
+    #eef3fa 48%,
+    #a796e0 100%
   );
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: copper-shimmer 2.8s linear infinite reverse;
+  animation: copper-shimmer 3.2s linear infinite reverse;
 }
 
 @keyframes copper-shimmer {
@@ -324,13 +322,15 @@
 }
 
 .btn-copper {
-  box-shadow: 0 8px 24px rgba(6, 9, 14, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, opacity 180ms ease;
+  box-shadow: 0 8px 22px rgba(6, 9, 14, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
 }
 
 .btn-copper:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 14px 32px rgba(130, 176, 240, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  background-color: #82b0f0;
+  color: #0e1420;
+  box-shadow: 0 12px 30px rgba(130, 176, 240, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .btn-copper:active {

@@ -50,7 +50,7 @@ const renderRoute = ({ routePath, title, description, outFile, includePersonLd =
   const ogImageUrl = baseUrl ? `${baseUrl}/og-image.svg` : '/og-image.svg'
 
   const tags = [
-    `<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />`,
+    `<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />`,
     `<meta name="description" content="${safeDesc}" />`,
     baseUrl ? `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />` : '',
     `<meta property="og:type" content="website" />`,

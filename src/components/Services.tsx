@@ -39,20 +39,13 @@ const SERVICE_PALETTES: Record<string, ServicePalette> = {
 
 const FALLBACK_PALETTE: ServicePalette = SERVICE_PALETTES.websites
 
-function CheckMark({ color }: { color: string }) {
+function DiamondBullet({ color }: { color: string }) {
   return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke={color}
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-3.5 w-3.5 shrink-0"
+    <span
       aria-hidden="true"
-    >
-      <path d="M3.2 8.4 6.5 11.6 12.8 4.8" />
-    </svg>
+      style={{ borderColor: color }}
+      className="h-2 w-2 shrink-0 rotate-45 border-[1.5px]"
+    />
   )
 }
 
@@ -124,20 +117,20 @@ export function Services({ onNavigate }: ServicesProps) {
               style={{
                 opacity: isDimmed ? 0.44 : 1,
                 background: isActive
-                  ? `radial-gradient(ellipse 75% 85% at 50% 25%, ${palette.wash} 0%, transparent 72%)`
+                  ? `radial-gradient(ellipse 85% 90% at 22% 20%, ${palette.wash} 0%, transparent 72%)`
                   : 'transparent',
               }}
-              className={`relative flex flex-col items-center border-b border-white/10 px-10 py-11 text-center transition-[opacity,background] duration-300 xl:px-14 xl:py-13 ${
+              className={`relative border-b border-white/10 px-8 py-11 transition-[opacity,background] duration-300 lg:px-12 xl:px-16 xl:py-13 ${
                 isRightCol ? 'border-l border-white/10' : ''
               }`}
             >
-              {/* Centered expanding top hairline accent */}
+              {/* Crisp hairline accent bar gliding along the top edge on hover */}
               <span
                 aria-hidden="true"
                 style={{
                   backgroundColor: palette.accent,
                   transform: `scaleX(${isActive ? 1 : 0})`,
-                  transformOrigin: '50% 50%',
+                  transformOrigin: '0% 50%',
                 }}
                 className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
@@ -146,7 +139,7 @@ export function Services({ onNavigate }: ServicesProps) {
                 type="button"
                 aria-expanded={isActive}
                 onClick={() => setPinnedIndex((curr) => (curr === index ? null : index))}
-                className="flex w-full max-w-md flex-col items-center text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="block w-full max-w-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 <span
                   style={{ color: isActive ? palette.ink : undefined }}
@@ -180,19 +173,19 @@ export function Services({ onNavigate }: ServicesProps) {
                     transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                     className="w-full max-w-md overflow-hidden"
                   >
-                    <ul className="mt-6 flex flex-col items-center space-y-2.5 border-t border-white/10 pt-5">
+                    <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-5">
                       {service.deliverables.map((item) => (
                         <li
                           key={item}
-                          className="inline-flex items-center gap-2.5 text-sm text-ink-primary"
+                          className="flex items-center gap-3 text-sm text-ink-primary"
                         >
-                          <CheckMark color={palette.ink} />
+                          <DiamondBullet color={palette.ink} />
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
 
-                    <div className="mt-6 flex justify-center">
+                    <div className="mt-6">
                       <a
                         href="#contact"
                         onClick={(event) => {
@@ -202,10 +195,9 @@ export function Services({ onNavigate }: ServicesProps) {
                           }
                         }}
                         style={{
-                          color: palette.ink,
-                          borderBottomColor: `${palette.accent}88`,
+                          ['--svc-accent' as string]: palette.accent,
                         }}
-                        className="inline-flex items-center border-b pb-1 text-sm font-medium transition-opacity hover:opacity-80"
+                        className="inline-flex h-9 items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent-ink)] transition-[background-color,color,transform] duration-200 hover:-translate-y-0.5 hover:bg-[var(--svc-accent)] hover:text-[#0f1520]"
                       >
                         Start a project
                       </a>
@@ -265,7 +257,7 @@ export function Services({ onNavigate }: ServicesProps) {
                       <ul className="mt-4 space-y-2.5">
                         {service.deliverables.map((item) => (
                           <li key={item} className="flex items-center gap-2.5 text-sm text-ink-primary">
-                            <CheckMark color={palette.ink} />
+                            <DiamondBullet color={palette.ink} />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -279,10 +271,9 @@ export function Services({ onNavigate }: ServicesProps) {
                           }
                         }}
                         style={{
-                          color: palette.ink,
-                          borderBottomColor: `${palette.accent}88`,
+                          ['--svc-accent' as string]: palette.accent,
                         }}
-                        className="mt-5 inline-flex items-center border-b pb-0.5 text-sm font-medium"
+                        className="mt-5 inline-flex h-9 items-center rounded-full bg-[var(--accent)] px-5 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--svc-accent)] hover:text-[#0f1520]"
                       >
                         Start a project
                       </a>

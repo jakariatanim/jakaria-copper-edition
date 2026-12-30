@@ -696,10 +696,9 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   type="submit"
                   disabled={status === 'sending'}
                   style={{
-                    backgroundColor: activeInquiryTheme.color,
-                    boxShadow: `0 12px 32px ${activeInquiryTheme.glow}`,
+                    ['--send-hover' as string]: activeInquiryTheme.color,
                   }}
-                  className="btn-sheen inline-flex min-h-12 items-center justify-center rounded-full px-8 text-sm font-semibold text-[#161b24] transition-[background-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 disabled:opacity-60"
+                  className="btn-sheen inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--accent)] px-8 text-sm font-semibold text-[var(--accent-ink)] shadow-[0_8px_22px_rgba(6,9,14,0.28)] transition-[background-color,color,box-shadow,transform] duration-250 hover:-translate-y-0.5 hover:bg-[var(--send-hover)] hover:text-[#0f1520] hover:shadow-[0_12px_30px_rgba(130,176,240,0.28)] disabled:opacity-60"
                 >
                   {status === 'sending' ? 'Sending...' : 'Send message'}
                 </button>

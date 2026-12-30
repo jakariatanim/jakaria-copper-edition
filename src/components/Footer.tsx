@@ -29,7 +29,7 @@ export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps
               event.preventDefault()
               onNavigate('/#work')
             }}
-            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-ink-primary"
+            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-[#82b0f0]"
           >
             Work
           </a>
@@ -40,7 +40,7 @@ export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps
               event.preventDefault()
               onNavigate('/#about')
             }}
-            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-ink-primary"
+            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-[#82b0f0]"
           >
             About
           </a>
@@ -51,7 +51,7 @@ export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps
               event.preventDefault()
               onNavigate('/privacy')
             }}
-            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-ink-primary"
+            className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-[#82b0f0]"
           >
             Privacy Policy
           </a>
@@ -61,7 +61,7 @@ export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps
               type="button"
               onClick={onToggleMotion}
               aria-pressed={motionPaused}
-              className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-ink-primary"
+              className="inline-flex min-h-11 items-center text-ink-soft transition-colors hover:text-[#82b0f0]"
             >
               {motionPaused ? 'Resume motion' : 'Pause motion'}
             </button>
@@ -73,7 +73,7 @@ export function Footer({ onNavigate, motionPaused, onToggleMotion }: FooterProps
               event.preventDefault()
               onNavigate('/')
             }}
-            className="inline-flex min-h-11 items-center font-medium text-ink-primary transition-colors hover:text-[var(--accent)]"
+            className="inline-flex min-h-11 items-center font-medium text-ink-primary transition-colors hover:text-[#82b0f0]"
           >
             Back to top
           </a>

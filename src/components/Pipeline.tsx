@@ -127,7 +127,7 @@ function PhoneScreenContent({
           type="button"
           onClick={onAdvance}
           style={{ backgroundColor: theme.accent, color: theme.accentInk }}
-          className="w-full cursor-pointer rounded-full py-2.5 text-center text-xs font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full cursor-pointer rounded-full py-2.5 text-center text-xs font-semibold transition-all duration-200 hover:scale-[1.02] hover:brightness-115 active:scale-[0.98]"
         >
           Next: Backend API
         </button>
@@ -289,16 +289,7 @@ function RealisticPhone({
       }
       className="relative mx-auto w-[240px] sm:w-[270px] lg:w-[238px] xl:w-[258px]"
     >
-      {/* Subtle unclipped aura directly behind phone */}
-      <div
-        className="pointer-events-none absolute -inset-10 -z-0 transition-[background] duration-500"
-        style={{
-          background: `radial-gradient(circle at 50% 50%, ${theme.glow} 0%, transparent 66%)`,
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Photorealistic phone frame container matching 600x1066 aspect */}
+      {/* Photorealistic phone frame container — clean floating cutout with zero boxed halo */}
       <div className="relative z-10 aspect-[600/1066] w-full">
         <img
           src="/phone-frame.png"
@@ -307,7 +298,7 @@ function RealisticPhone({
           height={1066}
           loading="lazy"
           decoding="async"
-          className="pointer-events-none relative z-10 h-full w-full select-none object-contain drop-shadow-[0_26px_54px_rgba(0,0,0,0.72)]"
+          className="pointer-events-none relative z-10 h-full w-full select-none object-contain"
         />
 
         {/* Live morphing UI mounted precisely inside the phone bezel */}
@@ -466,7 +457,7 @@ export function Pipeline() {
               transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden"
             >
-              <div className="relative pt-10 pb-4">
+              <div className="relative py-10">
                 <motion.div
                   animate={{ x: `${currentIndex * 100}%` }}
                   transition={

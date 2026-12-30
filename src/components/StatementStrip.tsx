@@ -145,22 +145,26 @@ export function StatementStrip() {
         </p>
       </div>
 
-      {/* Option B: Alternating White & Soft Copper with 48px whitespace (no bar, no boxes, no symbols) */}
+      {/* Distinct calm color coding for both marquee rows */}
       <div className="space-y-4 py-4">
         <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
           <div className="marquee-track marquee-track-clean">
-            {techDoubled.map((item, idx) => (
-              <span
-                key={`tech-${item}-${idx}`}
-                className={`font-heading text-lg font-semibold tracking-tight transition-colors duration-200 sm:text-[19px] ${
-                  idx % 2 === 0
-                    ? 'text-ink-primary hover:text-[var(--accent)]'
-                    : 'text-[var(--accent)]/85 hover:text-ink-primary'
-                }`}
-              >
-                {item}
-              </span>
-            ))}
+            {techDoubled.map((item, idx) => {
+              const colorClass =
+                idx % 3 === 0
+                  ? 'text-[#82b0f0] hover:text-white'
+                  : idx % 3 === 1
+                    ? 'text-[#6ec4a6] hover:text-white'
+                    : 'text-[#e4e9f0] hover:text-[#82b0f0]'
+              return (
+                <span
+                  key={`tech-${item}-${idx}`}
+                  className={`font-heading text-lg font-semibold tracking-tight transition-colors duration-200 sm:text-[19px] ${colorClass}`}
+                >
+                  {item}
+                </span>
+              )
+            })}
           </div>
         </div>
 
@@ -171,8 +175,8 @@ export function StatementStrip() {
                 key={`sys-${item}-${idx}`}
                 className={`font-mono text-xs uppercase tracking-[0.2em] transition-colors duration-200 sm:text-[12.5px] ${
                   idx % 2 === 0
-                    ? 'text-ink-muted hover:text-[var(--accent)]'
-                    : 'text-ink-soft hover:text-ink-primary'
+                    ? 'text-[#beb1ea]/90 hover:text-white'
+                    : 'text-[#e9abb8]/85 hover:text-white'
                 }`}
               >
                 {item}

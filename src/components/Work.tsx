@@ -190,7 +190,7 @@ export function Work({ onOpenProject }: WorkProps) {
                             type="button"
                             onClick={() => onOpenProject(project.slug)}
                             style={{ backgroundColor: accent.color }}
-                            className="inline-flex h-9 items-center rounded-full px-5 text-xs font-semibold text-[#161b24] transition-transform hover:-translate-y-0.5"
+                            className="inline-flex h-9 items-center rounded-full px-5 text-xs font-semibold text-[#161b24] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-115"
                           >
                             Read case study
                           </button>
@@ -199,7 +199,7 @@ export function Work({ onOpenProject }: WorkProps) {
                               href={project.liveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs font-medium text-ink-primary transition-colors hover:opacity-80"
+                              className="text-xs font-medium text-ink-primary transition-colors hover:text-[#82b0f0]"
                             >
                               Live site
                             </a>
@@ -209,7 +209,7 @@ export function Work({ onOpenProject }: WorkProps) {
                               href={project.githubUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs font-medium text-ink-soft transition-colors hover:text-ink-primary"
+                              className="text-xs font-medium text-ink-soft transition-colors hover:text-[#82b0f0]"
                             >
                               Source code
                             </a>

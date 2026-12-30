@@ -57,15 +57,15 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      const count = isSmallScreen ? 20 : 48
+      const count = isSmallScreen ? 22 : 52
       particles = Array.from({ length: count }, (_, idx) => {
         const isHub = idx % 6 === 0
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * (isHub ? 0.28 : 0.4),
-          vy: (Math.random() - 0.5) * (isHub ? 0.28 : 0.4),
-          radius: isHub ? 2.8 : 1.5,
+          vx: (Math.random() - 0.5) * (isHub ? 0.28 : 0.38),
+          vy: (Math.random() - 0.5) * (isHub ? 0.28 : 0.38),
+          radius: isHub ? 2.6 : 1.4,
           isHub,
           pulsePhase: Math.random() * Math.PI * 2,
         }
@@ -100,15 +100,15 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           pointer.smoothY,
           340,
         )
-        aura.addColorStop(0, 'rgba(130, 176, 240, 0.12)')
-        aura.addColorStop(0.45, 'rgba(130, 176, 240, 0.035)')
+        aura.addColorStop(0, 'rgba(130, 176, 240, 0.1)')
+        aura.addColorStop(0.45, 'rgba(130, 176, 240, 0.03)')
         aura.addColorStop(1, 'rgba(130, 176, 240, 0)')
         ctx.fillStyle = aura
         ctx.fillRect(0, 0, width, height)
       }
 
-      const maxDist = isSmallScreen ? 115 : 165
-      const pointerDist = 220
+      const maxDist = isSmallScreen ? 115 : 160
+      const pointerDist = 210
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
@@ -125,11 +125,11 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           if (dist < maxDist) {
             const strength = 1 - dist / maxDist
             const hubEdge = p.isHub || q.isHub
-            const alpha = hubEdge ? strength * 0.34 : strength * 0.16
+            const alpha = hubEdge ? strength * 0.28 : strength * 0.14
             ctx.strokeStyle = hubEdge
-              ? `rgba(130, 176, 240, ${(alpha * 0.9).toFixed(3)})`
-              : `rgba(241, 244, 248, ${(alpha * 0.85).toFixed(3)})`
-            ctx.lineWidth = hubEdge ? 1 : 0.7
+              ? `rgba(130, 176, 240, ${alpha.toFixed(3)})`
+              : `rgba(218, 228, 242, ${alpha.toFixed(3)})`
+            ctx.lineWidth = hubEdge ? 0.95 : 0.65
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
             ctx.lineTo(q.x, q.y)
@@ -145,8 +145,8 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           const dist = Math.hypot(p.x - pointer.smoothX, p.y - pointer.smoothY)
           if (dist < pointerDist) {
             const strength = 1 - dist / pointerDist
-            ctx.strokeStyle = `rgba(130, 176, 240, ${(strength * 0.52).toFixed(3)})`
-            ctx.lineWidth = 1.1 + strength * 0.7
+            ctx.strokeStyle = `rgba(130, 176, 240, ${(strength * 0.46).toFixed(3)})`
+            ctx.lineWidth = 1.05 + strength * 0.55
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
             ctx.lineTo(pointer.smoothX, pointer.smoothY)
@@ -181,15 +181,15 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
         if (p.isHub) {
           const ring = 0.5 + 0.5 * Math.sin(frame * 0.03 + p.pulsePhase)
           const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11 + ring * 5)
-          halo.addColorStop(0, 'rgba(130, 176, 240, 0.38)')
+          halo.addColorStop(0, 'rgba(130, 176, 240, 0.34)')
           halo.addColorStop(1, 'rgba(130, 176, 240, 0)')
           ctx.fillStyle = halo
           ctx.beginPath()
-          ctx.arc(p.x, p.y, 11 + ring * 5, 0, Math.PI * 2)
+          ctx.arc(p.x, p.y, 10 + ring * 4, 0, Math.PI * 2)
           ctx.fill()
-          ctx.fillStyle = 'rgba(220, 235, 255, 0.88)'
+          ctx.fillStyle = 'rgba(220, 235, 255, 0.85)'
         } else {
-          ctx.fillStyle = 'rgba(241, 244, 248, 0.42)'
+          ctx.fillStyle = 'rgba(226, 234, 244, 0.38)'
         }
 
         ctx.beginPath()

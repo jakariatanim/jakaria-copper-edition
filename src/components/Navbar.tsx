@@ -165,7 +165,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                     className={`group relative inline-flex min-h-10 items-center rounded-full px-3.5 text-sm transition-all duration-200 ${
                       isActive
                         ? 'bg-white/[0.06] font-semibold text-ink-primary'
-                        : 'text-ink-muted hover:bg-white/[0.06] hover:text-ink-primary'
+                        : 'text-ink-muted hover:bg-white/[0.06] hover:text-[#82b0f0]'
                     }`}
                   >
                     {item.label}
@@ -178,7 +178,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                       />
                     ) : (
                       <span
-                        className="absolute inset-x-3.5 bottom-1.5 h-[2px] origin-left scale-x-0 rounded-full bg-[var(--accent)]/70 transition-transform duration-200 group-hover:scale-x-100"
+                        className="absolute inset-x-3.5 bottom-1.5 h-[2px] origin-left scale-x-0 rounded-full bg-[#82b0f0] transition-transform duration-200 group-hover:scale-x-100"
                         aria-hidden="true"
                       />
                     )}
