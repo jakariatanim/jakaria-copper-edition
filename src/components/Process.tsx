@@ -14,48 +14,47 @@ interface DiamondTheme {
   iconAnim: string
 }
 
-// 4 completely distinct, saturated, high-contrast hues (Purple, Blue, Emerald, Crimson)
-// — zero yellow, zero washed-out pastel bleed against white text.
+// 4 harmonious Deep Navy Charcoal accents (Iris, Sky, Mint, Soft Rose)
 const DIAMOND_THEMES: DiamondTheme[] = [
   {
-    accent: '#a855f7',
-    solidActive: '#1c102b',
-    solidIdle: '#0d0f15',
-    borderIdle: 'rgba(168, 85, 247, 0.34)',
-    glow: '0 16px 42px rgba(168, 85, 247, 0.30)',
+    accent: '#a796e0',
+    solidActive: '#262138',
+    solidIdle: '#1d2431',
+    borderIdle: 'rgba(167, 150, 224, 0.36)',
+    glow: '0 14px 34px rgba(167, 150, 224, 0.25)',
     before: 'We clarify what you need, who it serves, and ',
     highlight: 'what success looks like',
     after: '.',
     iconAnim: 'process-icon-scan',
   },
   {
-    accent: '#3b82f6',
-    solidActive: '#0d1c36',
-    solidIdle: '#0d0f15',
-    borderIdle: 'rgba(59, 130, 246, 0.34)',
-    glow: '0 16px 42px rgba(59, 130, 246, 0.30)',
+    accent: '#82b0f0',
+    solidActive: '#1c293e',
+    solidIdle: '#1d2431',
+    borderIdle: 'rgba(130, 176, 240, 0.36)',
+    glow: '0 14px 34px rgba(130, 176, 240, 0.25)',
     before: 'Screen layouts, data structure, and ',
     highlight: 'user flows mapped cleanly',
     after: '.',
     iconAnim: 'process-icon-lift',
   },
   {
-    accent: '#10b981',
-    solidActive: '#08241b',
-    solidIdle: '#0d0f15',
-    borderIdle: 'rgba(16, 185, 129, 0.34)',
-    glow: '0 16px 42px rgba(16, 185, 129, 0.28)',
+    accent: '#6ec4a6',
+    solidActive: '#182b2a',
+    solidIdle: '#1d2431',
+    borderIdle: 'rgba(110, 196, 166, 0.36)',
+    glow: '0 14px 34px rgba(110, 196, 166, 0.24)',
     before: 'Features are built, connected, and ',
     highlight: 'tested on phone and desktop',
     after: '.',
     iconAnim: 'process-icon-lift',
   },
   {
-    accent: '#f43f5e',
-    solidActive: '#2b0f18',
-    solidIdle: '#0d0f15',
-    borderIdle: 'rgba(244, 63, 94, 0.34)',
-    glow: '0 16px 42px rgba(244, 63, 94, 0.30)',
+    accent: '#e092a3',
+    solidActive: '#2f1e29',
+    solidIdle: '#1d2431',
+    borderIdle: 'rgba(224, 146, 163, 0.36)',
+    glow: '0 14px 34px rgba(224, 146, 163, 0.25)',
     before: 'Your site ships live with ',
     highlight: 'full source code & clear notes',
     after: '.',
@@ -186,7 +185,7 @@ export function Process() {
                           transform: shouldReduceMotion ? 'rotate(45deg)' : undefined,
                           backgroundColor: isCurrent ? theme.solidActive : theme.solidIdle,
                           borderColor: isCurrent ? theme.accent : theme.borderIdle,
-                          boxShadow: isCurrent ? theme.glow : '0 10px 28px rgba(0,0,0,0.45)',
+                          boxShadow: isCurrent ? theme.glow : '0 10px 26px rgba(6, 9, 14, 0.38)',
                         }}
                         className="flex h-[78px] w-[78px] items-center justify-center rounded-2xl border-2 transition-colors duration-300 lg:h-[90px] lg:w-[90px]"
                       >
@@ -263,7 +262,7 @@ export function Process() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
                 transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="font-heading text-2xl font-semibold leading-snug tracking-tight text-white lg:text-[2rem]"
+                className="font-heading text-2xl font-semibold leading-snug tracking-tight text-ink-primary lg:text-[2rem]"
               >
                 {currentTheme.before}
                 <span style={{ color: currentTheme.accent }}>{currentTheme.highlight}</span>
@@ -280,7 +279,7 @@ export function Process() {
           aria-hidden="true"
           style={{
             background:
-              'linear-gradient(180deg, rgba(168,85,247,0.65) 0%, rgba(59,130,246,0.65) 33%, rgba(16,185,129,0.65) 66%, rgba(244,63,94,0.65) 100%)',
+              'linear-gradient(180deg, rgba(167,150,224,0.65) 0%, rgba(130,176,240,0.65) 33%, rgba(110,196,166,0.65) 66%, rgba(224,146,163,0.65) 100%)',
           }}
           className="pointer-events-none absolute left-7 top-8 bottom-8 w-[2px] -translate-x-1/2 rounded-full"
         />
@@ -338,7 +337,7 @@ export function Process() {
                       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="mt-2 pb-2 font-heading text-base font-medium leading-relaxed text-white">
+                      <p className="mt-2 pb-2 font-heading text-base font-medium leading-relaxed text-ink-primary">
                         {theme.before}
                         <span style={{ color: theme.accent }}>{theme.highlight}</span>
                         {theme.after}

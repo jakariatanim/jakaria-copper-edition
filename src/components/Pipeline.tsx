@@ -20,7 +20,7 @@ interface ArchitectureStage {
   theme: StageTheme
 }
 
-// 4 refined, cool-to-crimson distinct hues — zero yellow, zero muddy orange/brown
+// 4 harmonious Deep Navy Charcoal accents (Iris, Sky, Mint, Soft Rose)
 const STAGES: ArchitectureStage[] = [
   {
     id: 'frontend',
@@ -28,12 +28,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Frontend UI',
     description: 'Fast, responsive interfaces built for clarity.',
     theme: {
-      accent: '#a855f7',
-      ink: '#c084fc',
-      accentInk: '#0b0a10',
-      screenBg: '#141022',
-      glow: 'rgba(168, 85, 247, 0.22)',
-      softBg: 'rgba(168, 85, 247, 0.12)',
+      accent: '#a796e0',
+      ink: '#beb1ea',
+      accentInk: '#161b24',
+      screenBg: '#191628',
+      glow: 'rgba(167, 150, 224, 0.2)',
+      softBg: 'rgba(167, 150, 224, 0.14)',
     },
   },
   {
@@ -42,12 +42,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Backend API',
     description: 'Clean server logic, auth, and input validation.',
     theme: {
-      accent: '#3b82f6',
-      ink: '#60a5fa',
-      accentInk: '#090d16',
-      screenBg: '#0c1629',
-      glow: 'rgba(59, 130, 246, 0.22)',
-      softBg: 'rgba(59, 130, 246, 0.12)',
+      accent: '#82b0f0',
+      ink: '#9ec4f5',
+      accentInk: '#161b24',
+      screenBg: '#131d2e',
+      glow: 'rgba(130, 176, 240, 0.2)',
+      softBg: 'rgba(130, 176, 240, 0.14)',
     },
   },
   {
@@ -56,12 +56,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Database',
     description: 'Structured storage with fast, reliable queries.',
     theme: {
-      accent: '#10b981',
-      ink: '#34d399',
-      accentInk: '#061410',
-      screenBg: '#0a1c17',
-      glow: 'rgba(16, 185, 129, 0.22)',
-      softBg: 'rgba(16, 185, 129, 0.12)',
+      accent: '#6ec4a6',
+      ink: '#8ad4b9',
+      accentInk: '#161b24',
+      screenBg: '#112220',
+      glow: 'rgba(110, 196, 166, 0.2)',
+      softBg: 'rgba(110, 196, 166, 0.14)',
     },
   },
   {
@@ -70,12 +70,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Cloud & Edge',
     description: 'Global CDN hosting, HTTPS, and zero-downtime deploy.',
     theme: {
-      accent: '#f43f5e',
-      ink: '#fb7185',
-      accentInk: '#16090d',
-      screenBg: '#1e0f17',
-      glow: 'rgba(244, 63, 94, 0.22)',
-      softBg: 'rgba(244, 63, 94, 0.12)',
+      accent: '#e092a3',
+      ink: '#e9abb8',
+      accentInk: '#161b24',
+      screenBg: '#231620',
+      glow: 'rgba(224, 146, 163, 0.2)',
+      softBg: 'rgba(224, 146, 163, 0.14)',
     },
   },
 ]
@@ -313,7 +313,13 @@ function RealisticPhone({
         {/* Live morphing UI mounted precisely inside the phone bezel */}
         <div
           className="absolute bottom-[3.6%] left-[11.2%] right-[11.4%] top-[3.1%] z-20 flex flex-col overflow-hidden rounded-[30px] px-3.5 pb-3.5 pt-2.5 transition-colors duration-400 xl:rounded-[34px] xl:px-4 xl:pb-4 xl:pt-3"
-          style={{ backgroundColor: theme.screenBg }}
+          style={{
+            backgroundColor: theme.screenBg,
+            color: '#f1f4f8',
+            ['--ink-primary' as string]: '#f1f4f8',
+            ['--ink-muted' as string]: 'rgba(241,244,248,0.8)',
+            ['--ink-soft' as string]: 'rgba(241,244,248,0.62)',
+          }}
         >
           {/* Dynamic Island pill matching the mockup */}
           <div
@@ -376,7 +382,7 @@ export function Pipeline() {
           className="absolute inset-0 h-full"
           style={{
             background:
-              'linear-gradient(90deg, #a855f7 0%, #3b82f6 34%, #10b981 67%, #f43f5e 100%)',
+              'linear-gradient(90deg, #a796e0 0%, #82b0f0 34%, #6ec4a6 67%, #e092a3 100%)',
           }}
         />
         {!shouldReduceMotion && (
@@ -437,7 +443,7 @@ export function Pipeline() {
                 </span>
 
                 <h3
-                  style={{ color: isCurrent ? '#f8f8f6' : 'var(--ink-primary)' }}
+                  style={{ color: isCurrent ? '#f1f4f8' : 'var(--ink-primary)' }}
                   className={`mt-2.5 font-heading text-2xl font-semibold tracking-tight transition-[color,opacity,transform] duration-250 xl:text-[1.75rem] ${
                     isRevealed && !isCurrent ? 'opacity-45' : 'opacity-100'
                   } ${isCurrent && !shouldReduceMotion ? '-translate-y-0.5' : ''}`}

@@ -24,39 +24,39 @@ interface MilestoneTheme {
   textGlow: string
 }
 
-// Distinct saturated hues matching the Work Process palette (Purple, Emerald, Blue, Crimson)
+// 4 harmonious Deep Navy Charcoal accents (Iris, Mint, Sky, Soft Rose)
 const MILESTONE_THEMES: MilestoneTheme[] = [
   {
-    dot: '#a855f7',
-    ink: '#c084fc',
-    solidActive: '#1c102b',
-    glow: '0 0 26px rgba(168, 85, 247, 0.65)',
-    orb: 'rgba(168, 85, 247, 0.24)',
-    textGlow: '0 0 30px rgba(168, 85, 247, 0.4)',
+    dot: '#a796e0',
+    ink: '#beb1ea',
+    solidActive: '#262138',
+    glow: '0 0 22px rgba(167, 150, 224, 0.42)',
+    orb: 'rgba(167, 150, 224, 0.2)',
+    textGlow: '0 0 24px rgba(167, 150, 224, 0.26)',
   },
   {
-    dot: '#10b981',
-    ink: '#34d399',
-    solidActive: '#08241b',
-    glow: '0 0 26px rgba(16, 185, 129, 0.6)',
-    orb: 'rgba(16, 185, 129, 0.22)',
-    textGlow: '0 0 30px rgba(16, 185, 129, 0.36)',
+    dot: '#6ec4a6',
+    ink: '#8ad4b9',
+    solidActive: '#182b2a',
+    glow: '0 0 22px rgba(110, 196, 166, 0.42)',
+    orb: 'rgba(110, 196, 166, 0.2)',
+    textGlow: '0 0 24px rgba(110, 196, 166, 0.26)',
   },
   {
-    dot: '#3b82f6',
-    ink: '#60a5fa',
-    solidActive: '#0d1c36',
-    glow: '0 0 26px rgba(59, 130, 246, 0.6)',
-    orb: 'rgba(59, 130, 246, 0.22)',
-    textGlow: '0 0 30px rgba(59, 130, 246, 0.36)',
+    dot: '#82b0f0',
+    ink: '#9ec4f5',
+    solidActive: '#1c293e',
+    glow: '0 0 22px rgba(130, 176, 240, 0.42)',
+    orb: 'rgba(130, 176, 240, 0.2)',
+    textGlow: '0 0 24px rgba(130, 176, 240, 0.26)',
   },
   {
-    dot: '#f43f5e',
-    ink: '#fb7185',
-    solidActive: '#2b0f18',
-    glow: '0 0 26px rgba(244, 63, 94, 0.6)',
-    orb: 'rgba(244, 63, 94, 0.22)',
-    textGlow: '0 0 30px rgba(244, 63, 94, 0.36)',
+    dot: '#e092a3',
+    ink: '#e9abb8',
+    solidActive: '#2f1e29',
+    glow: '0 0 22px rgba(224, 146, 163, 0.42)',
+    orb: 'rgba(224, 146, 163, 0.2)',
+    textGlow: '0 0 24px rgba(224, 146, 163, 0.26)',
   },
 ]
 
@@ -66,9 +66,9 @@ interface TimelineEntry extends CredentialItem {
 }
 
 const BIO_HIGHLIGHTS: Array<{ phrase: string; color: string; delay: string }> = [
-  { phrase: 'clear thinking', color: '#f0a84b', delay: '0s' },
-  { phrase: 'honest communication', color: '#60a5fa', delay: '1.1s' },
-  { phrase: 'solid on every screen', color: '#34d399', delay: '2.2s' },
+  { phrase: 'clear thinking', color: '#82b0f0', delay: '0s' },
+  { phrase: 'honest communication', color: '#a796e0', delay: '1.1s' },
+  { phrase: 'solid on every screen', color: '#6ec4a6', delay: '2.2s' },
 ]
 
 function renderHighlightedBio(bio: string, reducedMotion: boolean) {
@@ -234,7 +234,7 @@ export function About() {
             scaleX: shouldReduceMotion ? 1 : headerLineScale,
             transformOrigin: '0% 50%',
             background:
-              'linear-gradient(90deg, #f0a84b 0%, #a855f7 38%, #10b981 68%, #3b82f6 100%)',
+              'linear-gradient(90deg, #a796e0 0%, #82b0f0 34%, #6ec4a6 67%, #e092a3 100%)',
           }}
           className="absolute inset-0 h-full"
         />
@@ -365,7 +365,7 @@ export function About() {
                         style={{
                           color: isCurrent
                             ? entry.theme.ink
-                            : 'rgba(245, 244, 239, 0.48)',
+                            : 'rgba(241, 244, 248, 0.48)',
                         }}
                       >
                         {entry.year}
@@ -414,7 +414,7 @@ export function About() {
               scaleY: shouldReduceMotion ? 1 : smoothSpine,
               transformOrigin: '50% 0%',
               background:
-                'linear-gradient(180deg, #a855f7 0%, #10b981 36%, #3b82f6 68%, #f43f5e 100%)',
+                'linear-gradient(180deg, #a796e0 0%, #6ec4a6 36%, #82b0f0 68%, #e092a3 100%)',
             }}
             className="pointer-events-none absolute bottom-12 left-[11px] top-12 w-[2px] rounded-full"
           />
@@ -529,11 +529,11 @@ export function About() {
                             setHoveredIndex((curr) => (curr === idx ? null : curr))
                           }
                           aria-pressed={isActive}
-                          className="block w-full rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[#090a0e]"
+                          className="block w-full rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[#161b24]"
                         >
                           <h3
                             style={{
-                              color: isActive ? '#ffffff' : 'var(--ink-primary)',
+                              color: isActive ? entry.theme.ink : 'var(--ink-primary)',
                             }}
                             className="font-heading text-xl font-semibold leading-snug tracking-tight transition-colors duration-250 sm:text-[1.45rem]"
                           >

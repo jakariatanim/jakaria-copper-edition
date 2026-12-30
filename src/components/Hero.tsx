@@ -59,7 +59,7 @@ function MouseCompassStamp() {
           />
         </defs>
         <text
-          fill="rgba(245, 244, 239, 0.74)"
+          fill="rgba(241, 244, 248, 0.72)"
           fontSize="8.3"
           fontFamily="JetBrains Mono, monospace"
           letterSpacing="1.65"
@@ -73,12 +73,12 @@ function MouseCompassStamp() {
       <svg
         ref={svgRef}
         viewBox="0 0 48 48"
-        className="absolute h-12 w-12 rounded-full border border-[var(--accent)]/60 bg-[var(--surface-drawer)]/95 shadow-[0_0_22px_rgba(240,168,75,0.24)]"
+        className="absolute h-12 w-12 rounded-full border border-[#82b0f0]/50 bg-[#141922]/95 shadow-[0_0_20px_rgba(130,176,240,0.2)]"
       >
         <path
           ref={arrowRef}
           d="M24 11 L30 31 L24 26 L18 31 Z"
-          fill="#f0a84b"
+          fill="#82b0f0"
           transform="rotate(35 24 24)"
         />
       </svg>

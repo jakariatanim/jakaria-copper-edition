@@ -100,9 +100,9 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           pointer.smoothY,
           340,
         )
-        aura.addColorStop(0, 'rgba(240, 168, 75, 0.16)')
-        aura.addColorStop(0.45, 'rgba(240, 168, 75, 0.05)')
-        aura.addColorStop(1, 'rgba(240, 168, 75, 0)')
+        aura.addColorStop(0, 'rgba(130, 176, 240, 0.12)')
+        aura.addColorStop(0.45, 'rgba(130, 176, 240, 0.035)')
+        aura.addColorStop(1, 'rgba(130, 176, 240, 0)')
         ctx.fillStyle = aura
         ctx.fillRect(0, 0, width, height)
       }
@@ -127,8 +127,8 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
             const hubEdge = p.isHub || q.isHub
             const alpha = hubEdge ? strength * 0.34 : strength * 0.16
             ctx.strokeStyle = hubEdge
-              ? `rgba(240, 168, 75, ${alpha.toFixed(3)})`
-              : `rgba(245, 244, 239, ${alpha.toFixed(3)})`
+              ? `rgba(130, 176, 240, ${(alpha * 0.9).toFixed(3)})`
+              : `rgba(241, 244, 248, ${(alpha * 0.85).toFixed(3)})`
             ctx.lineWidth = hubEdge ? 1 : 0.7
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
@@ -145,7 +145,7 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           const dist = Math.hypot(p.x - pointer.smoothX, p.y - pointer.smoothY)
           if (dist < pointerDist) {
             const strength = 1 - dist / pointerDist
-            ctx.strokeStyle = `rgba(240, 168, 75, ${(strength * 0.62).toFixed(3)})`
+            ctx.strokeStyle = `rgba(130, 176, 240, ${(strength * 0.52).toFixed(3)})`
             ctx.lineWidth = 1.1 + strength * 0.7
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
@@ -165,9 +165,9 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           const x = a.x + (b.x - a.x) * pulse.progress
           const y = a.y + (b.y - a.y) * pulse.progress
           const glow = ctx.createRadialGradient(x, y, 0, x, y, 9)
-          glow.addColorStop(0, 'rgba(255, 220, 164, 0.92)')
-          glow.addColorStop(0.45, 'rgba(240, 168, 75, 0.45)')
-          glow.addColorStop(1, 'rgba(240, 168, 75, 0)')
+          glow.addColorStop(0, 'rgba(220, 235, 255, 0.9)')
+          glow.addColorStop(0.45, 'rgba(130, 176, 240, 0.4)')
+          glow.addColorStop(1, 'rgba(130, 176, 240, 0)')
           ctx.fillStyle = glow
           ctx.beginPath()
           ctx.arc(x, y, 9, 0, Math.PI * 2)
@@ -181,15 +181,15 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
         if (p.isHub) {
           const ring = 0.5 + 0.5 * Math.sin(frame * 0.03 + p.pulsePhase)
           const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11 + ring * 5)
-          halo.addColorStop(0, 'rgba(240, 168, 75, 0.5)')
-          halo.addColorStop(1, 'rgba(240, 168, 75, 0)')
+          halo.addColorStop(0, 'rgba(130, 176, 240, 0.38)')
+          halo.addColorStop(1, 'rgba(130, 176, 240, 0)')
           ctx.fillStyle = halo
           ctx.beginPath()
           ctx.arc(p.x, p.y, 11 + ring * 5, 0, Math.PI * 2)
           ctx.fill()
-          ctx.fillStyle = 'rgba(255, 220, 164, 0.9)'
+          ctx.fillStyle = 'rgba(220, 235, 255, 0.88)'
         } else {
-          ctx.fillStyle = 'rgba(245, 244, 239, 0.46)'
+          ctx.fillStyle = 'rgba(241, 244, 248, 0.42)'
         }
 
         ctx.beginPath()

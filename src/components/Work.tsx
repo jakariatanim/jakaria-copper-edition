@@ -9,30 +9,30 @@ interface ProjectAccent {
   category: string
 }
 
-// 4 completely distinct, cool-to-crimson hues matching our unified portfolio palette (zero yellow/orange)
+// 4 harmonious Deep Navy Charcoal accents (Mint, Sky, Iris, Soft Rose)
 const PROJECT_ACCENTS: Record<string, ProjectAccent> = {
   naturique: {
-    color: '#10b981',
-    ink: '#34d399',
-    glow: 'rgba(16, 185, 129, 0.22)',
+    color: '#6ec4a6',
+    ink: '#8ad4b9',
+    glow: 'rgba(110, 196, 166, 0.2)',
     category: 'Organic food e-commerce',
   },
   nexora: {
-    color: '#3b82f6',
-    ink: '#60a5fa',
-    glow: 'rgba(59, 130, 246, 0.22)',
+    color: '#82b0f0',
+    ink: '#9ec4f5',
+    glow: 'rgba(130, 176, 240, 0.2)',
     category: 'Electronics storefront & API',
   },
   'taaruf-mbti': {
-    color: '#a855f7',
-    ink: '#c084fc',
-    glow: 'rgba(168, 85, 247, 0.22)',
+    color: '#a796e0',
+    ink: '#beb1ea',
+    glow: 'rgba(167, 150, 224, 0.2)',
     category: 'Bilingual personality portal',
   },
   'bengal-brews': {
-    color: '#f43f5e',
-    ink: '#fb7185',
-    glow: 'rgba(244, 63, 94, 0.22)',
+    color: '#e092a3',
+    ink: '#e9abb8',
+    glow: 'rgba(224, 146, 163, 0.2)',
     category: 'Specialty coffee & bakery',
   },
 }
@@ -80,7 +80,7 @@ export function Work({ onOpenProject }: WorkProps) {
           className="absolute inset-0 h-full"
           style={{
             background:
-              'linear-gradient(90deg, #10b981 0%, #3b82f6 34%, #a855f7 67%, #f43f5e 100%)',
+              'linear-gradient(90deg, #6ec4a6 0%, #82b0f0 34%, #a796e0 67%, #e092a3 100%)',
           }}
         />
         {!shouldReduceMotion && (
@@ -190,7 +190,7 @@ export function Work({ onOpenProject }: WorkProps) {
                             type="button"
                             onClick={() => onOpenProject(project.slug)}
                             style={{ backgroundColor: accent.color }}
-                            className="inline-flex h-9 items-center rounded-full px-5 text-xs font-semibold text-[#090a0e] transition-transform hover:-translate-y-0.5"
+                            className="inline-flex h-9 items-center rounded-full px-5 text-xs font-semibold text-[#161b24] transition-transform hover:-translate-y-0.5"
                           >
                             Read case study
                           </button>
@@ -256,9 +256,9 @@ export function Work({ onOpenProject }: WorkProps) {
                 }}
                 style={{
                   borderColor: `${activeAccent.color}55`,
-                  boxShadow: `0 28px 80px rgba(0,0,0,0.58), 0 0 42px ${activeAccent.glow}`,
+                  boxShadow: `0 26px 72px rgba(6, 9, 14, 0.56), 0 0 38px ${activeAccent.glow}`,
                 }}
-                className="group relative z-10 cursor-pointer overflow-hidden rounded-2xl border bg-[#111319] transition-[border-color,box-shadow] duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="group relative z-10 cursor-pointer overflow-hidden rounded-2xl border bg-[#171e28] transition-[border-color,box-shadow] duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -269,7 +269,7 @@ export function Work({ onOpenProject }: WorkProps) {
                     transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <div
-                      className="flex h-9 items-center justify-between border-b border-white/10 bg-[#151821] px-4"
+                      className="flex h-9 items-center justify-between border-b border-white/12 bg-[#141a24] px-4"
                       aria-hidden="true"
                     >
                       <div className="flex items-center gap-1.5">
@@ -322,10 +322,10 @@ export function Work({ onOpenProject }: WorkProps) {
                   }
                 }}
                 style={{ borderColor: `${accent.color}50` }}
-                className="overflow-hidden rounded-xl border bg-[#111319]"
+                className="overflow-hidden rounded-xl border bg-[#171e28]"
               >
                 <div
-                  className="flex h-7 items-center justify-between border-b border-white/10 bg-[#151821] px-3"
+                  className="flex h-7 items-center justify-between border-b border-white/12 bg-[#141a24] px-3"
                   aria-hidden="true"
                 >
                   <div className="flex items-center gap-1.5">
@@ -360,7 +360,7 @@ export function Work({ onOpenProject }: WorkProps) {
                     type="button"
                     onClick={() => onOpenProject(project.slug)}
                     style={{ backgroundColor: accent.color }}
-                    className="inline-flex h-9 items-center rounded-full px-4 text-xs font-semibold text-[#090a0e]"
+                    className="inline-flex h-9 items-center rounded-full px-4 text-xs font-semibold text-[#161b24]"
                   >
                     Read case study
                   </button>

@@ -137,7 +137,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
         animate={{ opacity: 1 }}
         exit={shouldReduceMotion ? undefined : { opacity: 0 }}
         transition={{ duration: 0.24 }}
-        className="fixed inset-0 bg-[#050608]/85 backdrop-blur-sm"
+        className="fixed inset-0 bg-[#0a0d13]/85 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -149,10 +149,10 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={shouldReduceMotion ? undefined : { opacity: 0, y: 16, scale: 0.985 }}
         transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 flex h-full w-full max-w-[1160px] flex-col overflow-hidden border border-white/10 bg-[#0e1015] sm:h-[90vh] sm:rounded-2xl"
+        className="relative z-10 flex h-full w-full max-w-[1160px] flex-col overflow-hidden border border-white/10 bg-[#141922] sm:h-[90vh] sm:rounded-2xl"
       >
         {/* Quiet top bar: breadcrumb + plain text controls */}
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/8 px-5 sm:px-8">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-5 sm:px-8">
           <p className="text-sm text-ink-soft">
             <span>Selected work</span>
             <span className="mx-2 text-white/25">/</span>
@@ -172,7 +172,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               type="button"
               onClick={onClose}
               aria-label="Close case study"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-white/6 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-white/8 hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
             >
               <svg
                 className="h-4 w-4"
@@ -196,7 +196,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
         >
           <div className="mx-auto max-w-[980px] px-5 py-10 sm:px-10 sm:py-12">
             {/* Editorial hero header */}
-            <header className="flex flex-col justify-between gap-6 border-b border-white/8 pb-8 md:flex-row md:items-end">
+            <header className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end">
               <div className="max-w-2xl">
                 <p className="text-sm text-ink-soft">
                   {project.role}
@@ -220,7 +220,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center rounded-lg bg-[#f5f4ef] px-5 text-sm font-medium text-[#090a0e] transition-colors hover:bg-white"
+                    className="inline-flex h-10 items-center rounded-lg bg-[var(--accent)] px-5 text-sm font-medium text-[var(--accent-ink)] transition-colors hover:opacity-90"
                   >
                     Visit live site
                   </a>
@@ -242,7 +242,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
             <div className="mt-8">
               <div className="overflow-hidden rounded-xl border border-white/10 bg-[#14171e]">
                 <div
-                  className="flex h-8 items-center justify-between border-b border-white/8 bg-[#181b23] px-4"
+                  className="flex h-8 items-center justify-between border-b border-white/10 bg-[#181b23] px-4"
                   aria-hidden="true"
                 >
                   <div className="flex items-center gap-1.5">
@@ -274,7 +274,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
               {/* Clean underline view switcher — zero bordered thumbnail boxes */}
               {slides.length > 1 && (
                 <div
-                  className="mt-4 flex flex-wrap items-center gap-6 border-b border-white/8"
+                  className="mt-4 flex flex-wrap items-center gap-6 border-b border-white/10"
                   role="tablist"
                   aria-label={`${shortTitle} screens`}
                 >
@@ -317,7 +317,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
                   <p className="mt-2 text-sm leading-relaxed text-ink-muted">{project.summary}</p>
                 </div>
 
-                <div className="border-t border-white/8 pt-6">
+                <div className="border-t border-white/10 pt-6">
                   <h3 className="text-xs font-medium text-ink-soft">Stack</h3>
                   <ul className="mt-2.5 space-y-1.5 text-sm text-ink-primary">
                     {project.tags.map((tag) => (
@@ -327,7 +327,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
                 </div>
 
                 {host && (
-                  <div className="border-t border-white/8 pt-6">
+                  <div className="border-t border-white/10 pt-6">
                     <h3 className="text-xs font-medium text-ink-soft">Deployment</h3>
                     <p className="mt-2 font-mono text-xs text-ink-muted">{host}</p>
                   </div>
@@ -336,7 +336,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
 
               <article className="space-y-8 lg:col-span-8">
                 {narrative.map((item) => (
-                  <div key={item.heading} className="border-t border-white/8 pt-6 first:border-t-0 first:pt-0">
+                  <div key={item.heading} className="border-t border-white/10 pt-6 first:border-t-0 first:pt-0">
                     <h3 className="font-heading text-lg font-medium text-ink-primary">
                       {item.heading}
                     </h3>
@@ -351,7 +351,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
         </div>
 
         {/* Minimal footer bar */}
-        <div className="flex h-14 shrink-0 items-center justify-between border-t border-white/8 px-5 sm:px-8">
+        <div className="flex h-14 shrink-0 items-center justify-between border-t border-white/10 px-5 sm:px-8">
           <button
             type="button"
             onClick={onClose}

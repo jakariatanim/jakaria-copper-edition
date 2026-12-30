@@ -9,30 +9,30 @@ interface ServicePalette {
   kicker: string
 }
 
-// 4 clean, cool-to-crimson distinct hues — zero yellow, zero muddy orange/brown
+// 4 harmonious Deep Navy Charcoal accents (Iris, Sky, Mint, Soft Rose)
 const SERVICE_PALETTES: Record<string, ServicePalette> = {
   websites: {
-    accent: '#a855f7',
-    ink: '#c084fc',
-    wash: 'rgba(168, 85, 247, 0.08)',
+    accent: '#a796e0',
+    ink: '#beb1ea',
+    wash: 'rgba(167, 150, 224, 0.1)',
     kicker: 'Launch',
   },
   'web-apps': {
-    accent: '#3b82f6',
-    ink: '#60a5fa',
-    wash: 'rgba(59, 130, 246, 0.08)',
+    accent: '#82b0f0',
+    ink: '#9ec4f5',
+    wash: 'rgba(130, 176, 240, 0.1)',
     kicker: 'Software',
   },
   integrations: {
-    accent: '#10b981',
-    ink: '#34d399',
-    wash: 'rgba(16, 185, 129, 0.08)',
+    accent: '#6ec4a6',
+    ink: '#8ad4b9',
+    wash: 'rgba(110, 196, 166, 0.1)',
     kicker: 'Workflows',
   },
   handover: {
-    accent: '#f43f5e',
-    ink: '#fb7185',
-    wash: 'rgba(244, 63, 94, 0.08)',
+    accent: '#e092a3',
+    ink: '#e9abb8',
+    wash: 'rgba(224, 146, 163, 0.1)',
     kicker: 'Quality',
   },
 }
@@ -86,7 +86,7 @@ export function Services({ onNavigate }: ServicesProps) {
           className="absolute inset-0 h-full"
           style={{
             background:
-              'linear-gradient(90deg, #a855f7 0%, #3b82f6 34%, #10b981 67%, #f43f5e 100%)',
+              'linear-gradient(90deg, #a796e0 0%, #82b0f0 34%, #6ec4a6 67%, #e092a3 100%)',
           }}
         />
         {!shouldReduceMotion && (
