@@ -41,11 +41,16 @@ const FALLBACK_PALETTE: ServicePalette = SERVICE_PALETTES.websites
 
 function DiamondBullet({ color }: { color: string }) {
   return (
-    <span
+    <svg
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke={color}
+      strokeWidth="1.4"
+      className="h-3 w-3 shrink-0"
       aria-hidden="true"
-      style={{ borderColor: color }}
-      className="h-2 w-2 shrink-0 rotate-45 border-[1.5px]"
-    />
+    >
+      <polygon points="6,1.5 10.5,6 6,10.5 1.5,6" />
+    </svg>
   )
 }
 
