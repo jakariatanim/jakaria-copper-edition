@@ -1,21 +1,43 @@
-import { useCallback, useRef, useState } from 'react'
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from 'motion/react'
+import { useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { projects } from '../content'
-import { useStickyStepWheel } from '../hooks/useStickyStepWheel'
-import { isProgrammaticNavigation, smoothScrollTo } from '../lib/scroll'
 
-const PROJECT_CATEGORY: Record<string, string> = {
-  naturique: 'Organic food e-commerce',
-  nexora: 'Electronics storefront & API',
-  'taaruf-mbti': 'Bilingual personality portal',
-  'bengal-brews': 'Specialty coffee & bakery',
+interface ProjectAccent {
+  color: string
+  ink: string
+  glow: string
+  category: string
 }
+
+// 4 completely distinct, cool-to-crimson hues matching our unified portfolio palette (zero yellow/orange)
+const PROJECT_ACCENTS: Record<string, ProjectAccent> = {
+  naturique: {
+    color: '#10b981',
+    ink: '#34d399',
+    glow: 'rgba(16, 185, 129, 0.22)',
+    category: 'Organic food e-commerce',
+  },
+  nexora: {
+    color: '#3b82f6',
+    ink: '#60a5fa',
+    glow: 'rgba(59, 130, 246, 0.22)',
+    category: 'Electronics storefront & API',
+  },
+  'taaruf-mbti': {
+    color: '#a855f7',
+    ink: '#c084fc',
+    glow: 'rgba(168, 85, 247, 0.22)',
+    category: 'Bilingual personality portal',
+  },
+  'bengal-brews': {
+    color: '#f43f5e',
+    ink: '#fb7185',
+    glow: 'rgba(244, 63, 94, 0.22)',
+    category: 'Specialty coffee & bakery',
+  },
+}
+
+const DEFAULT_ACCENT: ProjectAccent = PROJECT_ACCENTS.naturique
 
 function getHostname(url: string): string {
   try {
@@ -30,200 +52,197 @@ interface WorkProps {
 }
 
 export function Work({ onOpenProject }: WorkProps) {
-  const shouldReduceMotion = useReducedMotion()
-  const trackRef = useRef<HTMLDivElement>(null)
-  const steppingUntilRef = useRef(0)
-  const targetStepRef = useRef<number | null>(null)
+  const shouldReduceMotion = Boolean(useReducedMotion())
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
 
-  const [activeIndex, setActiveIndex] = useState(0)
-
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ['start start', 'end end'],
-  })
-
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    if (isProgrammaticNavigation()) return
-    const now = performance.now()
-    const raw = Math.min(projects.length - 1, Math.max(0, Math.floor(latest * projects.length)))
-
-    if (now < steppingUntilRef.current) {
-      // Clear lock early once scroll genuinely enters the target step band
-      if (targetStepRef.current !== null && raw === targetStepRef.current) {
-        const bandCenter = (targetStepRef.current + 0.5) / projects.length
-        if (Math.abs(latest - bandCenter) < 0.06) {
-          steppingUntilRef.current = 0
-          targetStepRef.current = null
-        }
-      }
-      return
-    }
-
-    targetStepRef.current = null
-    setActiveIndex(raw)
-  })
-
-  const scrollToProject = useCallback(
-    (index: number) => {
-      const clamped = Math.min(projects.length - 1, Math.max(0, index))
-      // Lock scrollYProgress feedback long enough for Lenis easing to settle cleanly inside the band
-      steppingUntilRef.current = performance.now() + 760
-      targetStepRef.current = clamped
-      setActiveIndex(clamped)
-
-      const el = trackRef.current
-      if (!el || window.innerWidth < 1024) return
-      const rect = el.getBoundingClientRect()
-      const scrollable = el.offsetHeight - window.innerHeight
-      if (scrollable <= 0) return
-
-      // Aim strictly at the center of each step band (0.125, 0.375, 0.625, 0.875)
-      // so the last step (index 3) never hovers near the 0.75 boundary and bounces back to 3.
-      const bandCenter = (clamped + 0.5) / projects.length
-      const targetTop = window.scrollY + rect.top + bandCenter * scrollable
-      smoothScrollTo(targetTop, {
-        duration: 0.46,
-        reducedMotion: Boolean(shouldReduceMotion),
-      })
-    },
-    [shouldReduceMotion],
-  )
-
-  useStickyStepWheel({
-    trackRef,
-    totalSteps: projects.length,
-    currentStep: activeIndex,
-    onStepChange: scrollToProject,
-    disabled: Boolean(shouldReduceMotion),
-  })
-
-  const activeProject = projects[activeIndex] ?? projects[0]
-  const activeCategory = PROJECT_CATEGORY[activeProject.slug] ?? activeProject.role
-  const activeHost = getHostname(activeProject.liveUrl)
-  const hasGithub = !activeProject.isRepoPrivate && Boolean(activeProject.githubUrl.trim())
-  const hasLive = Boolean(activeProject.liveUrl.trim())
+  const isRevealed = hoveredIndex !== null
+  const activeProject = isRevealed ? (projects[hoveredIndex] ?? projects[0]) : null
+  const activeAccent = activeProject
+    ? (PROJECT_ACCENTS[activeProject.slug] ?? DEFAULT_ACCENT)
+    : DEFAULT_ACCENT
+  const activeHost = activeProject ? getHostname(activeProject.liveUrl) : ''
 
   return (
     <section
       id="work"
       aria-labelledby="work-heading"
-      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-16 sm:px-6 lg:px-10 lg:py-0"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-20 sm:px-6 lg:px-10 lg:py-28"
     >
-      {/* Desktop: Quiet sticky split-screen showcase (unified obsidian + copper craft) */}
-      <div
-        ref={trackRef}
-        className={`hidden lg:block ${shouldReduceMotion ? 'py-20' : 'relative h-[300vh]'}`}
+      {/* Unified single-line 44px section heading + chromatic shimmer hairline */}
+      <h2
+        id="work-heading"
+        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
+        Selected Work
+      </h2>
+      <div className="relative mt-4 h-px w-full overflow-hidden bg-white/10" aria-hidden="true">
         <div
-          className={
-            shouldReduceMotion
-              ? 'flex flex-col justify-center'
-              : 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-20 pb-12'
-          }
+          className="absolute inset-0 h-full"
+          style={{
+            background:
+              'linear-gradient(90deg, #10b981 0%, #3b82f6 34%, #a855f7 67%, #f43f5e 100%)',
+          }}
+        />
+        {!shouldReduceMotion && (
+          <div
+            className="about-header-beam absolute inset-y-0 left-0 w-1/4"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.9) 50%, transparent 100%)',
+            }}
+          />
+        )}
+      </div>
+
+      {/* Desktop: Option 1 Quiet Index -> Split Reveal (no default image stuck open, zero scroll-lock) */}
+      <div
+        className="mt-12 hidden min-h-[420px] lg:flex lg:items-center lg:gap-12 xl:gap-16"
+        onMouseLeave={() => setHoveredIndex(null)}
+      >
+        {/* Left / Quiet Index hairline rows */}
+        <motion.ul
+          layout={!shouldReduceMotion}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          className={`divide-y divide-white/10 border-y border-white/10 transition-[width] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isRevealed ? 'w-[42%] shrink-0' : 'w-full'
+          }`}
         >
-          {/* Minimal unified 1-line header bar */}
-          <div className="mb-10 flex items-center justify-between border-b border-white/10 pb-4">
-            <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]">
-              Selected Work
-            </h2>
+          {projects.map((project, idx) => {
+            const accent = PROJECT_ACCENTS[project.slug] ?? DEFAULT_ACCENT
+            const isCurrent = hoveredIndex === idx
+            const isDimmed = isRevealed && !isCurrent
+            const shortTitle = project.title.split(' — ')[0]
+            const hasGithub = !project.isRepoPrivate && Boolean(project.githubUrl.trim())
+            const hasLive = Boolean(project.liveUrl.trim())
 
-            {/* Quiet horizontal step lines */}
-            <div className="flex items-center gap-2" role="tablist" aria-label="Selected projects">
-              {projects.map((p, idx) => {
-                const active = idx === activeIndex
-                return (
-                  <button
-                    key={p.slug}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-label={p.title}
-                    onClick={() => scrollToProject(idx)}
-                    className="py-2 focus-visible:outline-none"
-                  >
-                    <span
-                      className={`block h-[2px] rounded-full transition-[width,background-color] duration-300 ${
-                        active ? 'w-12 bg-[var(--accent)]' : 'w-6 bg-white/18 hover:bg-white/35'
-                      }`}
-                    />
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+            return (
+              <li
+                key={project.slug}
+                onMouseEnter={() => setHoveredIndex(idx)}
+                className="relative"
+              >
+                {/* Sliding vertical color marker */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    backgroundColor: accent.color,
+                    transform: `scaleY(${isCurrent ? 1 : 0})`,
+                  }}
+                  className="pointer-events-none absolute -left-3 top-5 bottom-5 w-[2.5px] rounded-full transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                />
 
-          <div className="grid grid-cols-12 items-center gap-12 xl:gap-16">
-            {/* Left column: calm editorial typography, zero pill boxes, zero arrow spam */}
-            <div className="col-span-5">
-              <div className="min-h-[248px]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeProject.slug}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={shouldReduceMotion ? undefined : { opacity: 0, y: -14 }}
-                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <p className="text-sm text-ink-soft">
-                      {activeCategory}
-                      <span className="mx-2 text-white/25">·</span>
-                      <span>{activeProject.status}</span>
-                    </p>
+                {/* Soft unclipped color wash behind active row */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    background: `radial-gradient(ellipse at 18% 50%, ${accent.glow} 0%, transparent 72%)`,
+                    opacity: isCurrent ? 0.55 : 0,
+                  }}
+                  className="pointer-events-none absolute -inset-x-3 inset-y-0 transition-opacity duration-300"
+                />
 
-                    <h3
-                      id="work-heading"
-                      className="mt-3 font-heading text-4xl font-semibold leading-[1.06] tracking-tight text-ink-primary xl:text-6xl"
-                    >
-                      {activeProject.title.split(' — ')[0]}
-                    </h3>
-
-                    <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-muted">
-                      {activeProject.summary}
-                    </p>
-
-                    <p className="mt-5 font-mono text-xs text-ink-soft">
-                      {activeProject.tags.slice(0, 4).join(' · ')}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Quiet action row: one solid off-white button + calm text links */}
-              <div className="mt-8 flex flex-wrap items-center gap-6 border-t border-white/10 pt-6">
-                <button
-                  type="button"
-                  onClick={() => onOpenProject(activeProject.slug)}
-                  className="inline-flex h-10 items-center rounded-lg bg-[#f5f4ef] px-5 text-sm font-medium text-[#090a0e] transition-colors duration-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#090a0e]"
+                <div
+                  style={{ opacity: isDimmed ? 0.42 : 1 }}
+                  className={`relative transition-[padding,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isCurrent ? 'py-6' : 'py-7'
+                  } ${isCurrent && !shouldReduceMotion ? 'translate-x-1.5' : ''}`}
                 >
-                  Read case study
-                </button>
-
-                {hasLive && (
-                  <a
-                    href={activeProject.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-medium text-ink-muted transition-colors hover:text-ink-primary"
+                  <button
+                    type="button"
+                    onClick={() => onOpenProject(project.slug)}
+                    onFocus={() => setHoveredIndex(idx)}
+                    className="flex w-full items-baseline justify-between gap-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   >
-                    Live site
-                  </a>
-                )}
+                    <h3
+                      style={{ color: isCurrent ? accent.ink : 'var(--ink-primary)' }}
+                      className={`font-heading font-semibold tracking-tight transition-[color,font-size] duration-250 ${
+                        isRevealed
+                          ? 'text-xl xl:text-2xl'
+                          : 'text-2xl xl:text-[1.85rem]'
+                      }`}
+                    >
+                      {shortTitle}
+                    </h3>
+                    <span
+                      style={{ color: isCurrent ? accent.ink : undefined }}
+                      className={`shrink-0 text-xs transition-colors duration-250 ${
+                        isCurrent ? 'font-medium' : 'text-ink-soft'
+                      }`}
+                    >
+                      {accent.category}
+                    </span>
+                  </button>
 
-                {hasGithub && (
-                  <a
-                    href={activeProject.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-medium text-ink-soft transition-colors hover:text-ink-primary"
-                  >
-                    Source code
-                  </a>
-                )}
-              </div>
-            </div>
+                  <AnimatePresence initial={false}>
+                    {isCurrent && (
+                      <motion.div
+                        initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="mt-2.5 max-w-md text-sm leading-relaxed text-ink-muted">
+                          {project.summary}
+                        </p>
+                        <div className="mt-4 flex flex-wrap items-center gap-5">
+                          <button
+                            type="button"
+                            onClick={() => onOpenProject(project.slug)}
+                            style={{ backgroundColor: accent.color }}
+                            className="inline-flex h-9 items-center rounded-full px-5 text-xs font-semibold text-[#090a0e] transition-transform hover:-translate-y-0.5"
+                          >
+                            Read case study
+                          </button>
+                          {hasLive && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-medium text-ink-primary transition-colors hover:opacity-80"
+                            >
+                              Live site
+                            </a>
+                          )}
+                          {hasGithub && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-medium text-ink-soft transition-colors hover:text-ink-primary"
+                            >
+                              Source code
+                            </a>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </li>
+            )
+          })}
+        </motion.ul>
 
-            {/* Right column: single matte obsidian plate frame (zero colored glow, zero nested borders) */}
-            <div className="col-span-7">
+        {/* Right: Single crisp browser-framed preview (reveals ONLY on hover/focus) */}
+        <AnimatePresence mode="popLayout">
+          {isRevealed && activeProject && (
+            <motion.div
+              key="work-preview-stage"
+              initial={shouldReduceMotion ? false : { opacity: 0, x: 32, scale: 0.96 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, x: 24, scale: 0.96 }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              className="relative flex-1"
+            >
+              <div
+                aria-hidden="true"
+                style={{
+                  background: `radial-gradient(circle at 50% 50%, ${activeAccent.glow} 0%, transparent 68%)`,
+                }}
+                className="pointer-events-none absolute -inset-12 -z-0 transition-[background] duration-500"
+              />
+
               <div
                 role="button"
                 tabIndex={0}
@@ -235,61 +254,60 @@ export function Work({ onOpenProject }: WorkProps) {
                     onOpenProject(activeProject.slug)
                   }
                 }}
-                className="group cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[#12141a] transition-colors duration-300 hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                style={{
+                  borderColor: `${activeAccent.color}55`,
+                  boxShadow: `0 28px 80px rgba(0,0,0,0.58), 0 0 42px ${activeAccent.glow}`,
+                }}
+                className="group relative z-10 cursor-pointer overflow-hidden rounded-2xl border bg-[#111319] transition-[border-color,box-shadow] duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeProject.slug}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
-                    transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 1.015 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.99 }}
+                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    {/* Subtle neutral window strip */}
                     <div
-                      className="flex h-9 items-center justify-between border-b border-white/8 bg-[#161920] px-4"
+                      className="flex h-9 items-center justify-between border-b border-white/10 bg-[#151821] px-4"
                       aria-hidden="true"
                     >
                       <div className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-white/16" />
-                        <span className="h-2 w-2 rounded-full bg-white/16" />
-                        <span className="h-2 w-2 rounded-full bg-white/16" />
+                        <span className="h-2 w-2 rounded-full bg-white/18" />
+                        <span className="h-2 w-2 rounded-full bg-white/18" />
+                        <span className="h-2 w-2 rounded-full bg-white/18" />
                       </div>
                       {activeHost && (
-                        <span className="truncate font-mono text-[11px] text-white/40">
+                        <span className="truncate font-mono text-[11px] text-white/45">
                           {activeHost}
                         </span>
                       )}
-                      <span className="w-8" />
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: activeAccent.color }}
+                      />
                     </div>
 
-                    {/* Sharp static screenshot plate */}
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0c0d11]">
                       <img
                         src={activeProject.previewImage}
                         alt={activeProject.previewAlt}
                         decoding="async"
-                        className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+                        className="h-full w-full object-cover object-top transition-transform duration-600 ease-out group-hover:scale-[1.02]"
                       />
                     </div>
                   </motion.div>
                 </AnimatePresence>
               </div>
-            </div>
-          </div>
-        </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      {/* Mobile / Tablet: Calm vertical editorial stack */}
-      <div className="space-y-14 lg:hidden">
-        <div className="border-b border-white/10 pb-4">
-          <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
-            Selected Work
-          </h2>
-        </div>
-
+      {/* Mobile / Tablet: Clean chromatic vertical stack */}
+      <div className="mt-10 space-y-12 lg:hidden">
         {projects.map((project) => {
-          const category = PROJECT_CATEGORY[project.slug] ?? project.role
+          const accent = PROJECT_ACCENTS[project.slug] ?? DEFAULT_ACCENT
           const host = getHostname(project.liveUrl)
           return (
             <article key={project.slug} className="space-y-4">
@@ -303,19 +321,20 @@ export function Work({ onOpenProject }: WorkProps) {
                     onOpenProject(project.slug)
                   }
                 }}
-                className="overflow-hidden rounded-xl border border-white/10 bg-[#12141a]"
+                style={{ borderColor: `${accent.color}50` }}
+                className="overflow-hidden rounded-xl border bg-[#111319]"
               >
                 <div
-                  className="flex h-7 items-center justify-between border-b border-white/8 bg-[#161920] px-3"
+                  className="flex h-7 items-center justify-between border-b border-white/10 bg-[#151821] px-3"
                   aria-hidden="true"
                 >
                   <div className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-white/16" />
-                    <span className="h-2 w-2 rounded-full bg-white/16" />
-                    <span className="h-2 w-2 rounded-full bg-white/16" />
+                    <span className="h-2 w-2 rounded-full bg-white/18" />
+                    <span className="h-2 w-2 rounded-full bg-white/18" />
+                    <span className="h-2 w-2 rounded-full bg-white/18" />
                   </div>
-                  {host && <span className="truncate font-mono text-[10px] text-white/40">{host}</span>}
-                  <span className="w-6" />
+                  {host && <span className="truncate font-mono text-[10px] text-white/45">{host}</span>}
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: accent.color }} />
                 </div>
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0c0d11]">
                   <img
@@ -329,10 +348,8 @@ export function Work({ onOpenProject }: WorkProps) {
               </div>
 
               <div>
-                <p className="text-xs text-ink-soft">
-                  {category}
-                  <span className="mx-1.5 text-white/25">·</span>
-                  <span>{project.status}</span>
+                <p className="text-xs font-medium" style={{ color: accent.ink }}>
+                  {accent.category}
                 </p>
                 <h3 className="mt-1 font-heading text-2xl font-semibold text-ink-primary">
                   {project.title.split(' — ')[0]}
@@ -342,7 +359,8 @@ export function Work({ onOpenProject }: WorkProps) {
                   <button
                     type="button"
                     onClick={() => onOpenProject(project.slug)}
-                    className="inline-flex h-9 items-center rounded-lg bg-[#f5f4ef] px-4 text-xs font-medium text-[#090a0e]"
+                    style={{ backgroundColor: accent.color }}
+                    className="inline-flex h-9 items-center rounded-full px-4 text-xs font-semibold text-[#090a0e]"
                   >
                     Read case study
                   </button>

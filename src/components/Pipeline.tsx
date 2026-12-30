@@ -1,24 +1,15 @@
-import { useCallback, useRef, useState } from 'react'
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'motion/react'
-import { useStickyStepWheel } from '../hooks/useStickyStepWheel'
-import { isProgrammaticNavigation, smoothScrollTo } from '../lib/scroll'
+import { useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
 type StageId = 'frontend' | 'backend' | 'database' | 'edge'
 
 interface StageTheme {
   accent: string
+  ink: string
   accentInk: string
   screenBg: string
   glow: string
   softBg: string
-  border: string
 }
 
 interface ArchitectureStage {
@@ -29,6 +20,7 @@ interface ArchitectureStage {
   theme: StageTheme
 }
 
+// 4 refined, cool-to-crimson distinct hues — zero yellow, zero muddy orange/brown
 const STAGES: ArchitectureStage[] = [
   {
     id: 'frontend',
@@ -36,12 +28,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Frontend UI',
     description: 'Fast, responsive interfaces built for clarity.',
     theme: {
-      accent: '#f0a84b',
-      accentInk: '#14151b',
-      screenBg: '#15120e',
-      glow: 'rgba(240, 168, 75, 0.28)',
-      softBg: 'rgba(240, 168, 75, 0.12)',
-      border: 'rgba(240, 168, 75, 0.42)',
+      accent: '#a855f7',
+      ink: '#c084fc',
+      accentInk: '#0b0a10',
+      screenBg: '#141022',
+      glow: 'rgba(168, 85, 247, 0.22)',
+      softBg: 'rgba(168, 85, 247, 0.12)',
     },
   },
   {
@@ -50,12 +42,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Backend API',
     description: 'Clean server logic, auth, and input validation.',
     theme: {
-      accent: '#7dd3fc',
-      accentInk: '#0a1220',
-      screenBg: '#0e1420',
-      glow: 'rgba(125, 211, 252, 0.26)',
-      softBg: 'rgba(125, 211, 252, 0.12)',
-      border: 'rgba(125, 211, 252, 0.42)',
+      accent: '#3b82f6',
+      ink: '#60a5fa',
+      accentInk: '#090d16',
+      screenBg: '#0c1629',
+      glow: 'rgba(59, 130, 246, 0.22)',
+      softBg: 'rgba(59, 130, 246, 0.12)',
     },
   },
   {
@@ -64,12 +56,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Database',
     description: 'Structured storage with fast, reliable queries.',
     theme: {
-      accent: '#34d399',
-      accentInk: '#061812',
-      screenBg: '#0d1714',
-      glow: 'rgba(52, 211, 153, 0.25)',
-      softBg: 'rgba(52, 211, 153, 0.12)',
-      border: 'rgba(52, 211, 153, 0.42)',
+      accent: '#10b981',
+      ink: '#34d399',
+      accentInk: '#061410',
+      screenBg: '#0a1c17',
+      glow: 'rgba(16, 185, 129, 0.22)',
+      softBg: 'rgba(16, 185, 129, 0.12)',
     },
   },
   {
@@ -78,17 +70,15 @@ const STAGES: ArchitectureStage[] = [
     title: 'Cloud & Edge',
     description: 'Global CDN hosting, HTTPS, and zero-downtime deploy.',
     theme: {
-      accent: '#e8927c',
-      accentInk: '#1c0e0c',
-      screenBg: '#171214',
-      glow: 'rgba(232, 146, 124, 0.26)',
-      softBg: 'rgba(232, 146, 124, 0.12)',
-      border: 'rgba(232, 146, 124, 0.42)',
+      accent: '#f43f5e',
+      ink: '#fb7185',
+      accentInk: '#16090d',
+      screenBg: '#1e0f17',
+      glow: 'rgba(244, 63, 94, 0.22)',
+      softBg: 'rgba(244, 63, 94, 0.12)',
     },
   },
 ]
-
-const TICKS = Array.from({ length: 21 }, (_, i) => i)
 
 function PhoneScreenContent({
   stage,
@@ -102,29 +92,21 @@ function PhoneScreenContent({
   if (stage.id === 'frontend') {
     return (
       <div className="flex h-full flex-col justify-between">
-        <div className="space-y-5">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-soft">
-              Client View
-            </span>
-            <span
-              className="inline-flex h-2 w-2 rounded-full"
-              style={{ backgroundColor: theme.accent }}
-            />
-          </div>
-
-          <div className="border-b border-white/10 pb-4">
+        <div className="space-y-4">
+          <div className="border-b border-white/10 pb-3.5">
             <p className="font-mono text-[10px] text-ink-soft">Lighthouse Score</p>
             <div className="mt-1 flex items-baseline gap-2">
               <span
                 className="font-heading text-4xl font-extrabold tracking-tight"
-                style={{ color: theme.accent }}
+                style={{ color: theme.ink }}
               >
                 98
               </span>
               <span className="font-mono text-xs text-ink-soft">/ 100</span>
             </div>
-            <p className="mt-1 text-xs text-ink-muted">Dashboard UI · Ready for users</p>
+            <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+              {stage.description}
+            </p>
           </div>
 
           <div className="divide-y divide-white/[0.07]">
@@ -134,7 +116,7 @@ function PhoneScreenContent({
               { label: 'Accessibility', value: 'WCAG AA' },
             ].map((row) => (
               <div key={row.label} className="flex items-center justify-between py-2.5">
-                <span className="text-xs text-ink-muted">{row.label}</span>
+                <span className="text-[11px] text-ink-muted">{row.label}</span>
                 <span className="font-mono text-[11px] text-ink-primary">{row.value}</span>
               </div>
             ))}
@@ -147,7 +129,7 @@ function PhoneScreenContent({
           style={{ backgroundColor: theme.accent, color: theme.accentInk }}
           className="w-full cursor-pointer rounded-full py-2.5 text-center text-xs font-semibold transition-transform hover:scale-[1.02] active:scale-[0.98]"
         >
-          Next: Backend API →
+          Next: Backend API
         </button>
       </div>
     )
@@ -156,25 +138,16 @@ function PhoneScreenContent({
   if (stage.id === 'backend') {
     return (
       <div className="flex h-full flex-col justify-between">
-        <div className="space-y-5">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-soft">
-              API Gateway
-            </span>
-            <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
-              200 OK
-            </span>
-          </div>
-
-          <div className="border-b border-white/10 pb-4">
-            <p className="font-mono text-[10px]" style={{ color: theme.accent }}>
-              POST /api/records
+        <div className="space-y-4">
+          <div className="border-b border-white/10 pb-3.5">
+            <p className="font-mono text-[10px]" style={{ color: theme.ink }}>
+              POST /api/records · 200 OK
             </p>
-            <p className="mt-1 font-heading text-2xl font-bold text-ink-primary">
+            <p className="mt-1 font-heading text-xl font-bold text-ink-primary">
               Request Verified
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              Tokens checked and payloads sanitized before storage.
+            <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+              {stage.description}
             </p>
           </div>
 
@@ -185,8 +158,8 @@ function PhoneScreenContent({
               { label: 'Role Permission', status: 'Allowed' },
             ].map((row) => (
               <div key={row.label} className="flex items-center justify-between py-2.5">
-                <span className="text-xs text-ink-muted">{row.label}</span>
-                <span className="font-mono text-[11px]" style={{ color: theme.accent }}>
+                <span className="text-[11px] text-ink-muted">{row.label}</span>
+                <span className="font-mono text-[11px]" style={{ color: theme.ink }}>
                   {row.status}
                 </span>
               </div>
@@ -204,33 +177,21 @@ function PhoneScreenContent({
   if (stage.id === 'database') {
     return (
       <div className="flex h-full flex-col justify-between">
-        <div className="space-y-5">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-soft">
-              SQL Storage
-            </span>
-            <span className="font-mono text-[10px]" style={{ color: theme.accent }}>
-              Indexed
-            </span>
-          </div>
-
-          <div className="border-b border-white/10 pb-4">
+        <div className="space-y-4">
+          <div className="border-b border-white/10 pb-3.5">
             <p className="font-mono text-[10px] text-ink-soft">Query Latency</p>
             <div className="mt-1 flex items-baseline gap-1.5">
               <span
                 className="font-heading text-4xl font-extrabold tracking-tight"
-                style={{ color: theme.accent }}
+                style={{ color: theme.ink }}
               >
                 26
               </span>
               <span className="font-mono text-xs text-ink-soft">ms</span>
             </div>
-            <div className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full w-4/5 rounded-full"
-                style={{ backgroundColor: theme.accent }}
-              />
-            </div>
+            <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+              {stage.description}
+            </p>
           </div>
 
           <div className="divide-y divide-white/[0.07]">
@@ -239,9 +200,12 @@ function PhoneScreenContent({
               { name: 'records_table', meta: 'Synced' },
               { name: 'audit_logs', meta: 'Protected' },
             ].map((tbl) => (
-              <div key={tbl.name} className="flex items-center justify-between py-2.5 font-mono text-[11px]">
+              <div
+                key={tbl.name}
+                className="flex items-center justify-between py-2.5 font-mono text-[11px]"
+              >
                 <span className="text-ink-primary">{tbl.name}</span>
-                <span style={{ color: theme.accent }}>{tbl.meta}</span>
+                <span style={{ color: theme.ink }}>{tbl.meta}</span>
               </div>
             ))}
           </div>
@@ -256,36 +220,23 @@ function PhoneScreenContent({
 
   return (
     <div className="flex h-full flex-col justify-between">
-      <div className="space-y-5">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-soft">
-            Global Edge
-          </span>
-          <span
-            className="inline-flex items-center gap-1.5 font-mono text-[10px]"
-            style={{ color: theme.accent }}
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: theme.accent }}
-            />
-            Live
-          </span>
-        </div>
-
-        <div className="border-b border-white/10 pb-4">
-          <p className="font-mono text-[10px]" style={{ color: theme.accent }}>
-            Production Deploy
+      <div className="space-y-4">
+        <div className="border-b border-white/10 pb-3.5">
+          <p className="font-mono text-[10px]" style={{ color: theme.ink }}>
+            Live Worldwide
           </p>
-          <p className="mt-1 font-heading text-2xl font-bold text-ink-primary">
-            Shipped Worldwide
+          <p className="mt-1 font-heading text-xl font-bold text-ink-primary">
+            Global Edge CDN
+          </p>
+          <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+            {stage.description}
           </p>
 
-          <div className="mt-4 grid grid-cols-3 divide-x divide-white/10 text-center font-mono text-[11px]">
+          <div className="mt-3.5 grid grid-cols-3 divide-x divide-white/10 text-center font-mono text-[10px]">
             {['SG', 'EU', 'US'].map((region) => (
-              <div key={region} className="px-2">
+              <div key={region} className="px-1">
                 <p className="font-semibold text-ink-primary">{region}</p>
-                <p className="mt-0.5 text-[10px]" style={{ color: theme.accent }}>
+                <p className="mt-0.5 text-[10px]" style={{ color: theme.ink }}>
                   Online
                 </p>
               </div>
@@ -295,13 +246,13 @@ function PhoneScreenContent({
 
         <div className="divide-y divide-white/[0.07]">
           <div className="flex items-center justify-between py-2.5">
-            <span className="text-xs text-ink-muted">Transport</span>
-            <span className="font-mono text-[11px]" style={{ color: theme.accent }}>
+            <span className="text-[11px] text-ink-muted">Transport</span>
+            <span className="font-mono text-[11px]" style={{ color: theme.ink }}>
               SSL / HTTPS
             </span>
           </div>
           <div className="flex items-center justify-between py-2.5">
-            <span className="text-xs text-ink-muted">Uptime</span>
+            <span className="text-[11px] text-ink-muted">Deploy</span>
             <span className="font-mono text-[11px] text-ink-primary">Zero-Downtime</span>
           </div>
         </div>
@@ -309,7 +260,7 @@ function PhoneScreenContent({
 
       <p
         className="border-t border-white/[0.08] pt-3 text-center font-mono text-[10px]"
-        style={{ color: theme.accent }}
+        style={{ color: theme.ink }}
       >
         Production Ready
       </p>
@@ -323,54 +274,62 @@ function RealisticPhone({
   onAdvance,
 }: {
   stage: ArchitectureStage
-  shouldReduceMotion: boolean | null
+  shouldReduceMotion: boolean
   onAdvance?: () => void
 }) {
   const { theme } = stage
 
   return (
-    <div className="relative mx-auto w-[280px] sm:w-[310px] lg:w-[325px] xl:w-[340px]">
-      {/* Dynamic tinted studio glow behind the titanium frame */}
+    <motion.div
+      animate={shouldReduceMotion ? undefined : { y: [0, -4, 0] }}
+      transition={
+        shouldReduceMotion
+          ? undefined
+          : { duration: 4.8, repeat: Infinity, ease: 'easeInOut' }
+      }
+      className="relative mx-auto w-[240px] sm:w-[270px] lg:w-[238px] xl:w-[258px]"
+    >
+      {/* Subtle unclipped aura directly behind phone */}
       <div
-        className="pointer-events-none absolute -inset-12 rounded-full blur-3xl transition-all duration-500"
+        className="pointer-events-none absolute -inset-10 -z-0 transition-[background] duration-500"
         style={{
-          background: `radial-gradient(circle, ${theme.glow} 0%, transparent 70%)`,
+          background: `radial-gradient(circle at 50% 50%, ${theme.glow} 0%, transparent 66%)`,
         }}
         aria-hidden="true"
       />
 
       {/* Photorealistic phone frame container matching 600x1066 aspect */}
-      <div className="relative aspect-[600/1066] w-full">
+      <div className="relative z-10 aspect-[600/1066] w-full">
         <img
           src="/phone-frame.png"
-          alt="Smartphone showing application architecture layer"
+          alt={`Smartphone preview for ${stage.title}`}
           width={600}
           height={1066}
           loading="lazy"
           decoding="async"
-          className="pointer-events-none relative z-10 h-full w-full select-none object-contain drop-shadow-[0_32px_70px_rgba(0,0,0,0.72)]"
+          className="pointer-events-none relative z-10 h-full w-full select-none object-contain drop-shadow-[0_26px_54px_rgba(0,0,0,0.72)]"
         />
 
         {/* Live morphing UI mounted precisely inside the phone bezel */}
         <div
-          className="absolute bottom-[3.6%] left-[11.2%] right-[11.4%] top-[3.1%] z-20 flex flex-col overflow-hidden rounded-[34px] px-4 pb-4 pt-3 transition-colors duration-500 sm:rounded-[38px]"
+          className="absolute bottom-[3.6%] left-[11.2%] right-[11.4%] top-[3.1%] z-20 flex flex-col overflow-hidden rounded-[30px] px-3.5 pb-3.5 pt-2.5 transition-colors duration-400 xl:rounded-[34px] xl:px-4 xl:pb-4 xl:pt-3"
           style={{ backgroundColor: theme.screenBg }}
         >
-          {/* Subtle Dynamic Island pill matching the mockup */}
+          {/* Dynamic Island pill matching the mockup */}
           <div
-            className="mx-auto mb-3.5 h-5 w-24 shrink-0 rounded-full bg-black ring-1 ring-white/10"
+            className="mx-auto mb-3 h-4 w-20 shrink-0 rounded-full bg-black ring-1 ring-white/10 xl:mb-3.5 xl:h-5 xl:w-24"
             aria-hidden="true"
           />
 
           <div className="relative flex-1 overflow-hidden">
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false}>
               <motion.div
                 key={stage.id}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 20, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -16, scale: 0.96 }}
-                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full"
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 h-full"
               >
                 <PhoneScreenContent stage={stage} onAdvance={onAdvance} />
               </motion.div>
@@ -379,321 +338,178 @@ function RealisticPhone({
 
           {/* Home indicator */}
           <div
-            className="mx-auto mt-3 h-1 w-24 shrink-0 rounded-full bg-white/20"
+            className="mx-auto mt-2.5 h-1 w-20 shrink-0 rounded-full bg-white/20 xl:w-24"
             aria-hidden="true"
           />
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
 
 export function Pipeline() {
-  const shouldReduceMotion = useReducedMotion()
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [wheelStep, setWheelStep] = useState(0)
-  const steppingUntilRef = useRef(0)
+  const shouldReduceMotion = Boolean(useReducedMotion())
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const [pinnedIndex, setPinnedIndex] = useState<number | null>(null)
+  const [mobileIndex, setMobileIndex] = useState(0)
 
-  const STAGE_START = 0.28
-
-  const { scrollYProgress } = useScroll({
-    target: trackRef,
-    offset: ['start start', 'end end'],
-  })
-
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    if (isProgrammaticNavigation() || performance.now() < steppingUntilRef.current) return
-    if (latest < STAGE_START * 0.85) {
-      setWheelStep(0)
-      setActiveIndex(0)
-      return
-    }
-    const normalized = (latest - STAGE_START) / (1 - STAGE_START)
-    const next = Math.min(STAGES.length - 1, Math.max(0, Math.floor(normalized * STAGES.length)))
-    setActiveIndex(next)
-    setWheelStep(next + 1)
-  })
-
-  // Phase 1: Huge centered intro title fades & lifts out as scrolling begins
-  const introOpacity = useTransform(scrollYProgress, [0, 0.14, 0.26], [1, 1, 0])
-  const introScale = useTransform(scrollYProgress, [0, 0.14, 0.26], [1, 1, 0.9])
-  const introY = useTransform(scrollYProgress, [0, 0.14, 0.26], [0, 0, -56])
-  const introPointer = useTransform(scrollYProgress, (v) => (v > 0.24 ? 'none' : 'auto'))
-
-  // Phase 2: Compact top-left header, phone, narrative & tick ruler emerge smoothly
-  const stageOpacity = useTransform(scrollYProgress, [0.18, 0.3], [0, 1])
-  const stageHeaderY = useTransform(scrollYProgress, [0.18, 0.3], [18, 0])
-  const phoneY = useTransform(scrollYProgress, [0.16, 0.3], [110, 0])
-  const phoneScale = useTransform(scrollYProgress, [0.16, 0.3, 0.65, 1], [0.88, 1, 1.02, 0.98])
-  const phoneRotate = useTransform(scrollYProgress, [0.28, 0.64, 1], [-1.5, 0, 1.5])
-  const tickProgress = useTransform(scrollYProgress, [STAGE_START, 1], ['0%', '100%'])
-
-  const activeStage = STAGES[activeIndex] ?? STAGES[0]
-  const activeAccent = activeStage.theme.accent
-
-  const scrollToStage = useCallback(
-    (index: number) => {
-      steppingUntilRef.current = performance.now() + 560
-      setActiveIndex(index)
-      setWheelStep(index + 1)
-      const el = trackRef.current
-      if (!el) return
-      const rect = el.getBoundingClientRect()
-      const scrollable = el.offsetHeight - window.innerHeight
-      if (scrollable <= 0) return
-      const stageFraction = STAGE_START + ((index + 0.18) / STAGES.length) * (1 - STAGE_START)
-      const targetTop = window.scrollY + rect.top + stageFraction * scrollable
-      smoothScrollTo(targetTop, {
-        duration: 0.48,
-        reducedMotion: Boolean(shouldReduceMotion),
-      })
-    },
-    [shouldReduceMotion],
-  )
-
-  const handleWheelStep = useCallback(
-    (step: number) => {
-      steppingUntilRef.current = performance.now() + 560
-      setWheelStep(step)
-      if (step === 0) {
-        const el = trackRef.current
-        if (!el) return
-        const rect = el.getBoundingClientRect()
-        smoothScrollTo(window.scrollY + rect.top + 8, {
-          duration: 0.48,
-          reducedMotion: Boolean(shouldReduceMotion),
-        })
-        return
-      }
-      scrollToStage(step - 1)
-    },
-    [scrollToStage, shouldReduceMotion],
-  )
-
-  useStickyStepWheel({
-    trackRef,
-    totalSteps: STAGES.length + 1,
-    currentStep: wheelStep,
-    onStepChange: handleWheelStep,
-    disabled: Boolean(shouldReduceMotion),
-  })
+  const currentIndex = hoveredIndex ?? pinnedIndex
+  const isRevealed = currentIndex !== null
+  const activeStage = isRevealed ? (STAGES[currentIndex] ?? STAGES[0]) : null
+  const mobileStage = STAGES[mobileIndex] ?? STAGES[0]
 
   return (
     <section
       id="architecture"
       aria-labelledby="architecture-heading"
-      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-16 sm:px-6 lg:px-10 lg:py-0"
+      className="relative mx-auto max-w-[1440px] overflow-x-clip px-4 py-20 sm:px-6 lg:px-10 lg:py-28"
     >
-      {/* Desktop: Apple-style intro headline -> scroll-reveal phone -> 4-theme journey */}
-      <div
-        ref={trackRef}
-        className={`hidden lg:block ${shouldReduceMotion ? 'py-16' : 'relative h-[320vh]'}`}
+      {/* Unified single-line 44px section heading + clean cool-to-rose hairline */}
+      <h2
+        id="architecture-heading"
+        className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
       >
+        From Interface to Production
+      </h2>
+      <div className="relative mt-4 h-px w-full overflow-hidden bg-white/10" aria-hidden="true">
         <div
-          className={
-            shouldReduceMotion
-              ? 'flex flex-col justify-center'
-              : 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-20 pb-8'
-          }
-        >
-          {/* Cinematic Centered Intro Overlay (Desktop only, no phone visible yet) */}
-          {!shouldReduceMotion && (
-            <motion.div
-              style={{
-                opacity: introOpacity,
-                scale: introScale,
-                y: introY,
-                pointerEvents: introPointer,
-              }}
-              className="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center"
-              aria-hidden="true"
-            >
-              <p className="font-mono text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
-                Architecture
-              </p>
-              <p className="mt-4 max-w-4xl font-heading text-5xl font-extrabold leading-[1.06] tracking-tight text-ink-primary xl:text-7xl">
-                From Interface
-                <br />
-                <span className="hero-copper-shimmer">to Production</span>
-              </p>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted xl:text-lg">
-                A clean look at how I design, secure, and ship modern web applications.
-              </p>
-              <div className="mt-10 flex flex-col items-center gap-2 text-ink-soft">
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em]">
-                  Scroll to explore
-                </span>
-                <span className="h-7 w-[1.5px] rounded-full bg-gradient-to-b from-[var(--accent)] to-transparent" />
-              </div>
-            </motion.div>
-          )}
-
-          {/* Main Pinned Stage (fades & glides in as intro lifts away) */}
-          <motion.div
-            style={shouldReduceMotion ? undefined : { opacity: stageOpacity }}
-            className="mx-auto w-full max-w-6xl"
-          >
-            <motion.div
-              style={shouldReduceMotion ? undefined : { y: stageHeaderY }}
-              className="max-w-xl"
-            >
-              <h2
-                id="architecture-heading"
-                className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl lg:text-[2.75rem]"
-              >
-                From Interface to Production
-              </h2>
-            </motion.div>
-
-            <div className="mt-6 grid w-full grid-cols-12 items-center gap-6">
-              {/* Left: Single clean bold narrative synced to stage theme color */}
-              <div className="col-span-4 space-y-6 pr-2">
-                <div className="min-h-[140px]">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeStage.id}
-                      initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={shouldReduceMotion ? undefined : { opacity: 0, y: -14 }}
-                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                      <h3
-                        className="font-heading text-4xl font-extrabold leading-[1.08] tracking-tight transition-colors duration-500 xl:text-5xl"
-                        style={{ color: activeAccent }}
-                      >
-                        {activeStage.title}
-                      </h3>
-                      <p className="mt-3.5 max-w-xs text-base leading-relaxed text-ink-muted">
-                        {activeStage.description}
-                      </p>
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-
-                {/* Minimal clickable stage dots */}
-                <div className="flex items-center gap-2" role="tablist" aria-label="Architecture stages">
-                  {STAGES.map((stage, idx) => {
-                    const active = idx === activeIndex
-                    return (
-                      <button
-                        key={stage.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        aria-label={stage.title}
-                        onClick={() => scrollToStage(idx)}
-                        style={{
-                          backgroundColor: active ? stage.theme.accent : 'rgba(255,255,255,0.2)',
-                        }}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${
-                          active ? 'w-10' : 'w-3 hover:opacity-80'
-                        }`}
-                      />
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Center: Photorealistic Titanium Smartphone (rises smoothly from below) */}
-              <motion.div
-                style={
-                  shouldReduceMotion
-                    ? undefined
-                    : { y: phoneY, scale: phoneScale, rotateZ: phoneRotate }
-                }
-                className="col-span-5 flex items-center justify-center"
-              >
-                <RealisticPhone
-                  stage={activeStage}
-                  shouldReduceMotion={shouldReduceMotion}
-                  onAdvance={() => scrollToStage((activeIndex + 1) % STAGES.length)}
-                />
-              </motion.div>
-
-              {/* Right: Minimal vertical tick ruler synced to active theme color */}
-              <div className="col-span-3 flex items-center justify-end gap-5">
-                <div className="flex h-64 flex-col justify-between text-right">
-                  {STAGES.map((stage, idx) => {
-                    const active = idx === activeIndex
-                    return (
-                      <button
-                        key={stage.id}
-                        type="button"
-                        onClick={() => scrollToStage(idx)}
-                        style={active ? { color: stage.theme.accent } : undefined}
-                        className={`font-mono text-xs uppercase tracking-wider transition-colors duration-300 ${
-                          active ? 'font-semibold' : 'text-ink-soft hover:text-ink-primary'
-                        }`}
-                      >
-                        {stage.tag}
-                      </button>
-                    )
-                  })}
-                </div>
-
-                <div
-                  className="relative flex h-64 w-6 flex-col items-end justify-between py-1"
-                  aria-hidden="true"
-                >
-                  {TICKS.map((tick) => {
-                    const major = tick % 5 === 0
-                    return (
-                      <span
-                        key={tick}
-                        className={`h-[1.5px] rounded-full ${
-                          major ? 'w-4 bg-white/45' : 'w-2 bg-white/15'
-                        }`}
-                      />
-                    )
-                  })}
-                  {!shouldReduceMotion && (
-                    <motion.span
-                      style={{
-                        top: tickProgress,
-                        backgroundColor: activeAccent,
-                        boxShadow: `0 0 12px ${activeAccent}`,
-                      }}
-                      className="absolute right-0 h-[3px] w-6 -translate-y-1/2 rounded-full transition-colors duration-500"
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
+          className="absolute inset-0 h-full"
+          style={{
+            background:
+              'linear-gradient(90deg, #a855f7 0%, #3b82f6 34%, #10b981 67%, #f43f5e 100%)',
+          }}
+        />
+        {!shouldReduceMotion && (
+          <div
+            className="about-header-beam absolute inset-y-0 left-0 w-1/4"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.88) 50%, transparent 100%)',
+            }}
+          />
+        )}
       </div>
 
-      {/* Mobile / Tablet: Same 4-theme photorealistic phone + pill selectors */}
-      <div className="lg:hidden">
-        <div className="max-w-xl">
-          <h2 className="font-heading text-3xl font-semibold tracking-tight text-ink-primary sm:text-4xl">
-            From Interface to Production
-          </h2>
-        </div>
+      {/* Desktop: 4-column typographic strip -> ONLY the phone unfolds directly underneath the hovered column */}
+      <div
+        className="mt-12 hidden lg:block"
+        onMouseLeave={() => setHoveredIndex(null)}
+      >
+        <div
+          role="tablist"
+          aria-label="Architecture stages"
+          className="grid grid-cols-4 divide-x divide-white/10 border-b border-white/10"
+        >
+          {STAGES.map((stage, idx) => {
+            const isCurrent = currentIndex === idx
+            const { theme } = stage
 
-        <div className="mt-6 flex flex-wrap gap-2">
-          {STAGES.map((stage, index) => {
-            const active = activeIndex === index
             return (
               <button
                 key={stage.id}
                 type="button"
-                onClick={() => setActiveIndex(index)}
+                role="tab"
+                aria-selected={isCurrent}
+                onMouseEnter={() => setHoveredIndex(idx)}
+                onFocus={() => setHoveredIndex(idx)}
+                onBlur={() => setHoveredIndex((curr) => (curr === idx ? null : curr))}
+                onClick={() => setPinnedIndex((curr) => (curr === idx ? null : idx))}
+                className="group relative flex flex-col justify-between px-6 py-7 text-left transition-colors duration-250 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)] xl:px-8"
+              >
+                {/* Thin bottom accent hairline on active column (no pill dash, no box!) */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    backgroundColor: theme.accent,
+                    transform: `scaleX(${isCurrent ? 1 : 0})`,
+                    transformOrigin: '0% 50%',
+                  }}
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                />
+
+                <span
+                  style={{ color: isCurrent ? theme.ink : undefined }}
+                  className={`font-mono text-[11px] uppercase tracking-[0.18em] transition-colors duration-250 ${
+                    isCurrent ? 'font-medium' : 'text-ink-soft'
+                  }`}
+                >
+                  {stage.tag}
+                </span>
+
+                <h3
+                  style={{ color: isCurrent ? '#f8f8f6' : 'var(--ink-primary)' }}
+                  className={`mt-2.5 font-heading text-2xl font-semibold tracking-tight transition-[color,opacity,transform] duration-250 xl:text-[1.75rem] ${
+                    isRevealed && !isCurrent ? 'opacity-45' : 'opacity-100'
+                  } ${isCurrent && !shouldReduceMotion ? '-translate-y-0.5' : ''}`}
+                >
+                  {stage.title}
+                </h3>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Phone drops straight down inside the hovered column (zero duplicate title/text!) */}
+        <AnimatePresence initial={false}>
+          {isRevealed && activeStage && currentIndex !== null && (
+            <motion.div
+              key="pipeline-phone-rail"
+              initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="relative pt-10 pb-4">
+                <motion.div
+                  animate={{ x: `${currentIndex * 100}%` }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 280, damping: 32 }
+                  }
+                  className="flex w-1/4 justify-center px-3"
+                >
+                  <RealisticPhone
+                    stage={activeStage}
+                    shouldReduceMotion={shouldReduceMotion}
+                    onAdvance={() => {
+                      const next = (currentIndex + 1) % STAGES.length
+                      setPinnedIndex(next)
+                      setHoveredIndex(next)
+                    }}
+                  />
+                </motion.div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Mobile / Tablet: Clean pill selectors + single photorealistic phone */}
+      <div className="mt-8 lg:hidden">
+        <div className="flex flex-wrap gap-2">
+          {STAGES.map((stage, index) => {
+            const active = mobileIndex === index
+            return (
+              <button
+                key={stage.id}
+                type="button"
+                onClick={() => setMobileIndex(index)}
                 aria-pressed={active}
                 style={
                   active
                     ? {
                         borderColor: stage.theme.accent,
                         backgroundColor: stage.theme.softBg,
-                        color: stage.theme.accent,
+                        color: stage.theme.ink,
                       }
                     : undefined
                 }
-                className={`min-h-10 rounded-full border px-3.5 font-mono text-xs transition-all ${
+                className={`min-h-11 rounded-full border px-4 font-mono text-xs transition-colors ${
                   active
                     ? 'font-semibold'
-                    : 'border-white/10 bg-white/[0.03] text-ink-soft hover:text-ink-primary'
+                    : 'border-white/15 bg-white/[0.03] text-ink-soft hover:text-ink-primary'
                 }`}
               >
                 {stage.title}
@@ -702,22 +518,12 @@ export function Pipeline() {
           })}
         </div>
 
-        <div className="mt-8">
+        <div className="mt-10">
           <RealisticPhone
-            stage={activeStage}
+            stage={mobileStage}
             shouldReduceMotion={shouldReduceMotion}
-            onAdvance={() => setActiveIndex((prev) => (prev + 1) % STAGES.length)}
+            onAdvance={() => setMobileIndex((prev) => (prev + 1) % STAGES.length)}
           />
-        </div>
-
-        <div className="mx-auto mt-6 max-w-sm text-center">
-          <p
-            className="font-heading text-xl font-bold transition-colors duration-500"
-            style={{ color: activeAccent }}
-          >
-            {activeStage.title}
-          </p>
-          <p className="mt-1 text-sm text-ink-muted">{activeStage.description}</p>
         </div>
       </div>
     </section>

@@ -5,18 +5,27 @@ import { MagneticButton } from './MagneticButton'
 
 const isPlaceholder = (value: string) => !value.trim()
 
-// 4 maximally separated high-contrast hues shared identically between Left channels & Right inquiry tabs:
-// Orange (25°), Cobalt Blue (217°), Fresh Green (142°), Magenta (330°)
+// 4 maximally separated, cool-to-crimson hues shared across the whole portfolio (zero yellow/orange)
 const SHARED_COLORS = [
-  { color: '#f97316', ink: '#fb923c', glow: 'rgba(249, 115, 22, 0.2)' },
+  { color: '#a855f7', ink: '#c084fc', glow: 'rgba(168, 85, 247, 0.2)' },
   { color: '#3b82f6', ink: '#60a5fa', glow: 'rgba(59, 130, 246, 0.2)' },
-  { color: '#22c55e', ink: '#4ade80', glow: 'rgba(34, 197, 94, 0.2)' },
-  { color: '#ec4899', ink: '#f472b6', glow: 'rgba(236, 72, 153, 0.2)' },
+  { color: '#10b981', ink: '#34d399', glow: 'rgba(16, 185, 129, 0.2)' },
+  { color: '#f43f5e', ink: '#fb7185', glow: 'rgba(244, 63, 94, 0.2)' },
 ] as const
 
 const INQUIRY_LABELS = ['Job Opportunity', 'Full-Stack Web', 'Automation', 'Other'] as const
 
-function ChannelIcon({ id, active, color }: { id: string; active: boolean; color: string }) {
+function ChannelIcon({
+  id,
+  active,
+  hovered,
+  color,
+}: {
+  id: string
+  active: boolean
+  hovered: boolean
+  color: string
+}) {
   const stroke = active ? color : 'rgba(245, 244, 239, 0.55)'
   const props = {
     viewBox: '0 0 24 24',
@@ -25,8 +34,8 @@ function ChannelIcon({ id, active, color }: { id: string; active: boolean; color
     strokeWidth: 1.75,
     strokeLinecap: 'round' as const,
     strokeLinejoin: 'round' as const,
-    className: `h-[18px] w-[18px] shrink-0 transition-[stroke,transform] duration-300 ${
-      active ? 'scale-110' : ''
+    className: `h-[18px] w-[18px] shrink-0 transition-[stroke,transform] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+      hovered ? '-rotate-6 scale-125' : active ? 'scale-110' : ''
     }`,
     'aria-hidden': true as const,
   }
@@ -298,7 +307,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
             scaleX: staticMotion ? 1 : lineScale,
             transformOrigin: '0% 50%',
             background:
-              'linear-gradient(90deg, #f97316 0%, #3b82f6 34%, #22c55e 67%, #ec4899 100%)',
+              'linear-gradient(90deg, #a855f7 0%, #3b82f6 34%, #10b981 67%, #f43f5e 100%)',
           }}
           className="absolute inset-0 h-full"
         />
@@ -328,13 +337,24 @@ export function Contact({ motionPaused = false }: ContactProps) {
           </p>
 
           <ul
-            className="space-y-1"
+            className="space-y-1.5"
             onMouseLeave={() => setHoveredChannel(null)}
           >
             {channels.map((ch, idx) => {
               const isActive = idx === activeChannelIndex
+              const isHovered = idx === hoveredChannel
               const content = (
                 <>
+                  {/* Soft tinted glow backdrop behind hovered / active row */}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      background: `radial-gradient(ellipse at 24% 50%, ${ch.color}${isHovered ? '29' : '16'} 0%, transparent 78%)`,
+                      opacity: isActive ? 1 : 0,
+                    }}
+                    className="pointer-events-none absolute -inset-x-3 inset-y-0.5 rounded-xl transition-opacity duration-300"
+                  />
+
                   {/* Vertical accent marker bar that glides in on active row */}
                   <span
                     aria-hidden="true"
@@ -342,15 +362,24 @@ export function Contact({ motionPaused = false }: ContactProps) {
                       backgroundColor: ch.color,
                       transform: `scaleY(${isActive ? 1 : 0})`,
                     }}
-                    className="pointer-events-none absolute -left-3 top-3.5 bottom-3.5 hidden w-[2px] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:block"
+                    className="pointer-events-none absolute -left-4 top-3.5 bottom-3.5 hidden w-[2.5px] rounded-full transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] sm:block"
                   />
 
-                  <div className="flex items-center gap-3.5">
-                    <ChannelIcon id={ch.id} active={isActive} color={ch.color} />
+                  <div className="relative z-10 flex items-center gap-3.5">
+                    <ChannelIcon
+                      id={ch.id}
+                      active={isActive}
+                      hovered={isHovered && !staticMotion}
+                      color={ch.color}
+                    />
                     <span
                       style={{ color: isActive ? ch.ink : 'var(--ink-primary)' }}
-                      className={`font-heading text-lg font-semibold tracking-tight transition-[color,transform] duration-300 sm:text-xl ${
-                        isActive && !staticMotion ? 'translate-x-1' : ''
+                      className={`font-heading text-lg font-semibold tracking-tight transition-[color,transform] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] sm:text-xl ${
+                        isHovered && !staticMotion
+                          ? 'translate-x-1.5'
+                          : isActive && !staticMotion
+                            ? 'translate-x-1'
+                            : ''
                       }`}
                     >
                       {ch.name}
@@ -359,7 +388,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
 
                   <span
                     style={{ color: ch.isEmail && emailCopied ? '#4ade80' : undefined }}
-                    className={`truncate font-mono text-xs transition-colors duration-250 ${
+                    className={`relative z-10 truncate font-mono text-xs transition-colors duration-250 ${
                       isActive ? 'text-ink-primary' : 'text-ink-soft'
                     }`}
                   >
@@ -383,6 +412,10 @@ export function Contact({ motionPaused = false }: ContactProps) {
                 </>
               )
 
+              const rowClasses = `group relative flex min-h-14 w-full origin-left items-center justify-between gap-4 rounded-xl py-4 text-left transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                staticMotion ? '' : 'hover:scale-[1.02] hover:-translate-y-0.5 active:scale-[0.99]'
+              }`
+
               return (
                 <li
                   key={ch.id}
@@ -394,7 +427,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                       onClick={handleCopyEmail}
                       disabled={!emailReady}
                       aria-label={`Copy email address ${profile.email}`}
-                      className="relative flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      className={rowClasses}
                     >
                       {content}
                     </button>
@@ -403,7 +436,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                       href={ch.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="relative flex min-h-14 w-full items-center justify-between gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      className={rowClasses}
                     >
                       {content}
                     </a>
@@ -430,7 +463,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                 scaleY: staticMotion ? 1 : lineScale,
                 transformOrigin: '50% 0%',
                 background:
-                  'linear-gradient(180deg, rgba(249,115,22,0.75) 0%, rgba(59,130,246,0.75) 34%, rgba(34,197,94,0.75) 67%, rgba(236,72,153,0.75) 100%)',
+                  'linear-gradient(180deg, rgba(168,85,247,0.75) 0%, rgba(59,130,246,0.75) 34%, rgba(16,185,129,0.75) 67%, rgba(244,63,94,0.75) 100%)',
               }}
               className="absolute inset-0 h-full w-full"
             />
@@ -514,7 +547,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   placeholder="Your name"
                   style={{
                     borderBottomColor: errors.name
-                      ? '#ec4899'
+                      ? '#f43f5e'
                       : focusedField === 'name'
                         ? activeInquiryTheme.color
                         : 'var(--control-border)',
@@ -553,7 +586,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   placeholder="you@example.com"
                   style={{
                     borderBottomColor: errors.email
-                      ? '#ec4899'
+                      ? '#f43f5e'
                       : focusedField === 'email'
                         ? activeInquiryTheme.color
                         : 'var(--control-border)',
@@ -636,7 +669,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                 placeholder="Tell me about the role or project"
                 style={{
                   borderBottomColor: errors.message
-                    ? '#ec4899'
+                    ? '#f43f5e'
                     : focusedField === 'message'
                       ? activeInquiryTheme.color
                       : 'var(--control-border)',
@@ -673,14 +706,20 @@ export function Contact({ motionPaused = false }: ContactProps) {
               </MagneticButton>
 
               {gmailComposeHref && (
-                <a
-                  href={gmailComposeHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center border-b border-white/30 pb-0.5 text-sm font-medium text-ink-primary transition-colors hover:border-white"
-                >
-                  Email directly
-                </a>
+                <div className="inline-flex min-h-11 items-center gap-3 text-sm">
+                  <span className="text-ink-soft" aria-hidden="true">
+                    or
+                  </span>
+                  <a
+                    href={gmailComposeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ '--email-accent': activeInquiryTheme.ink } as React.CSSProperties}
+                    className="inline-flex min-h-11 items-center font-medium text-ink-muted transition-[color,transform] duration-200 hover:translate-x-0.5 hover:text-[var(--email-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    Email directly
+                  </a>
+                </div>
               )}
             </div>
 

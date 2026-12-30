@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { processSteps } from '../content'
 
@@ -120,21 +120,12 @@ function StageIcon({
 
 export function Process() {
   const shouldReduceMotion = useReducedMotion()
-  const [activeIndex, setActiveIndex] = useState(0)
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const [mobileOpenIndex, setMobileOpenIndex] = useState<number | null>(null)
 
-  const currentIndex = hoveredIndex ?? activeIndex
-  const currentStep = processSteps[currentIndex] ?? processSteps[0]
-  const currentTheme = DIAMOND_THEMES[currentIndex] ?? DIAMOND_THEMES[0]
-
-  // Continuous living sequential wave (pauses cleanly while hovering a diamond)
-  useEffect(() => {
-    if (shouldReduceMotion || hoveredIndex !== null) return
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % processSteps.length)
-    }, 2800)
-    return () => window.clearInterval(timer)
-  }, [shouldReduceMotion, hoveredIndex])
+  const isRevealed = hoveredIndex !== null
+  const currentStep = isRevealed ? (processSteps[hoveredIndex] ?? processSteps[0]) : null
+  const currentTheme = isRevealed ? (DIAMOND_THEMES[hoveredIndex] ?? DIAMOND_THEMES[0]) : null
 
   return (
     <section
@@ -158,9 +149,9 @@ export function Process() {
         >
           {processSteps.map((item, idx) => {
             const theme = DIAMOND_THEMES[idx] ?? DIAMOND_THEMES[0]
-            const isCurrent = idx === currentIndex
+            const isCurrent = hoveredIndex === idx
             const nextTheme = DIAMOND_THEMES[idx + 1]
-            const isLit = idx < currentIndex
+            const isLit = hoveredIndex !== null && idx < hoveredIndex
 
             return (
               <Fragment key={item.title}>
@@ -178,7 +169,7 @@ export function Process() {
                       aria-expanded={isCurrent}
                       onFocus={() => setHoveredIndex(idx)}
                       onBlur={() => setHoveredIndex((curr) => (curr === idx ? null : curr))}
-                      onClick={() => setActiveIndex(idx)}
+                      onClick={() => setHoveredIndex((curr) => (curr === idx ? null : idx))}
                       className="flex h-28 w-28 items-center justify-center focus-visible:outline-none lg:h-32 lg:w-32"
                     >
                       <motion.div
@@ -212,7 +203,7 @@ export function Process() {
 
                   <button
                     type="button"
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => setHoveredIndex((curr) => (curr === idx ? null : idx))}
                     style={{ color: isCurrent ? theme.accent : 'var(--ink-primary)' }}
                     className="mt-3 font-heading text-xl font-semibold tracking-tight transition-colors duration-250 lg:text-2xl"
                   >
@@ -262,21 +253,23 @@ export function Process() {
           })}
         </div>
 
-        {/* Option 2: Boxless large centered statement with bold matching inline color highlight */}
-        <div className="mx-auto mt-14 flex min-h-[84px] max-w-3xl items-center justify-center text-center">
+        {/* Option 1 Quiet Index: description appears smoothly ONLY on hover/focus/click */}
+        <div className="mx-auto mt-10 flex min-h-[76px] max-w-3xl items-center justify-center text-center">
           <AnimatePresence mode="wait">
-            <motion.p
-              key={currentStep.title}
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="font-heading text-2xl font-semibold leading-snug tracking-tight text-white lg:text-[2rem]"
-            >
-              {currentTheme.before}
-              <span style={{ color: currentTheme.accent }}>{currentTheme.highlight}</span>
-              {currentTheme.after}
-            </motion.p>
+            {isRevealed && currentStep && currentTheme && (
+              <motion.p
+                key={currentStep.title}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="font-heading text-2xl font-semibold leading-snug tracking-tight text-white lg:text-[2rem]"
+              >
+                {currentTheme.before}
+                <span style={{ color: currentTheme.accent }}>{currentTheme.highlight}</span>
+                {currentTheme.after}
+              </motion.p>
+            )}
           </AnimatePresence>
         </div>
       </div>
@@ -295,12 +288,12 @@ export function Process() {
         <div className="space-y-6">
           {processSteps.map((item, idx) => {
             const theme = DIAMOND_THEMES[idx] ?? DIAMOND_THEMES[0]
-            const isCurrent = idx === currentIndex
+            const isCurrent = mobileOpenIndex === idx
             return (
               <div key={item.title} className="relative">
                 <button
                   type="button"
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => setMobileOpenIndex((curr) => (curr === idx ? null : idx))}
                   aria-expanded={isCurrent}
                   className="flex min-h-14 w-full items-center text-left focus-visible:outline-none"
                 >

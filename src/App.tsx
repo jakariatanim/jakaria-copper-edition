@@ -171,14 +171,7 @@ export default function App() {
           const targetId = hash.slice(1)
           const el = document.getElementById(targetId)
           if (!el) return
-          // Sticky pinned tracks already have internal navbar clearance and must land at top=0
-          const isStickyTrack =
-            window.innerWidth >= 1024 &&
-            (targetId === 'architecture' || targetId === 'services' || targetId === 'work')
-          const scrollTarget = isStickyTrack
-            ? Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))
-            : el
-          runJump(scrollTarget, isStickyTrack ? 0 : -72, () => triggerArrival(el))
+          runJump(el, -72, () => triggerArrival(el))
         })
       } else {
         runJump(0, 0)
