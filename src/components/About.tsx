@@ -24,39 +24,39 @@ interface MilestoneTheme {
   textGlow: string
 }
 
-// 4 harmonious Deep Navy Charcoal accents (Iris, Mint, Sky, Soft Rose)
+// 4 sharp engineered signal hues (Cyan, Emerald, Cobalt, Coral-Crimson)
 const MILESTONE_THEMES: MilestoneTheme[] = [
   {
-    dot: '#a796e0',
-    ink: '#beb1ea',
-    solidActive: '#262138',
-    glow: '0 0 22px rgba(167, 150, 224, 0.42)',
-    orb: 'rgba(167, 150, 224, 0.2)',
-    textGlow: '0 0 24px rgba(167, 150, 224, 0.26)',
+    dot: '#06b6d4',
+    ink: '#4dd3e8',
+    solidActive: '#10212a',
+    glow: '0 0 16px rgba(6, 182, 212, 0.28)',
+    orb: 'rgba(6, 182, 212, 0.14)',
+    textGlow: '0 0 18px rgba(6, 182, 212, 0.2)',
   },
   {
-    dot: '#6ec4a6',
-    ink: '#8ad4b9',
-    solidActive: '#182b2a',
-    glow: '0 0 22px rgba(110, 196, 166, 0.42)',
-    orb: 'rgba(110, 196, 166, 0.2)',
-    textGlow: '0 0 24px rgba(110, 196, 166, 0.26)',
+    dot: '#10b981',
+    ink: '#4ad4a2',
+    solidActive: '#0f241f',
+    glow: '0 0 16px rgba(16, 185, 129, 0.28)',
+    orb: 'rgba(16, 185, 129, 0.14)',
+    textGlow: '0 0 18px rgba(16, 185, 129, 0.2)',
   },
   {
-    dot: '#82b0f0',
-    ink: '#9ec4f5',
-    solidActive: '#1c293e',
-    glow: '0 0 22px rgba(130, 176, 240, 0.42)',
-    orb: 'rgba(130, 176, 240, 0.2)',
-    textGlow: '0 0 24px rgba(130, 176, 240, 0.26)',
+    dot: '#3b82f6',
+    ink: '#73aafb',
+    solidActive: '#122038',
+    glow: '0 0 16px rgba(59, 130, 246, 0.28)',
+    orb: 'rgba(59, 130, 246, 0.14)',
+    textGlow: '0 0 18px rgba(59, 130, 246, 0.2)',
   },
   {
-    dot: '#e092a3',
-    ink: '#e9abb8',
-    solidActive: '#2f1e29',
-    glow: '0 0 22px rgba(224, 146, 163, 0.42)',
-    orb: 'rgba(224, 146, 163, 0.2)',
-    textGlow: '0 0 24px rgba(224, 146, 163, 0.26)',
+    dot: '#e06c75',
+    ink: '#ec8f97',
+    solidActive: '#26171b',
+    glow: '0 0 16px rgba(224, 108, 117, 0.28)',
+    orb: 'rgba(224, 108, 117, 0.14)',
+    textGlow: '0 0 18px rgba(224, 108, 117, 0.2)',
   },
 ]
 
@@ -66,9 +66,9 @@ interface TimelineEntry extends CredentialItem {
 }
 
 const BIO_HIGHLIGHTS: Array<{ phrase: string; color: string; delay: string }> = [
-  { phrase: 'clear thinking', color: '#82b0f0', delay: '0s' },
-  { phrase: 'honest communication', color: '#a796e0', delay: '1.1s' },
-  { phrase: 'solid on every screen', color: '#6ec4a6', delay: '2.2s' },
+  { phrase: 'clear thinking', color: '#73aafb', delay: '0s' },
+  { phrase: 'honest communication', color: '#4dd3e8', delay: '1.1s' },
+  { phrase: 'solid on every screen', color: '#4ad4a2', delay: '2.2s' },
 ]
 
 function renderHighlightedBio(bio: string, reducedMotion: boolean) {
@@ -234,7 +234,7 @@ export function About() {
             scaleX: shouldReduceMotion ? 1 : headerLineScale,
             transformOrigin: '0% 50%',
             background:
-              'linear-gradient(90deg, #a796e0 0%, #82b0f0 34%, #6ec4a6 67%, #e092a3 100%)',
+              'linear-gradient(90deg, #06b6d4 0%, #3b82f6 34%, #10b981 67%, #e06c75 100%)',
           }}
           className="absolute inset-0 h-full"
         />
@@ -392,7 +392,7 @@ export function About() {
             aria-hidden="true"
             style={{
               background:
-                'linear-gradient(180deg, rgba(168,85,247,0.34) 0%, rgba(16,185,129,0.28) 36%, rgba(59,130,246,0.28) 68%, rgba(244,63,94,0.34) 100%)',
+                'linear-gradient(180deg, rgba(6,182,212,0.3) 0%, rgba(16,185,129,0.26) 36%, rgba(59,130,246,0.26) 68%, rgba(224,108,117,0.3) 100%)',
             }}
             className="pointer-events-none absolute bottom-12 left-[11px] top-12 w-[2px] overflow-hidden rounded-full"
           >
@@ -414,7 +414,7 @@ export function About() {
               scaleY: shouldReduceMotion ? 1 : smoothSpine,
               transformOrigin: '50% 0%',
               background:
-                'linear-gradient(180deg, #a796e0 0%, #6ec4a6 36%, #82b0f0 68%, #e092a3 100%)',
+                'linear-gradient(180deg, #06b6d4 0%, #10b981 36%, #3b82f6 68%, #e06c75 100%)',
             }}
             className="pointer-events-none absolute bottom-12 left-[11px] top-12 w-[2px] rounded-full"
           />

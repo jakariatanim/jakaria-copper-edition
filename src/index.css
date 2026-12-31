@@ -89,33 +89,33 @@
   src: url('/fonts/jetbrains-mono-500.woff2') format('woff2');
 }
 
-/* Deep Navy Charcoal editorial design tokens (calm, crisp dark — not pure black) */
+/* Deep Architectural Slate editorial design tokens (high-craft engineered dark) */
 :root {
   color-scheme: dark;
-  --bg-base: #161b24;
-  --bg-gradient: linear-gradient(180deg, #161b24 0%, #1a202b 48%, #121720 100%);
-  --ambient-copper: rgba(130, 176, 240, 0.11);
-  --surface-card: #1d2431;
-  --glass-surface: rgba(255, 255, 255, 0.04);
-  --glass-surface-hover: rgba(255, 255, 255, 0.075);
-  --glass-surface-fallback: #1d2431;
-  --surface-drawer: #141922;
-  --surface-select: #1b222e;
-  --overlay-backdrop: rgba(10, 13, 19, 0.8);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --control-border: rgba(241, 244, 248, 0.34);
-  --ink-primary: #f1f4f8;
-  --ink-muted: rgba(241, 244, 248, 0.78);
-  --ink-soft: rgba(241, 244, 248, 0.62);
-  --accent: #e4e9f0;
-  --accent-ink: #161b24;
-  --status-live: #6ec4a6;
+  --bg-base: #131720;
+  --bg-gradient: linear-gradient(180deg, #131720 0%, #171c26 48%, #10141c 100%);
+  --ambient-copper: rgba(59, 130, 246, 0.08);
+  --surface-card: #181d27;
+  --glass-surface: rgba(255, 255, 255, 0.035);
+  --glass-surface-hover: rgba(255, 255, 255, 0.07);
+  --glass-surface-fallback: #181d27;
+  --surface-drawer: #131720;
+  --surface-select: #181d27;
+  --overlay-backdrop: rgba(9, 12, 18, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --control-border: rgba(243, 245, 248, 0.28);
+  --ink-primary: #f3f5f8;
+  --ink-muted: rgba(243, 245, 248, 0.78);
+  --ink-soft: rgba(243, 245, 248, 0.62);
+  --accent: #f3f5f8;
+  --accent-ink: #131720;
+  --status-live: #10b981;
 
-  /* 4 harmonious Deep Navy Charcoal accents */
-  --hue-iris: #a796e0;
-  --hue-sky: #82b0f0;
-  --hue-mint: #6ec4a6;
-  --hue-rose: #e092a3;
+  /* 4 sharp engineered signal hues (Cobalt, Cyan, Emerald, Coral-Crimson — zero yellow/pastel-pink) */
+  --hue-iris: #06b6d4;
+  --hue-sky: #3b82f6;
+  --hue-mint: #10b981;
+  --hue-rose: #e06c75;
 
   --font-heading: 'Bricolage Grotesque', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -195,18 +195,18 @@
 
 .bg-gradient-layer {
   background-image:
-    radial-gradient(60rem 38rem at 78% 12%, rgba(130, 176, 240, 0.11), transparent 65%),
-    radial-gradient(48rem 34rem at 12% 84%, rgba(110, 196, 166, 0.065), transparent 68%),
+    radial-gradient(56rem 34rem at 80% 10%, rgba(59, 130, 246, 0.075), transparent 64%),
+    radial-gradient(46rem 32rem at 12% 86%, rgba(16, 185, 129, 0.045), transparent 66%),
     var(--bg-gradient);
 }
 
 .bg-dots-layer {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 25%, transparent 88%);
-  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 25%, transparent 88%);
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 22%, transparent 86%);
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6) 22%, transparent 86%);
 }
 
 .bg-noise-layer {
@@ -230,11 +230,11 @@
 }
 
 .glass-pill {
-  background-color: rgba(24, 30, 41, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  box-shadow: 0 14px 36px rgba(6, 9, 14, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background-color: rgba(19, 23, 32, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 12px 32px rgba(4, 7, 12, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 /* Hero editorial accents */
@@ -267,70 +267,36 @@
   position: absolute;
   top: -50%;
   left: -60%;
-  width: 45%;
+  width: 40%;
   height: 200%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
   transform: skewX(-22deg);
-  animation: sheen-sweep 3.8s ease-in-out infinite;
+  transition: left 550ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
-@keyframes sheen-sweep {
-  0%, 55% {
-    left: -60%;
-  }
-  100% {
-    left: 140%;
-  }
+.btn-sheen:hover::after {
+  left: 140%;
 }
 
 .hero-copper-shimmer {
-  background: linear-gradient(
-    110deg,
-    #82b0f0 0%,
-    #eef3fa 48%,
-    #82b0f0 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: copper-shimmer 3.2s linear infinite;
+  color: #73aafb;
 }
 
 .hero-solution-shimmer {
-  background: linear-gradient(
-    110deg,
-    #a796e0 0%,
-    #eef3fa 48%,
-    #a796e0 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: copper-shimmer 3.2s linear infinite reverse;
-}
-
-@keyframes copper-shimmer {
-  0% {
-    background-position: 0% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
+  color: #4dd3e8;
 }
 
 .btn-copper {
-  box-shadow: 0 8px 22px rgba(6, 9, 14, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  box-shadow: 0 6px 18px rgba(4, 7, 12, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, color 220ms ease, box-shadow 220ms ease;
 }
 
 .btn-copper:hover {
-  transform: translateY(-2px) scale(1.02);
-  background-color: #82b0f0;
-  color: #0e1420;
-  box-shadow: 0 12px 30px rgba(130, 176, 240, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transform: translateY(-1px);
+  background-color: #3b82f6;
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(59, 130, 246, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .btn-copper:active {
@@ -341,15 +307,16 @@
   position: absolute;
   inset: -4%;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(130, 176, 240, 0.2) 0%, rgba(110, 196, 166, 0.08) 46%, transparent 72%);
-  filter: blur(32px);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, rgba(6, 182, 212, 0.05) 48%, transparent 72%);
+  filter: blur(36px);
   pointer-events: none;
   z-index: 0;
 }
 
 .hero-portrait-blend {
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.7) 14%, #000 30%);
-  mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.7) 14%, #000 30%);
+  filter: brightness(0.86) contrast(0.96) saturate(0.88);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.65) 14%, #000 32%);
+  mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, 0.65) 14%, #000 32%);
 }
 
 /* Rotating circular stamp */
@@ -431,17 +398,15 @@
   animation: section-arrive 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* High-craft subtle section heading arrival */
 @keyframes section-arrive {
   0% {
-    text-shadow: 0 0 0 rgba(130, 176, 240, 0);
     color: var(--ink-primary);
   }
   30% {
-    text-shadow: 0 0 22px rgba(130, 176, 240, 0.42);
-    color: #dbeafe;
+    color: #93c5fd;
   }
   100% {
-    text-shadow: 0 0 0 rgba(130, 176, 240, 0);
     color: var(--ink-primary);
   }
 }
@@ -557,8 +522,14 @@
   animation: icon-lift 2.8s ease-in-out infinite;
 }
 
-.process-icon-rocket {
-  animation: icon-rocket 2.4s ease-in-out infinite;
+/* Sharp energy hairline beam for Work Process diamonds */
+@keyframes process-edge-sweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.process-ring-spin {
+  animation: process-edge-sweep 7s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -661,12 +632,16 @@
   }
 }
 
+.about-phrase-glow {
+  filter: brightness(1);
+}
+
 @keyframes about-phrase-glow {
   0%, 100% {
     filter: brightness(1);
   }
   50% {
-    filter: brightness(1.24);
+    filter: brightness(1.12);
   }
 }
 

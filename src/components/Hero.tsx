@@ -73,12 +73,12 @@ function MouseCompassStamp() {
       <svg
         ref={svgRef}
         viewBox="0 0 48 48"
-        className="absolute h-12 w-12 rounded-full border border-[#82b0f0]/50 bg-[#141922]/95 shadow-[0_0_20px_rgba(130,176,240,0.2)]"
+        className="absolute h-12 w-12 rounded-full border border-[#3b82f6]/50 bg-[#131720]/95"
       >
         <path
           ref={arrowRef}
           d="M24 11 L30 31 L24 26 L18 31 Z"
-          fill="#82b0f0"
+          fill="#60a5fa"
           transform="rotate(35 24 24)"
         />
       </svg>
@@ -142,17 +142,6 @@ export function Hero({ onNavigate }: HeroProps) {
       aria-labelledby="hero-heading"
       className="relative mx-auto flex min-h-[calc(100svh-4.25rem)] max-w-[1440px] flex-col justify-between overflow-x-clip px-4 pb-4 pt-2 sm:min-h-[calc(100svh-4.75rem)] sm:px-6 sm:pb-6 sm:pt-8 lg:px-10"
     >
-      {/* Subtle HUD corner brackets framing the Hero stage */}
-      <div
-        className="pointer-events-none absolute inset-x-4 bottom-3 top-3 hidden sm:inset-x-6 lg:inset-x-10 md:block"
-        aria-hidden="true"
-      >
-        <span className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-[var(--accent)]/45" />
-        <span className="absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-[var(--accent)]/45" />
-        <span className="absolute bottom-0 left-0 h-5 w-5 border-b-2 border-l-2 border-[var(--accent)]/45" />
-        <span className="absolute bottom-0 right-0 h-5 w-5 border-b-2 border-r-2 border-[var(--accent)]/45" />
-      </div>
-
       <div className="my-auto grid items-center gap-4 py-2 sm:gap-8 sm:py-4 lg:grid-cols-12 lg:gap-6">
         {/* Left editorial typography column (below portrait on mobile, centered) */}
         <div className="relative z-10 order-last text-center lg:order-first lg:col-span-7 lg:text-left">
@@ -160,7 +149,7 @@ export function Hero({ onNavigate }: HeroProps) {
             {/* Invisible layout lock prevents any vertical/horizontal shift during scramble */}
             <div
               aria-hidden="true"
-              className="pointer-events-none invisible select-none font-heading text-[clamp(2.1rem,9vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight sm:text-[clamp(2.25rem,4.2vw,4.75rem)] sm:leading-[1.05]"
+              className="pointer-events-none invisible select-none font-heading text-[clamp(2.1rem,9vw,2.75rem)] font-bold leading-[1.08] tracking-tight sm:text-[clamp(2.25rem,4.2vw,4.75rem)] sm:leading-[1.05]"
             >
               <span>{HEADLINE_SEGMENTS[0]}</span>
               <br />
@@ -174,7 +163,7 @@ export function Hero({ onNavigate }: HeroProps) {
             <h1
               id="hero-heading"
               aria-label={HEADLINE_SEGMENTS.join(' ')}
-              className="absolute inset-0 font-heading text-[clamp(2.1rem,9vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight text-ink-primary sm:whitespace-nowrap sm:text-[clamp(2.25rem,4.2vw,4.75rem)] sm:leading-[1.05]"
+              className="absolute inset-0 font-heading text-[clamp(2.1rem,9vw,2.75rem)] font-bold leading-[1.08] tracking-tight text-ink-primary sm:whitespace-nowrap sm:text-[clamp(2.25rem,4.2vw,4.75rem)] sm:leading-[1.05]"
             >
               <span aria-hidden="true">{scrambled[0]}</span>
               <br />
@@ -250,18 +239,18 @@ export function Hero({ onNavigate }: HeroProps) {
         </aside>
       </div>
 
-      {/* Editorial 1px-ruled bottom metadata bar (3 distinct hues, centered on mobile, larger clock) */}
-      <div className="mt-4 flex flex-col items-center gap-2 border-y border-[var(--glass-border)] py-3.5 text-center font-mono text-xs sm:mt-6 sm:grid sm:grid-cols-3 sm:items-center sm:py-4">
-        <p className="text-[#9ec4f5] sm:text-left">
+      {/* Editorial 1px-ruled bottom metadata bar (calm slate sides, crisp emerald live clock) */}
+      <div className="mt-4 flex flex-col items-center gap-2 border-y border-white/10 py-3.5 text-center font-mono text-xs sm:mt-6 sm:grid sm:grid-cols-3 sm:items-center sm:py-4">
+        <p className="text-ink-muted sm:text-left">
           Web Apps · APIs · Business Automation
         </p>
-        <p className="text-sm font-semibold tracking-wider text-[#6ec4a6] sm:text-center sm:text-base">
-          DHAKA{' '}
-          <time dateTime={dhakaTime} className="tabular-nums text-[#8ad4b9]">
+        <p className="inline-flex items-center justify-center gap-2 text-sm font-semibold tracking-wider text-[#4ad4a2] sm:text-base">
+          <span>DHAKA</span>
+          <time dateTime={dhakaTime} className="tabular-nums text-[#34d399]">
             {dhakaTime}
           </time>
         </p>
-        <p className="text-[#beb1ea] sm:text-right">
+        <p className="text-ink-muted sm:text-right">
           Open for Full-Stack roles &amp; projects
         </p>
       </div>

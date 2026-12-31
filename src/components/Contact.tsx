@@ -5,12 +5,12 @@ import { MagneticButton } from './MagneticButton'
 
 const isPlaceholder = (value: string) => !value.trim()
 
-// 4 harmonious Deep Navy Charcoal accents (Iris, Sky, Mint, Soft Rose)
+// 4 sharp engineered signal hues (Cyan, Cobalt, Emerald, Coral-Crimson)
 const SHARED_COLORS = [
-  { color: '#a796e0', ink: '#beb1ea', glow: 'rgba(167, 150, 224, 0.2)' },
-  { color: '#82b0f0', ink: '#9ec4f5', glow: 'rgba(130, 176, 240, 0.2)' },
-  { color: '#6ec4a6', ink: '#8ad4b9', glow: 'rgba(110, 196, 166, 0.2)' },
-  { color: '#e092a3', ink: '#e9abb8', glow: 'rgba(224, 146, 163, 0.2)' },
+  { color: '#06b6d4', ink: '#4dd3e8', glow: 'rgba(6, 182, 212, 0.16)' },
+  { color: '#3b82f6', ink: '#73aafb', glow: 'rgba(59, 130, 246, 0.16)' },
+  { color: '#10b981', ink: '#4ad4a2', glow: 'rgba(16, 185, 129, 0.16)' },
+  { color: '#e06c75', ink: '#ec8f97', glow: 'rgba(224, 108, 117, 0.16)' },
 ] as const
 
 const INQUIRY_LABELS = ['Job Opportunity', 'Full-Stack Web', 'Automation', 'Other'] as const
@@ -308,7 +308,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
             scaleX: staticMotion ? 1 : lineScale,
             transformOrigin: '0% 50%',
             background:
-              'linear-gradient(90deg, #a796e0 0%, #82b0f0 34%, #6ec4a6 67%, #e092a3 100%)',
+              'linear-gradient(90deg, #06b6d4 0%, #3b82f6 34%, #10b981 67%, #e06c75 100%)',
           }}
           className="absolute inset-0 h-full"
         />
@@ -388,7 +388,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   </div>
 
                   <span
-                    style={{ color: ch.isEmail && emailCopied ? '#6ec4a6' : undefined }}
+                    style={{ color: ch.isEmail && emailCopied ? '#10b981' : undefined }}
                     className={`relative z-10 truncate font-mono text-xs transition-colors duration-250 ${
                       isActive ? 'text-ink-primary' : 'text-ink-soft'
                     }`}
@@ -548,7 +548,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   placeholder="Your name"
                   style={{
                     borderBottomColor: errors.name
-                      ? '#e092a3'
+                      ? '#e06c75'
                       : focusedField === 'name'
                         ? activeInquiryTheme.color
                         : 'var(--control-border)',
@@ -556,7 +556,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   className="mt-1 min-h-11 w-full rounded-none border-0 border-b-[1.5px] bg-transparent px-0 py-2.5 text-[15px] text-ink-primary placeholder:text-white/35 transition-colors duration-200 focus:outline-none"
                 />
                 {errors.name && (
-                  <p id="error-name" className="mt-1.5 text-xs text-[#e9abb8]">
+                  <p id="error-name" className="mt-1.5 text-xs text-[#ec8f97]">
                     {errors.name}
                   </p>
                 )}
@@ -587,7 +587,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   placeholder="you@example.com"
                   style={{
                     borderBottomColor: errors.email
-                      ? '#e092a3'
+                      ? '#e06c75'
                       : focusedField === 'email'
                         ? activeInquiryTheme.color
                         : 'var(--control-border)',
@@ -595,7 +595,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   className="mt-1 min-h-11 w-full rounded-none border-0 border-b-[1.5px] bg-transparent px-0 py-2.5 text-[15px] text-ink-primary placeholder:text-white/35 transition-colors duration-200 focus:outline-none"
                 />
                 {errors.email && (
-                  <p id="error-email" className="mt-1.5 text-xs text-[#e9abb8]">
+                  <p id="error-email" className="mt-1.5 text-xs text-[#ec8f97]">
                     {errors.email}
                   </p>
                 )}
@@ -738,7 +738,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                 placeholder="Tell me about the role or project"
                 style={{
                   borderBottomColor: errors.message
-                    ? '#e092a3'
+                    ? '#e06c75'
                     : focusedField === 'message'
                       ? activeInquiryTheme.color
                       : 'var(--control-border)',
@@ -747,7 +747,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
               />
               <div className="mt-1.5 flex items-center justify-between text-xs">
                 {errors.message ? (
-                  <p id="error-message" className="text-[#e9abb8]">
+                  <p id="error-message" className="text-[#ec8f97]">
                     {errors.message}
                   </p>
                 ) : (
@@ -799,7 +799,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   initial={staticMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={staticMotion ? undefined : { opacity: 0 }}
-                  className="border-l-2 border-[#e092a3] pl-4 text-sm text-[#e9abb8]"
+                  className="border-l-2 border-[#e06c75] pl-4 text-sm text-[#ec8f97]"
                 >
                   {feedback}
                 </motion.div>
@@ -812,7 +812,7 @@ export function Contact({ motionPaused = false }: ContactProps) {
                   initial={staticMotion ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={staticMotion ? undefined : { opacity: 0 }}
-                  className="flex items-center gap-2.5 border-l-2 border-[#6ec4a6] pl-4 text-sm text-[#8ad4b9]"
+                  className="flex items-center gap-2.5 border-l-2 border-[#10b981] pl-4 text-sm text-[#4ad4a2]"
                 >
                   <svg
                     viewBox="0 0 20 20"

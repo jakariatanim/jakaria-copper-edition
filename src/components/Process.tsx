@@ -14,47 +14,47 @@ interface DiamondTheme {
   iconAnim: string
 }
 
-// 4 harmonious Deep Navy Charcoal accents (Iris, Sky, Mint, Soft Rose)
+// 4 sharp engineered signal hues (Cyan, Cobalt, Emerald, Coral-Crimson — zero blurry neon glow)
 const DIAMOND_THEMES: DiamondTheme[] = [
   {
-    accent: '#a796e0',
-    solidActive: '#262138',
-    solidIdle: '#1d2431',
-    borderIdle: 'rgba(167, 150, 224, 0.36)',
-    glow: '0 14px 34px rgba(167, 150, 224, 0.25)',
+    accent: '#06b6d4',
+    solidActive: '#10212a',
+    solidIdle: '#181d27',
+    borderIdle: 'rgba(6, 182, 212, 0.34)',
+    glow: '0 8px 20px rgba(4, 8, 16, 0.45)',
     before: 'We clarify what you need, who it serves, and ',
     highlight: 'what success looks like',
     after: '.',
     iconAnim: 'process-icon-scan',
   },
   {
-    accent: '#82b0f0',
-    solidActive: '#1c293e',
-    solidIdle: '#1d2431',
-    borderIdle: 'rgba(130, 176, 240, 0.36)',
-    glow: '0 14px 34px rgba(130, 176, 240, 0.25)',
+    accent: '#3b82f6',
+    solidActive: '#122038',
+    solidIdle: '#181d27',
+    borderIdle: 'rgba(59, 130, 246, 0.34)',
+    glow: '0 8px 20px rgba(4, 8, 16, 0.45)',
     before: 'Screen layouts, data structure, and ',
     highlight: 'user flows mapped cleanly',
     after: '.',
     iconAnim: 'process-icon-lift',
   },
   {
-    accent: '#6ec4a6',
-    solidActive: '#182b2a',
-    solidIdle: '#1d2431',
-    borderIdle: 'rgba(110, 196, 166, 0.36)',
-    glow: '0 14px 34px rgba(110, 196, 166, 0.24)',
+    accent: '#10b981',
+    solidActive: '#0f241f',
+    solidIdle: '#181d27',
+    borderIdle: 'rgba(16, 185, 129, 0.34)',
+    glow: '0 8px 20px rgba(4, 8, 16, 0.45)',
     before: 'Features are built, connected, and ',
     highlight: 'tested on phone and desktop',
     after: '.',
     iconAnim: 'process-icon-lift',
   },
   {
-    accent: '#e092a3',
-    solidActive: '#2f1e29',
-    solidIdle: '#1d2431',
-    borderIdle: 'rgba(224, 146, 163, 0.36)',
-    glow: '0 14px 34px rgba(224, 146, 163, 0.25)',
+    accent: '#e06c75',
+    solidActive: '#26171b',
+    solidIdle: '#181d27',
+    borderIdle: 'rgba(224, 108, 117, 0.34)',
+    glow: '0 8px 20px rgba(4, 8, 16, 0.45)',
     before: 'Your site ships live with ',
     highlight: 'full source code & clear notes',
     after: '.',
@@ -176,22 +176,40 @@ export function Process() {
                             ? undefined
                             : {
                                 rotate: 45,
-                                scale: isCurrent ? 1.12 : 1,
+                                scale: isCurrent ? 1.08 : 1,
                               }
                         }
-                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
                         style={{
                           transform: shouldReduceMotion ? 'rotate(45deg)' : undefined,
                           backgroundColor: isCurrent ? theme.solidActive : theme.solidIdle,
                           borderColor: isCurrent ? theme.accent : theme.borderIdle,
-                          boxShadow: isCurrent ? theme.glow : '0 10px 26px rgba(6, 9, 14, 0.38)',
+                          boxShadow: isCurrent ? theme.glow : '0 6px 18px rgba(4, 8, 16, 0.34)',
                         }}
-                        className="flex h-[78px] w-[78px] items-center justify-center rounded-2xl border-2 transition-colors duration-300 lg:h-[90px] lg:w-[90px]"
+                        className="relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden rounded-2xl border transition-colors duration-300 lg:h-[90px] lg:w-[90px]"
                       >
-                        <div className="-rotate-45">
+                        {/* Sharp spinning 1px edge highlight */}
+                        {!shouldReduceMotion && (
+                          <span
+                            aria-hidden="true"
+                            style={{
+                              animationDelay: `${idx * -1.4}s`,
+                              background: `conic-gradient(from 0deg, transparent 70%, ${theme.accent} 92%, transparent 100%)`,
+                            }}
+                            className="process-ring-spin pointer-events-none absolute -inset-4 opacity-55"
+                          />
+                        )}
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            backgroundColor: isCurrent ? theme.solidActive : theme.solidIdle,
+                          }}
+                          className="absolute inset-[1.5px] rounded-[14px] transition-colors duration-300"
+                        />
+                        <div className="relative z-10 -rotate-45">
                           <StageIcon
                             index={idx}
-                            color={isCurrent ? theme.accent : `${theme.accent}b8`}
+                            color={isCurrent ? theme.accent : `${theme.accent}cc`}
                             animClass={shouldReduceMotion ? '' : theme.iconAnim}
                           />
                         </div>
@@ -272,8 +290,8 @@ export function Process() {
         </div>
       </div>
 
-      {/* Mobile: Balanced 2x2 centered diamond grid with all descriptions visible */}
-      <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 md:hidden">
+      {/* Mobile: Sharp 2x2 centered grid with crisp animated hairline borders (zero blurry neon glow) */}
+      <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 md:hidden">
         {processSteps.map((item, idx) => {
           const theme = DIAMOND_THEMES[idx] ?? DIAMOND_THEMES[0]
           return (
@@ -290,12 +308,26 @@ export function Process() {
                 <div
                   style={{
                     backgroundColor: theme.solidActive,
-                    borderColor: theme.accent,
-                    boxShadow: `0 8px 22px ${theme.borderIdle}`,
+                    borderColor: theme.borderIdle,
                   }}
-                  className="flex h-12 w-12 rotate-45 items-center justify-center rounded-xl border-2"
+                  className="relative flex h-12 w-12 rotate-45 items-center justify-center overflow-hidden rounded-xl border"
                 >
-                  <div className="-rotate-45 scale-[0.62]">
+                  {!shouldReduceMotion && (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        animationDelay: `${idx * -1.4}s`,
+                        background: `conic-gradient(from 0deg, transparent 68%, ${theme.accent} 92%, transparent 100%)`,
+                      }}
+                      className="process-ring-spin pointer-events-none absolute -inset-3 opacity-65"
+                    />
+                  )}
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: theme.solidActive }}
+                    className="absolute inset-[1.5px] rounded-[10px]"
+                  />
+                  <div className="relative z-10 -rotate-45 scale-[0.62]">
                     <StageIcon
                       index={idx}
                       color={theme.accent}
@@ -305,14 +337,11 @@ export function Process() {
                 </div>
               </div>
 
-              <h3
-                style={{ color: theme.accent }}
-                className="mt-3 font-heading text-lg font-semibold tracking-tight"
-              >
+              <h3 className="mt-3 font-heading text-base font-semibold tracking-tight text-ink-primary">
                 {item.title}
               </h3>
 
-              <p className="mt-1.5 max-w-[170px] text-xs leading-relaxed text-ink-muted">
+              <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                 {theme.before}
                 <span style={{ color: theme.accent }}>{theme.highlight}</span>
                 {theme.after}

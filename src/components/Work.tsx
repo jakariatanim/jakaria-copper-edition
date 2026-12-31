@@ -9,30 +9,30 @@ interface ProjectAccent {
   category: string
 }
 
-// 4 harmonious Deep Navy Charcoal accents (Mint, Sky, Iris, Soft Rose)
+// 4 sharp engineered signal hues (Emerald, Cobalt, Cyan, Coral-Crimson)
 const PROJECT_ACCENTS: Record<string, ProjectAccent> = {
   naturique: {
-    color: '#6ec4a6',
-    ink: '#8ad4b9',
-    glow: 'rgba(110, 196, 166, 0.2)',
+    color: '#10b981',
+    ink: '#4ad4a2',
+    glow: 'rgba(16, 185, 129, 0.16)',
     category: 'Organic food e-commerce',
   },
   nexora: {
-    color: '#82b0f0',
-    ink: '#9ec4f5',
-    glow: 'rgba(130, 176, 240, 0.2)',
+    color: '#3b82f6',
+    ink: '#73aafb',
+    glow: 'rgba(59, 130, 246, 0.16)',
     category: 'Electronics storefront & API',
   },
   'taaruf-mbti': {
-    color: '#a796e0',
-    ink: '#beb1ea',
-    glow: 'rgba(167, 150, 224, 0.2)',
+    color: '#06b6d4',
+    ink: '#4dd3e8',
+    glow: 'rgba(6, 182, 212, 0.16)',
     category: 'Bilingual personality portal',
   },
   'bengal-brews': {
-    color: '#e092a3',
-    ink: '#e9abb8',
-    glow: 'rgba(224, 146, 163, 0.2)',
+    color: '#e06c75',
+    ink: '#ec8f97',
+    glow: 'rgba(224, 108, 117, 0.16)',
     category: 'Specialty coffee & bakery',
   },
 }
@@ -77,18 +77,18 @@ export function Work({ onOpenProject }: WorkProps) {
       </h2>
       <div className="relative mt-4 h-px w-full overflow-hidden bg-white/10" aria-hidden="true">
         <div
-          className="absolute inset-0 h-full"
+          className="absolute inset-0 h-full opacity-55"
           style={{
             background:
-              'linear-gradient(90deg, #6ec4a6 0%, #82b0f0 34%, #a796e0 67%, #e092a3 100%)',
+              'linear-gradient(90deg, #10b981 0%, #3b82f6 34%, #06b6d4 67%, #e06c75 100%)',
           }}
         />
         {!shouldReduceMotion && (
           <div
-            className="about-header-beam absolute inset-y-0 left-0 w-1/4"
+            className="about-header-beam absolute inset-y-0 left-0 w-1/5"
             style={{
               background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.9) 50%, transparent 100%)',
+                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%)',
             }}
           />
         )}
@@ -142,7 +142,7 @@ export function Work({ onOpenProject }: WorkProps) {
                 />
 
                 <div
-                  style={{ opacity: isDimmed ? 0.42 : 1 }}
+                  style={{ opacity: isDimmed ? 0.66 : 1 }}
                   className={`relative transition-[padding,opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isCurrent ? 'py-6' : 'py-7'
                   } ${isCurrent && !shouldReduceMotion ? 'translate-x-1.5' : ''}`}
@@ -199,7 +199,7 @@ export function Work({ onOpenProject }: WorkProps) {
                               href={project.liveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs font-medium text-ink-primary transition-colors hover:text-[#82b0f0]"
+                              className="text-xs font-medium text-ink-primary transition-colors hover:text-[#73aafb]"
                             >
                               Live site
                             </a>
@@ -209,7 +209,7 @@ export function Work({ onOpenProject }: WorkProps) {
                               href={project.githubUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-xs font-medium text-ink-soft transition-colors hover:text-[#82b0f0]"
+                              className="text-xs font-medium text-ink-soft transition-colors hover:text-[#73aafb]"
                             >
                               Source code
                             </a>

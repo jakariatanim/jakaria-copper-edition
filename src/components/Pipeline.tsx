@@ -20,7 +20,7 @@ interface ArchitectureStage {
   theme: StageTheme
 }
 
-// 4 harmonious Deep Navy Charcoal accents (Iris, Sky, Mint, Soft Rose)
+// 4 sharp engineered signal hues (Cyan, Cobalt, Emerald, Coral-Crimson)
 const STAGES: ArchitectureStage[] = [
   {
     id: 'frontend',
@@ -28,12 +28,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Frontend UI',
     description: 'Fast, responsive interfaces built for clarity.',
     theme: {
-      accent: '#a796e0',
-      ink: '#beb1ea',
-      accentInk: '#161b24',
-      screenBg: '#191628',
-      glow: 'rgba(167, 150, 224, 0.2)',
-      softBg: 'rgba(167, 150, 224, 0.14)',
+      accent: '#06b6d4',
+      ink: '#4dd3e8',
+      accentInk: '#0c141c',
+      screenBg: '#101d26',
+      glow: 'rgba(6, 182, 212, 0.16)',
+      softBg: 'rgba(6, 182, 212, 0.12)',
     },
   },
   {
@@ -42,12 +42,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Backend API',
     description: 'Clean server logic, auth, and input validation.',
     theme: {
-      accent: '#82b0f0',
-      ink: '#9ec4f5',
-      accentInk: '#161b24',
-      screenBg: '#131d2e',
-      glow: 'rgba(130, 176, 240, 0.2)',
-      softBg: 'rgba(130, 176, 240, 0.14)',
+      accent: '#3b82f6',
+      ink: '#73aafb',
+      accentInk: '#0c141c',
+      screenBg: '#111a2b',
+      glow: 'rgba(59, 130, 246, 0.16)',
+      softBg: 'rgba(59, 130, 246, 0.12)',
     },
   },
   {
@@ -56,12 +56,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Database',
     description: 'Structured storage with fast, reliable queries.',
     theme: {
-      accent: '#6ec4a6',
-      ink: '#8ad4b9',
-      accentInk: '#161b24',
-      screenBg: '#112220',
-      glow: 'rgba(110, 196, 166, 0.2)',
-      softBg: 'rgba(110, 196, 166, 0.14)',
+      accent: '#10b981',
+      ink: '#4ad4a2',
+      accentInk: '#0c141c',
+      screenBg: '#0f201c',
+      glow: 'rgba(16, 185, 129, 0.16)',
+      softBg: 'rgba(16, 185, 129, 0.12)',
     },
   },
   {
@@ -70,12 +70,12 @@ const STAGES: ArchitectureStage[] = [
     title: 'Cloud & Edge',
     description: 'Global CDN hosting, HTTPS, and zero-downtime deploy.',
     theme: {
-      accent: '#e092a3',
-      ink: '#e9abb8',
-      accentInk: '#161b24',
-      screenBg: '#231620',
-      glow: 'rgba(224, 146, 163, 0.2)',
-      softBg: 'rgba(224, 146, 163, 0.14)',
+      accent: '#e06c75',
+      ink: '#ec8f97',
+      accentInk: '#0c141c',
+      screenBg: '#221518',
+      glow: 'rgba(224, 108, 117, 0.16)',
+      softBg: 'rgba(224, 108, 117, 0.12)',
     },
   },
 ]
@@ -370,18 +370,18 @@ export function Pipeline() {
       </h2>
       <div className="relative mt-4 h-px w-full overflow-hidden bg-white/10" aria-hidden="true">
         <div
-          className="absolute inset-0 h-full"
+          className="absolute inset-0 h-full opacity-55"
           style={{
             background:
-              'linear-gradient(90deg, #a796e0 0%, #82b0f0 34%, #6ec4a6 67%, #e092a3 100%)',
+              'linear-gradient(90deg, #06b6d4 0%, #3b82f6 34%, #10b981 67%, #e06c75 100%)',
           }}
         />
         {!shouldReduceMotion && (
           <div
-            className="about-header-beam absolute inset-y-0 left-0 w-1/4"
+            className="about-header-beam absolute inset-y-0 left-0 w-1/5"
             style={{
               background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.88) 50%, transparent 100%)',
+                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%)',
             }}
           />
         )}
@@ -426,7 +426,7 @@ export function Pipeline() {
 
                 <span
                   style={{ color: isCurrent ? theme.ink : undefined }}
-                  className={`font-mono text-[11px] uppercase tracking-[0.18em] transition-colors duration-250 ${
+                  className={`font-mono text-xs tracking-[0.06em] transition-colors duration-250 ${
                     isCurrent ? 'font-medium' : 'text-ink-soft'
                   }`}
                 >

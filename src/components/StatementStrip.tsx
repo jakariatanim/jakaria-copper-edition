@@ -145,17 +145,17 @@ export function StatementStrip() {
         </p>
       </div>
 
-      {/* Distinct calm color coding for both marquee rows */}
+      {/* Crisp calm color coding for both marquee rows (high contrast, zero pastel AI hues) */}
       <div className="space-y-4 py-4">
         <div className="marquee-wrapper marquee-fade-mask mx-auto max-w-7xl">
           <div className="marquee-track marquee-track-clean">
             {techDoubled.map((item, idx) => {
               const colorClass =
                 idx % 3 === 0
-                  ? 'text-[#82b0f0] hover:text-white'
+                  ? 'text-[#73aafb] hover:text-white'
                   : idx % 3 === 1
-                    ? 'text-[#6ec4a6] hover:text-white'
-                    : 'text-[#e4e9f0] hover:text-[#82b0f0]'
+                    ? 'text-[#4ad4a2] hover:text-white'
+                    : 'text-[#f3f5f8] hover:text-[#4dd3e8]'
               return (
                 <span
                   key={`tech-${item}-${idx}`}
@@ -173,10 +173,10 @@ export function StatementStrip() {
             {systemsDoubled.map((item, idx) => (
               <span
                 key={`sys-${item}-${idx}`}
-                className={`font-mono text-xs uppercase tracking-[0.2em] transition-colors duration-200 sm:text-[12.5px] ${
+                className={`font-mono text-xs tracking-[0.06em] transition-colors duration-200 sm:text-[13px] ${
                   idx % 2 === 0
-                    ? 'text-[#beb1ea]/90 hover:text-white'
-                    : 'text-[#e9abb8]/85 hover:text-white'
+                    ? 'text-[#4dd3e8]/90 hover:text-white'
+                    : 'text-[#ec8f97]/90 hover:text-white'
                 }`}
               >
                 {item}

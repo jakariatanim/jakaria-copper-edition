@@ -220,7 +220,7 @@ export function CaseStudyDrawer({ project, onClose, onSelectProject }: CaseStudy
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-10 items-center rounded-lg bg-[var(--accent)] px-5 text-sm font-medium text-[var(--accent-ink)] transition-colors duration-200 hover:bg-[#82b0f0] hover:text-[#0e1420]"
+                    className="inline-flex h-10 items-center rounded-lg bg-[var(--accent)] px-5 text-sm font-medium text-[var(--accent-ink)] transition-colors duration-200 hover:bg-[#3b82f6] hover:text-white"
                   >
                     Visit live site
                   </a>

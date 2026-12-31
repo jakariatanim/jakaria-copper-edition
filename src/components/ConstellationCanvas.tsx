@@ -57,15 +57,15 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      const count = isSmallScreen ? 22 : 52
+      const count = isSmallScreen ? 18 : 44
       particles = Array.from({ length: count }, (_, idx) => {
-        const isHub = idx % 6 === 0
+        const isHub = idx % 7 === 0
         return {
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * (isHub ? 0.28 : 0.38),
-          vy: (Math.random() - 0.5) * (isHub ? 0.28 : 0.38),
-          radius: isHub ? 2.6 : 1.4,
+          vx: (Math.random() - 0.5) * (isHub ? 0.24 : 0.34),
+          vy: (Math.random() - 0.5) * (isHub ? 0.24 : 0.34),
+          radius: isHub ? 1.8 : 1.1,
           isHub,
           pulsePhase: Math.random() * Math.PI * 2,
         }
@@ -98,11 +98,11 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           0,
           pointer.smoothX,
           pointer.smoothY,
-          340,
+          280,
         )
-        aura.addColorStop(0, 'rgba(130, 176, 240, 0.1)')
-        aura.addColorStop(0.45, 'rgba(130, 176, 240, 0.03)')
-        aura.addColorStop(1, 'rgba(130, 176, 240, 0)')
+        aura.addColorStop(0, 'rgba(59, 130, 246, 0.065)')
+        aura.addColorStop(0.5, 'rgba(6, 182, 212, 0.02)')
+        aura.addColorStop(1, 'rgba(59, 130, 246, 0)')
         ctx.fillStyle = aura
         ctx.fillRect(0, 0, width, height)
       }
@@ -125,11 +125,11 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           if (dist < maxDist) {
             const strength = 1 - dist / maxDist
             const hubEdge = p.isHub || q.isHub
-            const alpha = hubEdge ? strength * 0.28 : strength * 0.14
+            const alpha = hubEdge ? strength * 0.18 : strength * 0.085
             ctx.strokeStyle = hubEdge
-              ? `rgba(130, 176, 240, ${alpha.toFixed(3)})`
-              : `rgba(218, 228, 242, ${alpha.toFixed(3)})`
-            ctx.lineWidth = hubEdge ? 0.95 : 0.65
+              ? `rgba(77, 211, 232, ${alpha.toFixed(3)})`
+              : `rgba(226, 232, 240, ${alpha.toFixed(3)})`
+            ctx.lineWidth = hubEdge ? 0.8 : 0.55
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
             ctx.lineTo(q.x, q.y)
@@ -145,8 +145,8 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           const dist = Math.hypot(p.x - pointer.smoothX, p.y - pointer.smoothY)
           if (dist < pointerDist) {
             const strength = 1 - dist / pointerDist
-            ctx.strokeStyle = `rgba(130, 176, 240, ${(strength * 0.46).toFixed(3)})`
-            ctx.lineWidth = 1.05 + strength * 0.55
+            ctx.strokeStyle = `rgba(96, 165, 250, ${(strength * 0.34).toFixed(3)})`
+            ctx.lineWidth = 0.85 + strength * 0.4
             ctx.beginPath()
             ctx.moveTo(p.x, p.y)
             ctx.lineTo(pointer.smoothX, pointer.smoothY)
@@ -164,13 +164,13 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
           if (!a || !b) return false
           const x = a.x + (b.x - a.x) * pulse.progress
           const y = a.y + (b.y - a.y) * pulse.progress
-          const glow = ctx.createRadialGradient(x, y, 0, x, y, 9)
-          glow.addColorStop(0, 'rgba(220, 235, 255, 0.9)')
-          glow.addColorStop(0.45, 'rgba(130, 176, 240, 0.4)')
-          glow.addColorStop(1, 'rgba(130, 176, 240, 0)')
+          const glow = ctx.createRadialGradient(x, y, 0, x, y, 4.5)
+          glow.addColorStop(0, 'rgba(224, 242, 254, 0.9)')
+          glow.addColorStop(0.5, 'rgba(6, 182, 212, 0.35)')
+          glow.addColorStop(1, 'rgba(6, 182, 212, 0)')
           ctx.fillStyle = glow
           ctx.beginPath()
-          ctx.arc(x, y, 9, 0, Math.PI * 2)
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2)
           ctx.fill()
           return true
         })
@@ -179,17 +179,17 @@ export function ConstellationCanvas({ paused }: ConstellationCanvasProps) {
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i]
         if (p.isHub) {
-          const ring = 0.5 + 0.5 * Math.sin(frame * 0.03 + p.pulsePhase)
-          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11 + ring * 5)
-          halo.addColorStop(0, 'rgba(130, 176, 240, 0.34)')
-          halo.addColorStop(1, 'rgba(130, 176, 240, 0)')
+          const ring = 0.5 + 0.5 * Math.sin(frame * 0.025 + p.pulsePhase)
+          const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 5 + ring * 2.5)
+          halo.addColorStop(0, 'rgba(96, 165, 250, 0.22)')
+          halo.addColorStop(1, 'rgba(96, 165, 250, 0)')
           ctx.fillStyle = halo
           ctx.beginPath()
-          ctx.arc(p.x, p.y, 10 + ring * 4, 0, Math.PI * 2)
+          ctx.arc(p.x, p.y, 5 + ring * 2.5, 0, Math.PI * 2)
           ctx.fill()
-          ctx.fillStyle = 'rgba(220, 235, 255, 0.85)'
+          ctx.fillStyle = 'rgba(186, 218, 255, 0.65)'
         } else {
-          ctx.fillStyle = 'rgba(226, 234, 244, 0.38)'
+          ctx.fillStyle = 'rgba(226, 234, 244, 0.24)'
         }
 
         ctx.beginPath()

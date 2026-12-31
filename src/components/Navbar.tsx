@@ -117,7 +117,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
       <header className="sticky top-0 z-40 px-3 pt-2.5 transition-all duration-300 sm:px-6 sm:pt-3 lg:px-10">
         <nav
           aria-label="Primary"
-          className={`glass-pill mx-auto flex items-center justify-between gap-4 rounded-full bg-[#141922]/85 transition-all duration-300 md:bg-transparent ${
+          className={`glass-pill mx-auto flex items-center justify-between gap-4 rounded-full bg-[#131720]/94 transition-all duration-300 md:bg-transparent ${
             scrolled
               ? 'max-w-5xl px-3.5 py-1.5 sm:px-5'
               : 'max-w-[1440px] px-3.5 py-1.5 sm:px-6 sm:py-2'
@@ -165,7 +165,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                     className={`group relative inline-flex min-h-10 items-center rounded-full px-3.5 text-sm transition-all duration-200 ${
                       isActive
                         ? 'bg-white/[0.06] font-semibold text-ink-primary'
-                        : 'text-ink-muted hover:bg-white/[0.06] hover:text-[#82b0f0]'
+                        : 'text-ink-muted hover:bg-white/[0.06] hover:text-[#73aafb]'
                     }`}
                   >
                     {item.label}
@@ -178,7 +178,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
                       />
                     ) : (
                       <span
-                        className="absolute inset-x-3.5 bottom-1.5 h-[2px] origin-left scale-x-0 rounded-full bg-[#82b0f0] transition-transform duration-200 group-hover:scale-x-100"
+                        className="absolute inset-x-3.5 bottom-1.5 h-[2px] origin-left scale-x-0 rounded-full bg-[#3b82f6] transition-transform duration-200 group-hover:scale-x-100"
                         aria-hidden="true"
                       />
                     )}
@@ -280,8 +280,8 @@ export function Navbar({ onNavigate }: NavbarProps) {
                       onClick={(event) => handleLinkClick(event, '/', '')}
                       className={`flex min-h-9 items-center justify-start px-1.5 py-2 text-left text-sm font-medium transition-colors ${
                         activeId === ''
-                          ? 'font-semibold text-[#82b0f0]'
-                          : 'text-ink-primary hover:text-[#82b0f0]'
+                          ? 'font-semibold text-[#73aafb]'
+                          : 'text-ink-primary hover:text-[#73aafb]'
                       }`}
                     >
                       Home
@@ -296,8 +296,8 @@ export function Navbar({ onNavigate }: NavbarProps) {
                           onClick={(event) => handleLinkClick(event, item.href, item.id)}
                           className={`flex min-h-9 items-center justify-start px-1.5 py-2 text-left text-sm font-medium transition-colors ${
                             isActive
-                              ? 'font-semibold text-[#82b0f0]'
-                              : 'text-ink-primary hover:text-[#82b0f0]'
+                              ? 'font-semibold text-[#73aafb]'
+                              : 'text-ink-primary hover:text-[#73aafb]'
                           }`}
                         >
                           {item.label}

@@ -9,30 +9,30 @@ interface ServicePalette {
   kicker: string
 }
 
-// 4 harmonious Deep Navy Charcoal accents (Iris, Sky, Mint, Soft Rose)
+// 4 sharp engineered signal hues (Cyan, Cobalt, Emerald, Coral-Crimson)
 const SERVICE_PALETTES: Record<string, ServicePalette> = {
   websites: {
-    accent: '#a796e0',
-    ink: '#beb1ea',
-    wash: 'rgba(167, 150, 224, 0.1)',
+    accent: '#06b6d4',
+    ink: '#4dd3e8',
+    wash: 'rgba(6, 182, 212, 0.065)',
     kicker: 'Launch',
   },
   'web-apps': {
-    accent: '#82b0f0',
-    ink: '#9ec4f5',
-    wash: 'rgba(130, 176, 240, 0.1)',
+    accent: '#3b82f6',
+    ink: '#73aafb',
+    wash: 'rgba(59, 130, 246, 0.065)',
     kicker: 'Software',
   },
   integrations: {
-    accent: '#6ec4a6',
-    ink: '#8ad4b9',
-    wash: 'rgba(110, 196, 166, 0.1)',
+    accent: '#10b981',
+    ink: '#4ad4a2',
+    wash: 'rgba(16, 185, 129, 0.065)',
     kicker: 'Workflows',
   },
   handover: {
-    accent: '#e092a3',
-    ink: '#e9abb8',
-    wash: 'rgba(224, 146, 163, 0.1)',
+    accent: '#e06c75',
+    ink: '#ec8f97',
+    wash: 'rgba(224, 108, 117, 0.065)',
     kicker: 'Quality',
   },
 }
@@ -81,18 +81,18 @@ export function Services({ onNavigate }: ServicesProps) {
       </h2>
       <div className="relative mt-4 h-px w-full overflow-hidden bg-white/10" aria-hidden="true">
         <div
-          className="absolute inset-0 h-full"
+          className="absolute inset-0 h-full opacity-55"
           style={{
             background:
-              'linear-gradient(90deg, #a796e0 0%, #82b0f0 34%, #6ec4a6 67%, #e092a3 100%)',
+              'linear-gradient(90deg, #06b6d4 0%, #3b82f6 34%, #10b981 67%, #e06c75 100%)',
           }}
         />
         {!shouldReduceMotion && (
           <div
-            className="about-header-beam absolute inset-y-0 left-0 w-1/4"
+            className="about-header-beam absolute inset-y-0 left-0 w-1/5"
             style={{
               background:
-                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.88) 50%, transparent 100%)',
+                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 50%, transparent 100%)',
             }}
           />
         )}
@@ -120,7 +120,7 @@ export function Services({ onNavigate }: ServicesProps) {
                 }
               }}
               style={{
-                opacity: isDimmed ? 0.44 : 1,
+                opacity: isDimmed ? 0.68 : 1,
                 background: isActive
                   ? `radial-gradient(ellipse 85% 90% at 22% 20%, ${palette.wash} 0%, transparent 72%)`
                   : 'transparent',
@@ -148,7 +148,7 @@ export function Services({ onNavigate }: ServicesProps) {
               >
                 <span
                   style={{ color: isActive ? palette.ink : undefined }}
-                  className={`font-mono text-[11px] uppercase tracking-[0.22em] transition-colors duration-250 ${
+                  className={`font-mono text-xs tracking-[0.06em] transition-colors duration-250 ${
                     isActive ? 'font-medium' : 'text-ink-soft'
                   }`}
                 >
@@ -234,7 +234,7 @@ export function Services({ onNavigate }: ServicesProps) {
                 <div className="min-w-0">
                   <span
                     style={{ color: isOpen ? palette.ink : undefined }}
-                    className="block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-soft"
+                    className="block font-mono text-[11px] tracking-[0.06em] text-ink-soft"
                   >
                     {palette.kicker}
                   </span>
